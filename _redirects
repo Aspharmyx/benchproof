@@ -1,0 +1,12 @@
+# Benchproof — Cloudflare Pages Redirects
+# Uses 302 (Temporary Redirect) so browsers do not permanently cache the
+# initial destination URLs before your affiliate links are active.
+#
+# Once your affiliate links (e.g., PartnerStack, Impact, or direct referral
+# URLs) are approved, simply replace the destination URLs below and redeploy.
+# No changes to index.html are required.
+
+/scite      https://scite.ai/      302
+/elicit     https://elicit.com/    302
+/paperpal   https://paperpal.com/  302
+/n8n        https://n8n.io/        302
