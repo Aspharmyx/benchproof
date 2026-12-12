@@ -374,6 +374,115 @@
       transform: translateX(3px);
     }
 
+    /* Prompt Copy Card */
+    .prompt-details {
+      margin-top: 12px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    .prompt-details summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      list-style: none;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      text-transform: uppercase;
+      user-select: none;
+    }
+
+    .prompt-details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .prompt-details[open] .prompt-chevron {
+      transform: rotate(180deg);
+    }
+
+    .prompt-chevron {
+      display: inline-block;
+      transition: transform 150ms ease;
+    }
+
+    .prompt-box {
+      margin-top: 12px;
+      background-color: #090D14;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.55;
+      color: #E2E8F0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .prompt-actions {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-copy {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--accent-border);
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+
+    .btn-copy:hover {
+      background-color: rgba(34, 211, 238, 0.18);
+      border-color: var(--accent);
+    }
+
+    .btn-copy.copied {
+      background-color: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #6EE7B7;
+    }
+
+    .btn-secondary-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: rgba(255, 255, 255, 0.03);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      text-decoration: none;
+      transition: border-color 150ms ease, color 150ms ease;
+    }
+
+    .btn-secondary-link:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
     /* Footer */
     .footer {
       margin-top: 36px;
@@ -510,10 +619,55 @@
           </div>
         </article>
 
+        <article class="card" id="notebooklm-prompt" aria-label="NotebookLM Contradiction Finder Prompt">
+          <div class="card-top">
+            <div class="card-title-group">
+              <h3 class="card-title">NotebookLM Contradiction Finder Prompt</h3>
+              <span class="pill pill-free">Free Prompt</span>
+            </div>
+          </div>
+          <p class="card-desc">
+            Audit 7&ndash;15 peer-reviewed PDFs for quantitative contradictions, conflicting protocols, and page-linked citations.
+          </p>
+          <details class="prompt-details" open>
+            <summary>
+              <span>View &amp; Copy Exact Audit Prompt</span>
+              <span class="prompt-chevron" aria-hidden="true">&#9662;</span>
+            </summary>
+            <pre class="prompt-box" id="notebooklm-prompt-text">Compare all uploaded sources on [YOUR TOPIC / ASSAY / FORMULATION].
+
+Build a concise markdown table listing:
+1. Direct quantitative contradictions between papers (exact numbers, units, sample sizes)
+2. Conflicting protocol conditions (e.g., surfactant %, polymer ratio, buffer pH, temperature)
+3. Exact inline citations pointing to the source passage for every claim
+
+Rules:
+- Do NOT extrapolate beyond the uploaded sources.
+- If a paper omits a parameter, write "Not reported" instead of guessing.</pre>
+            <div class="prompt-actions">
+              <button
+                type="button"
+                class="btn-copy"
+                id="copy-notebooklm-btn"
+                data-umami-event="copy-notebooklm-prompt"
+              >
+                Copy Prompt
+              </button>
+              <a
+                class="btn-secondary-link"
+                href="https://notebooklm.google.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open NotebookLM &rarr;
+              </a>
+            </div>
+          </details>
+        </article>
+
         <!--
           SWAP DESTINATION IF NEEDED:
-          Currently routes via Cloudflare Pages /n8n redirect. Replace href="/n8n"
-          with a direct JSON download or Gumroad/GitHub URL whenever ready.
+          Currently routes via Cloudflare Pages /downloads/ static ZIP.
         -->
         <a
           class="card"
@@ -530,7 +684,7 @@
                 </div>
               </div>
               <p class="card-desc">
-                Automate daily PubMed &amp; bioRxiv monitoring with Claude structured extraction.
+                Automate daily PubMed monitoring with free Gemini / BYOK structured extraction &amp; auto-header Google Sheets.
               </p>
             </div>
             <span class="card-arrow" aria-hidden="true">&rarr;</span>
@@ -639,6 +793,34 @@
       img.addEventListener('error', showFallback);
       if (img.complete && img.naturalWidth === 0) {
         showFallback();
+      }
+
+      var copyBtn = document.getElementById('copy-notebooklm-btn');
+      var promptEl = document.getElementById('notebooklm-prompt-text');
+      if (copyBtn && promptEl) {
+        copyBtn.addEventListener('click', function () {
+          var text = promptEl.textContent || '';
+          function onCopied() {
+            copyBtn.textContent = '✓ Copied';
+            copyBtn.classList.add('copied');
+            setTimeout(function () {
+              copyBtn.textContent = 'Copy Prompt';
+              copyBtn.classList.remove('copied');
+            }, 2000);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(onCopied).catch(function () {});
+          } else {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); onCopied(); } catch (e) {}
+            document.body.removeChild(ta);
+          }
+        });
       }
     })();
   </script>
