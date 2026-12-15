@@ -853,13 +853,13 @@
             Copy Locked Prompt
           </button>
           <div class="launch-row">
-            <a class="btn-secondary" href="https://notebooklm.google.com/" target="_blank" rel="noopener noreferrer" data-umami-event="audit-open-notebooklm">
+            <a class="btn-secondary" id="open-notebooklm" href="https://notebooklm.google.com/" target="_blank" rel="noopener noreferrer" title="Copies prompt and opens NotebookLM" data-umami-event="audit-open-notebooklm">
               NotebookLM &rarr;
             </a>
-            <a class="btn-secondary" href="https://claude.ai/" target="_blank" rel="noopener noreferrer" data-umami-event="audit-open-claude">
+            <a class="btn-secondary" id="open-claude" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer" title="Opens Claude with this prompt pre-filled" data-umami-event="audit-open-claude">
               Claude &rarr;
             </a>
-            <a class="btn-secondary" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" data-umami-event="audit-open-chatgpt">
+            <a class="btn-secondary" id="open-chatgpt" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" title="Opens ChatGPT with this prompt pre-filled" data-umami-event="audit-open-chatgpt">
               ChatGPT &rarr;
             </a>
           </div>
@@ -1022,6 +1022,9 @@
       var mobileCopyBtn = document.getElementById('mobile-copy-btn');
       var postCopyBar = document.getElementById('post-copy-bar');
       var copyStatus = document.getElementById('copy-status');
+      var openNotebookLmBtn = document.getElementById('open-notebooklm');
+      var openClaudeBtn = document.getElementById('open-claude');
+      var openChatGptBtn = document.getElementById('open-chatgpt');
 
       var gNotReported = document.getElementById('g-not-reported');
       var gInlineCite = document.getElementById('g-inline-cite');
@@ -1146,7 +1149,16 @@
           lines.push('- Critical methodological parameters missing across multiple papers');
         }
 
-        outputEl.textContent = lines.join('\n');
+        var promptText = lines.join('\n');
+        outputEl.textContent = promptText;
+
+        var encoded = encodeURIComponent(promptText);
+        if (openClaudeBtn) {
+          openClaudeBtn.href = 'https://claude.ai/new?q=' + encoded;
+        }
+        if (openChatGptBtn) {
+          openChatGptBtn.href = 'https://chatgpt.com/?q=' + encoded;
+        }
       }
 
       function handleCopy() {
@@ -1227,6 +1239,17 @@
 
       copyBtn.addEventListener('click', handleCopy);
       if (mobileCopyBtn) mobileCopyBtn.addEventListener('click', handleCopy);
+
+      if (openNotebookLmBtn) {
+        openNotebookLmBtn.addEventListener('click', function () {
+          var text = outputEl.textContent || '';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).catch(function () {});
+          }
+          if (postCopyBar) postCopyBar.classList.add('visible');
+          if (copyStatus) copyStatus.textContent = 'Prompt copied. Paste into NotebookLM after uploading PDFs.';
+        });
+      }
 
       buildChipsForType(activeType);
       renderPrompt();
