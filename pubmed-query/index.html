@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PubMed MeSH + Boolean Query Builder | Benchproof</title>
   <meta name="description" content="Free client-side PubMed Boolean query builder. Combine MeSH terms with Title/Abstract [tiab] synonyms, date filters, and NOT exclusions, then launch straight into PubMed.">
-  <meta name="theme-color" content="#0B0F17">
+  <meta name="theme-color" content="#F8FAFC">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://benchproof.pages.dev/pubmed-query/">
 
@@ -28,29 +28,59 @@
 
   <style>
     :root {
-      --bg: #0B0F17;
-      --surface: #121826;
-      --surface-hover: #151C2D;
-      --surface-elevated: #0E1422;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.15);
-      --text-primary: #FFFFFF;
-      --text-secondary: #94A3B8;
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-subtle: #F1F5F9;
+      --input-bg: #FFFFFF;
+      --code-bg: #F8FAFC;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
       --text-muted: #64748B;
-      --accent: #22D3EE;
-      --accent-soft: rgba(34, 211, 238, 0.12);
-      --accent-border: rgba(34, 211, 238, 0.35);
-      --emerald: #6EE7B7;
-      --emerald-soft: rgba(16, 185, 129, 0.12);
-      --emerald-border: rgba(16, 185, 129, 0.35);
-      --danger: #FCA5A5;
-      --danger-soft: rgba(248, 113, 113, 0.1);
-      --danger-border: rgba(248, 113, 113, 0.28);
-      --amber: #FCD34D;
+      --accent: #0E7490;
+      --accent-hover: #155E75;
+      --accent-soft: #ECFEFF;
+      --accent-border: #A5F3FC;
+      --accent-text: #0E7490;
+      --emerald: #047857;
+      --emerald-soft: #ECFDF5;
+      --emerald-border: #A7F3D0;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.06);
       --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --radius-card: 12px;
+      --radius-card: 14px;
       --radius-sm: 8px;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0B0F17;
+      --surface: #121826;
+      --surface-subtle: #0F1524;
+      --input-bg: #0A0F1A;
+      --code-bg: #090D16;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --accent: #22D3EE;
+      --accent-hover: #06B6D4;
+      --accent-soft: rgba(34, 211, 238, 0.12);
+      --accent-border: rgba(34, 211, 238, 0.38);
+      --accent-text: #22D3EE;
+      --emerald: #6EE7B7;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --emerald-border: rgba(16, 185, 129, 0.35);
+      --danger: #FCA5A5;
+      --danger-soft: rgba(248, 113, 113, 0.12);
+      --danger-border: rgba(248, 113, 113, 0.32);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.4);
     }
 
     *, *::before, *::after {
@@ -63,6 +93,7 @@
       background-color: var(--bg);
       color: var(--text-primary);
       font-family: var(--font-sans);
+      font-size: 16px;
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
     }
@@ -70,16 +101,14 @@
     body {
       min-height: 100vh;
       background-color: var(--bg);
-      background-image: radial-gradient(rgba(148, 163, 184, 0.11) 1px, transparent 1px);
-      background-size: 28px 28px;
       color: var(--text-primary);
-      line-height: 1.5;
-      padding: 28px 16px 88px;
+      line-height: 1.6;
+      padding: 28px 18px 92px;
     }
 
-    @media (min-width: 820px) {
+    @media (min-width: 880px) {
       body {
-        padding-bottom: 56px;
+        padding: 36px 24px 64px;
       }
     }
 
@@ -97,7 +126,7 @@
 
     .container {
       width: 100%;
-      max-width: 1040px;
+      max-width: 1120px;
       margin: 0 auto;
     }
 
@@ -106,12 +135,15 @@
       outline-offset: 2px;
     }
 
+    /* Topbar */
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 22px;
+      margin-bottom: 28px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
     }
 
     .back-link {
@@ -120,131 +152,167 @@
       gap: 8px;
       color: var(--text-secondary);
       text-decoration: none;
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      padding: 6px 11px;
-      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
       border: 1px solid var(--border);
       background: var(--surface);
+      box-shadow: var(--shadow-sm);
       transition: border-color 0.15s ease, color 0.15s ease;
     }
 
     .back-link:hover {
-      border-color: var(--accent-border);
-      color: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
 
     .brand-tag {
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      letter-spacing: 0.08em;
-      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
       text-transform: uppercase;
     }
 
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+
+    /* Hero */
     .hero {
-      margin-bottom: 22px;
+      margin-bottom: 28px;
     }
 
     .eyebrow {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
+      font-size: 0.78rem;
       font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
+      letter-spacing: 0.03em;
       color: var(--emerald);
       background: var(--emerald-soft);
       border: 1px solid var(--emerald-border);
-      padding: 4px 10px;
+      padding: 4px 12px;
       border-radius: 999px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     h1 {
-      font-size: clamp(1.55rem, 3.2vw, 2.1rem);
+      font-size: clamp(1.75rem, 3.2vw, 2.35rem);
       font-weight: 700;
       letter-spacing: -0.025em;
-      line-height: 1.2;
-      margin-bottom: 8px;
+      line-height: 1.18;
+      margin-bottom: 10px;
+      color: var(--text-primary);
     }
 
     h1 .accent {
-      color: var(--accent);
+      color: var(--accent-text);
     }
 
     .subtitle {
       color: var(--text-secondary);
-      font-size: 0.94rem;
-      max-width: 72ch;
+      font-size: 1rem;
+      line-height: 1.6;
+      max-width: 68ch;
     }
 
     .subtitle code {
       font-family: var(--font-mono);
-      font-size: 0.83rem;
+      font-size: 0.86rem;
+      font-weight: 500;
       color: var(--emerald);
       background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
       padding: 1px 6px;
-      border-radius: 4px;
+      border-radius: 5px;
     }
 
+    /* Workspace */
     .workspace {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 18px;
+      gap: 24px;
       align-items: start;
     }
 
-    @media (min-width: 820px) {
+    @media (min-width: 880px) {
       .workspace {
-        grid-template-columns: 1.08fr 0.92fr;
+        grid-template-columns: 1.12fr 0.88fr;
       }
 
       .panel-output {
         position: sticky;
-        top: 20px;
+        top: 24px;
       }
     }
 
     .panel {
       background: var(--surface);
-      border: 1px solid var(--border-strong);
+      border: 1px solid var(--border);
       border-radius: var(--radius-card);
-      padding: 18px;
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 24px;
     }
 
     .panel-output {
-      border-color: var(--accent-border);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
+      gap: 18px;
+    }
+
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
     .step-label {
       display: flex;
-      align-items: center;
+      align-items: baseline;
       justify-content: space-between;
-      gap: 8px;
-      font-family: var(--font-mono);
-      font-size: 0.73rem;
-      font-weight: 600;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
-      color: var(--text-secondary);
-      margin-bottom: 10px;
+      gap: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-primary);
     }
 
     .step-label .hint {
+      font-size: 0.82rem;
       font-weight: 400;
       color: var(--text-muted);
-      text-transform: none;
-      letter-spacing: 0;
     }
 
-    /* Preset pills */
+    /* Preset & Filter Pills */
     .preset-row {
       display: flex;
       flex-wrap: wrap;
@@ -253,90 +321,89 @@
 
     .pill-btn {
       font-family: var(--font-sans);
-      font-size: 0.8rem;
+      font-size: 0.88rem;
       font-weight: 500;
       color: var(--text-secondary);
-      background: var(--surface-elevated);
+      background: var(--surface);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-sm);
-      padding: 7px 12px;
+      padding: 8px 14px;
       cursor: pointer;
       transition: all 0.14s ease;
     }
 
     .pill-btn:hover {
-      border-color: var(--accent-border);
+      border-color: var(--accent);
       color: var(--text-primary);
+      background: var(--surface-subtle);
     }
 
     .pill-btn.active {
       background: var(--accent-soft);
       border-color: var(--accent);
-      color: var(--accent);
+      color: var(--accent-text);
       font-weight: 600;
     }
 
-    /* Concept cards */
+    /* Concept Cards */
     .concept-list {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
     }
 
     .concept-card {
-      background: var(--surface-elevated);
-      border: 1px solid var(--border-strong);
-      border-radius: 10px;
-      padding: 13px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
 
     .concept-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
     }
 
     .concept-badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
+      gap: 8px;
+      font-size: 0.86rem;
       font-weight: 600;
-      color: var(--accent);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+      color: var(--text-primary);
     }
 
     .and-pill {
       font-family: var(--font-mono);
-      font-size: 0.68rem;
+      font-size: 0.72rem;
       font-weight: 600;
-      color: var(--emerald);
-      background: var(--emerald-soft);
-      border: 1px solid var(--emerald-border);
-      padding: 2px 7px;
+      color: var(--accent-text);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 2px 8px;
       border-radius: 999px;
     }
 
     .remove-btn {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      padding: 3px 8px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 4px 10px;
       border-radius: 6px;
       cursor: pointer;
       transition: all 0.14s ease;
     }
 
     .remove-btn:hover {
-      border-color: var(--danger-border);
+      border-color: var(--danger);
       color: var(--danger);
       background: var(--danger-soft);
     }
@@ -344,10 +411,11 @@
     .field-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 8px;
+      gap: 12px;
+      align-items: end;
     }
 
-    @media (min-width: 560px) {
+    @media (min-width: 580px) {
       .field-grid {
         grid-template-columns: 0.85fr 1.15fr;
       }
@@ -355,22 +423,22 @@
 
     .field-label {
       display: block;
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      color: var(--text-muted);
-      margin-bottom: 4px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
     }
 
     .text-input {
       width: 100%;
-      background: #090D16;
+      background: var(--input-bg);
       border: 1px solid var(--border-strong);
-      border-radius: 7px;
-      padding: 8px 10px;
+      border-radius: 8px;
+      padding: 10px 12px;
       color: var(--text-primary);
-      font-family: var(--font-mono);
-      font-size: 0.8rem;
-      transition: border-color 0.15s ease;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     .text-input::placeholder {
@@ -380,17 +448,18 @@
     .text-input:focus {
       outline: none;
       border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
     }
 
     .add-concept-btn {
       align-self: flex-start;
-      background: transparent;
-      border: 1px dashed var(--accent-border);
-      color: var(--accent);
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
+      background: var(--surface);
+      border: 1px dashed var(--accent);
+      color: var(--accent-text);
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
       font-weight: 600;
-      padding: 8px 13px;
+      padding: 9px 14px;
       border-radius: 8px;
       cursor: pointer;
       transition: background 0.14s ease;
@@ -400,7 +469,7 @@
       background: var(--accent-soft);
     }
 
-    /* Filter chips */
+    /* Filter checkboxes */
     .chip-grid {
       display: flex;
       flex-wrap: wrap;
@@ -410,13 +479,14 @@
     .chip-toggle {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-size: 0.8rem;
+      gap: 7px;
+      font-size: 0.86rem;
+      font-weight: 500;
       color: var(--text-secondary);
-      background: var(--surface-elevated);
+      background: var(--surface);
       border: 1px solid var(--border-strong);
       border-radius: 8px;
-      padding: 7px 11px;
+      padding: 8px 12px;
       cursor: pointer;
       user-select: none;
       transition: all 0.14s ease;
@@ -424,6 +494,8 @@
 
     .chip-toggle input {
       accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
       cursor: pointer;
     }
 
@@ -433,10 +505,18 @@
       color: var(--emerald);
     }
 
+    .chip-toggle.checked input {
+      accent-color: var(--emerald);
+    }
+
     .chip-toggle.danger-checked {
       border-color: var(--danger-border);
       background: var(--danger-soft);
       color: var(--danger);
+    }
+
+    .chip-toggle.danger-checked input {
+      accent-color: var(--danger);
     }
 
     /* Output panel */
@@ -449,63 +529,64 @@
 
     .status-pill {
       font-family: var(--font-mono);
-      font-size: 0.72rem;
+      font-size: 0.78rem;
       font-weight: 600;
       color: var(--emerald);
       background: var(--emerald-soft);
       border: 1px solid var(--emerald-border);
-      padding: 4px 10px;
+      padding: 4px 11px;
       border-radius: 999px;
       white-space: nowrap;
     }
 
     .query-preview {
-      background: #080C14;
+      background: var(--code-bg);
       border: 1px solid var(--border-strong);
       border-radius: 10px;
-      padding: 15px;
+      padding: 18px;
       font-family: var(--font-mono);
-      font-size: 0.8rem;
-      line-height: 1.62;
-      color: #E2E8F0;
+      font-size: 0.86rem;
+      line-height: 1.72;
+      color: var(--text-primary);
       white-space: pre-wrap;
       word-break: break-word;
-      min-height: 185px;
-      max-height: 360px;
+      min-height: 200px;
+      max-height: 380px;
       overflow-y: auto;
     }
 
     .tok-op {
-      color: var(--accent);
-      font-weight: 600;
+      color: var(--accent-text);
+      font-weight: 700;
     }
 
     .tok-not {
       color: var(--danger);
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .tok-tag {
       color: var(--emerald);
+      font-weight: 500;
     }
 
     .stats-row {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      color: var(--text-muted);
+      font-size: 0.82rem;
+      color: var(--text-secondary);
     }
 
     .stats-row span {
-      background: var(--surface-elevated);
+      background: var(--surface-subtle);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 4px 8px;
+      padding: 5px 10px;
     }
 
     .stats-row strong {
+      font-family: var(--font-mono);
       color: var(--text-primary);
     }
 
@@ -522,32 +603,37 @@
       gap: 8px;
       width: 100%;
       background: var(--accent);
-      color: #08101A;
+      color: #FFFFFF;
       border: none;
-      border-radius: 9px;
-      padding: 12px 16px;
+      border-radius: 10px;
+      padding: 13px 18px;
       font-family: var(--font-sans);
-      font-size: 0.92rem;
-      font-weight: 700;
+      font-size: 0.96rem;
+      font-weight: 600;
       text-decoration: none;
       cursor: pointer;
-      transition: transform 0.12s ease, filter 0.15s ease;
+      transition: background-color 0.14s ease, transform 0.12s ease;
+    }
+
+    html[data-theme="dark"] .btn-primary {
+      color: #06131C;
+      font-weight: 700;
     }
 
     .btn-primary:hover {
-      filter: brightness(1.07);
+      background: var(--accent-hover);
       transform: translateY(-1px);
     }
 
     .btn-primary.copied {
-      background: #10B981;
-      color: #04130D;
+      background: #047857;
+      color: #FFFFFF;
     }
 
     .launch-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      gap: 10px;
     }
 
     .btn-secondary {
@@ -555,13 +641,13 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      background: var(--surface-elevated);
+      background: var(--surface);
       color: var(--text-primary);
       border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
+      border-radius: 9px;
+      padding: 11px 14px;
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
       font-weight: 600;
       text-decoration: none;
       cursor: pointer;
@@ -569,8 +655,8 @@
     }
 
     .btn-secondary:hover {
-      border-color: var(--accent-border);
-      color: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
       background: var(--accent-soft);
     }
 
@@ -581,20 +667,19 @@
     }
 
     .btn-secondary.emerald-btn:hover {
-      background: rgba(16, 185, 129, 0.2);
-      color: #A7F3D0;
+      border-color: var(--emerald);
     }
 
     .post-copy-bar {
       display: none;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       background: var(--emerald-soft);
       border: 1px solid var(--emerald-border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 0.8rem;
+      border-radius: 9px;
+      padding: 11px 14px;
+      font-size: 0.86rem;
       color: var(--text-primary);
     }
 
@@ -604,36 +689,47 @@
 
     .post-copy-bar a {
       color: var(--emerald);
-      font-family: var(--font-mono);
       font-weight: 600;
       text-decoration: none;
       white-space: nowrap;
     }
 
     .meta-note {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      line-height: 1.5;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
     }
 
-    /* Proof / Explanation accordion */
+    .meta-note code {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: var(--text-primary);
+    }
+
+    /* Proof Accordion */
     .proof-section {
-      margin-top: 22px;
+      margin-top: 26px;
       background: var(--surface);
-      border: 1px solid var(--border-strong);
+      border: 1px solid var(--border);
       border-radius: var(--radius-card);
+      box-shadow: var(--shadow-sm);
       overflow: hidden;
     }
 
     .proof-section summary {
       list-style: none;
       cursor: pointer;
-      padding: 15px 18px;
+      padding: 18px 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       font-weight: 600;
-      font-size: 0.92rem;
+      font-size: 0.96rem;
+      color: var(--text-primary);
     }
 
     .proof-section summary::-webkit-details-marker {
@@ -643,23 +739,22 @@
     .proof-badge {
       display: inline-block;
       margin-left: 8px;
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      color: var(--accent);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--accent-text);
       background: var(--accent-soft);
       border: 1px solid var(--accent-border);
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
       vertical-align: middle;
     }
 
     .proof-body {
-      padding: 0 18px 18px;
+      padding: 18px 22px 22px;
       display: grid;
       grid-template-columns: 1fr;
-      gap: 14px;
+      gap: 16px;
       border-top: 1px solid var(--border);
-      padding-top: 16px;
     }
 
     @media (min-width: 720px) {
@@ -670,9 +765,9 @@
 
     .compare-box {
       border-radius: 10px;
-      padding: 14px;
-      font-size: 0.84rem;
-      line-height: 1.55;
+      padding: 16px;
+      font-size: 0.9rem;
+      line-height: 1.6;
       color: var(--text-secondary);
     }
 
@@ -688,11 +783,10 @@
 
     .compare-label {
       display: block;
-      font-family: var(--font-mono);
-      font-size: 0.73rem;
-      font-weight: 600;
+      font-size: 0.8rem;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       margin-bottom: 8px;
     }
 
@@ -706,9 +800,9 @@
 
     .compare-box code {
       font-family: var(--font-mono);
-      font-size: 0.78rem;
+      font-size: 0.82rem;
       color: var(--text-primary);
-      background: rgba(8, 12, 20, 0.75);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 4px;
       padding: 1px 5px;
@@ -716,29 +810,34 @@
 
     .compare-box code.query-block {
       display: block;
-      margin-top: 8px;
-      border-radius: 6px;
-      padding: 8px 10px;
-      font-size: 0.76rem;
+      margin-top: 10px;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      line-height: 1.55;
       word-break: break-word;
     }
 
     .footer {
-      margin-top: 28px;
-      padding-top: 18px;
+      margin-top: 32px;
+      padding-top: 20px;
       border-top: 1px solid var(--border);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      gap: 10px;
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
+      gap: 12px;
+      font-size: 0.84rem;
       color: var(--text-muted);
     }
 
     .footer a {
-      color: var(--accent);
+      color: var(--accent-text);
+      font-weight: 500;
       text-decoration: none;
+    }
+
+    .footer a:hover {
+      text-decoration: underline;
     }
 
     .mobile-bar {
@@ -746,14 +845,14 @@
       left: 0;
       right: 0;
       bottom: 0;
-      background: rgba(11, 15, 23, 0.94);
-      backdrop-filter: blur(10px);
+      background: var(--surface);
       border-top: 1px solid var(--border-strong);
       padding: 12px 16px;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
       z-index: 40;
     }
 
-    @media (min-width: 820px) {
+    @media (min-width: 880px) {
       .mobile-bar {
         display: none;
       }
@@ -764,7 +863,10 @@
   <main class="container">
     <nav class="topbar" aria-label="Top navigation">
       <a class="back-link" href="/">&larr; benchproof.pages.dev</a>
-      <span class="brand-tag">Benchproof · Free Research Utility</span>
+      <div class="topbar-right">
+        <span class="brand-tag">Benchproof · Free Utility</span>
+        <button type="button" class="theme-btn" id="theme-toggle" aria-label="Toggle dark mode">Dark mode</button>
+      </div>
     </nav>
 
     <header class="hero">
@@ -778,7 +880,7 @@
     <section class="workspace" aria-label="PubMed Boolean Query Builder">
       <!-- Left: Controls -->
       <div class="panel">
-        <div>
+        <div class="section-block">
           <div class="step-label">
             <span>1. Quick Example Presets</span>
             <span class="hint">Click to load or start blank</span>
@@ -791,23 +893,23 @@
           </div>
         </div>
 
-        <div>
+        <div class="section-block">
           <div class="step-label">
             <span>2. Concept Blocks (Joined with AND)</span>
-            <span class="hint">MeSH + Title/Abstract synonyms</span>
+            <span class="hint">Pair MeSH with Title/Abstract synonyms</span>
           </div>
           <div class="concept-list" id="concept-list"></div>
-          <div style="margin-top: 10px;">
+          <div>
             <button type="button" class="add-concept-btn" id="add-concept-btn">+ Add Concept Block (AND)</button>
           </div>
         </div>
 
-        <div>
+        <div class="section-block">
           <div class="step-label">
             <span>3. Study Design &amp; Date Window</span>
             <span class="hint">Optional PubMed field filters</span>
           </div>
-          <div class="preset-row" id="date-row" style="margin-bottom: 10px;">
+          <div class="preset-row" id="date-row">
             <button type="button" class="pill-btn" data-date="any">Any Year</button>
             <button type="button" class="pill-btn" data-date="2y">Last 2 Years</button>
             <button type="button" class="pill-btn active" data-date="5y">Last 5 Years</button>
@@ -821,12 +923,12 @@
           </div>
         </div>
 
-        <div>
+        <div class="section-block">
           <div class="step-label">
             <span>4. Noise Exclusions (NOT)</span>
             <span class="hint">Strip low-signal article types</span>
           </div>
-          <div class="chip-grid" style="margin-bottom: 10px;">
+          <div class="chip-grid">
             <label class="chip-toggle danger-checked" id="lbl-not-reviews">
               <input type="checkbox" id="not-reviews" checked>
               <span>Exclude Reviews</span>
@@ -844,22 +946,24 @@
               <span>English Only</span>
             </label>
           </div>
-          <label class="field-label" for="custom-not-input">Custom NOT terms (comma-separated, optional)</label>
-          <input
-            type="text"
-            id="custom-not-input"
-            class="text-input"
-            placeholder="e.g. COVID-19, vaccine, SARS-CoV-2"
-            value="COVID-19, SARS-CoV-2"
-          >
+          <div>
+            <label class="field-label" for="custom-not-input">Custom NOT terms (comma-separated, optional)</label>
+            <input
+              type="text"
+              id="custom-not-input"
+              class="text-input"
+              placeholder="e.g. COVID-19, vaccine, SARS-CoV-2"
+              value="COVID-19, SARS-CoV-2"
+            >
+          </div>
         </div>
       </div>
 
       <!-- Right: Live Output -->
       <div class="panel panel-output">
         <div class="output-header">
-          <div class="step-label" style="margin-bottom: 0;">
-            <span>// PUBMED BOOLEAN QUERY</span>
+          <div class="step-label">
+            <span>Live PubMed Boolean Query</span>
           </div>
           <span class="status-pill" id="query-badge">3 Concepts · MeSH + [tiab]</span>
         </div>
@@ -869,7 +973,7 @@
         <div class="stats-row" id="stats-row">
           <span>Blocks: <strong id="stat-blocks">3</strong></span>
           <span>MeSH: <strong id="stat-mesh">3</strong></span>
-          <span>[tiab] terms: <strong id="stat-tiab">9</strong></span>
+          <span>[tiab] terms: <strong id="stat-tiab">10</strong></span>
         </div>
 
         <div class="action-row">
@@ -939,6 +1043,34 @@
 
   <script>
     (function () {
+      // Theme toggle (defaults to clean Light mode)
+      var themeToggle = document.getElementById('theme-toggle');
+      var themeMeta = document.querySelector('meta[name="theme-color"]');
+
+      function applyTheme(mode) {
+        if (mode === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          themeToggle.textContent = 'Light mode';
+          if (themeMeta) themeMeta.setAttribute('content', '#0B0F17');
+        } else {
+          document.documentElement.removeAttribute('data-theme');
+          themeToggle.textContent = 'Dark mode';
+          if (themeMeta) themeMeta.setAttribute('content', '#F8FAFC');
+        }
+      }
+
+      try {
+        var savedTheme = localStorage.getItem('benchproof-theme');
+        if (savedTheme === 'dark') applyTheme('dark');
+      } catch (e) {}
+
+      themeToggle.addEventListener('click', function () {
+        var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        var next = isDark ? 'light' : 'dark';
+        applyTheme(next);
+        try { localStorage.setItem('benchproof-theme', next); } catch (e) {}
+      });
+
       var PRESETS = {
         lnp: {
           concepts: [
@@ -1103,19 +1235,14 @@
           notParts.push('comment[pt]');
         }
         if (state.notCases) notParts.push('"case reports"[pt]');
-        splitTerms(state.customNot).forEach(function (term) {
+        splitTerms(state.customNot, ',').forEach(function (term) {
           var formatted = formatTerm(term, 'tiab');
           if (formatted) notParts.push(formatted);
         });
 
         var mainBody = blocks.join('\nAND ');
         if (!mainBody) {
-          return {
-            raw: '',
-            blocks: 0,
-            mesh: 0,
-            tiab: 0
-          };
+          return { raw: '', blocks: 0, mesh: 0, tiab: 0 };
         }
 
         var full = mainBody;
@@ -1143,7 +1270,7 @@
 
       function highlightQuery(raw) {
         if (!raw) {
-          return '<span style="color: #64748B;">Add at least one MeSH heading or [tiab] synonym on the left to generate your PubMed Boolean query...</span>';
+          return '<span style="color: var(--text-muted);">Add at least one MeSH heading or [tiab] synonym on the left to generate your PubMed Boolean query...</span>';
         }
         var html = escapeHtml(raw);
         html = html.replace(/\[(MeSH Terms|tiab|pt|dp|la)\]/g, '<span class="tok-tag">[$1]</span>');
@@ -1217,7 +1344,7 @@
           var meshInput = document.createElement('input');
           meshInput.type = 'text';
           meshInput.className = 'text-input';
-          meshInput.placeholder = 'e.g. Lipid Nanoparticles';
+          meshInput.placeholder = 'e.g. Nanoparticles';
           meshInput.value = c.mesh;
           meshInput.addEventListener('input', function () {
             state.concepts[idx].mesh = meshInput.value;
@@ -1229,11 +1356,11 @@
           var tiabWrap = document.createElement('div');
           var tiabLbl = document.createElement('label');
           tiabLbl.className = 'field-label';
-          tiabLbl.textContent = 'Title/Abstract [tiab] Synonyms (comma-separated)';
+          tiabLbl.textContent = 'Title/Abstract [tiab] Synonyms';
           var tiabInput = document.createElement('input');
           tiabInput.type = 'text';
           tiabInput.className = 'text-input';
-          tiabInput.placeholder = 'e.g. lipid nanoparticle*, LNP, LNPs';
+          tiabInput.placeholder = 'e.g. lipid nanoparticles, LNP, LNPs';
           tiabInput.value = c.tiab;
           tiabInput.addEventListener('input', function () {
             state.concepts[idx].tiab = tiabInput.value;
