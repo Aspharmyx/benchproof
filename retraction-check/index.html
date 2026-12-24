@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free Reference Retraction Checker | Benchproof</title>
+  <meta name="description" content="Paste any DOI or your entire manuscript reference list to automatically flag retracted papers and expressions of concern via Crossref, Retraction Watch, and OpenAlex. 100% free, client-side, no signup.">
+  <meta name="theme-color" content="#F8FAFC">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://benchproof.pages.dev/retraction-check/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Benchproof">
+  <meta property="og:url" content="https://benchproof.pages.dev/retraction-check/">
+  <meta property="og:title" content="Free Reference Retraction Checker | Benchproof">
+  <meta property="og:description" content="Audit up to 50 DOIs or paste a full bibliography in seconds. Flags retracted papers and expressions of concern via Crossref, Retraction Watch, and OpenAlex.">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Free Reference Retraction Checker | Benchproof">
+  <meta name="twitter:description" content="Audit up to 50 DOIs or paste a full bibliography in seconds. Flags retracted papers via Crossref, Retraction Watch, and OpenAlex.">
+
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="37686191-b77c-4d38-b3b5-a428474d34ad"></script>
+
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-hover: #F8FAFC;
+      --surface-elevated: #F1F5F9;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --accent: #0E7490;
+      --accent-hover: #155E75;
+      --accent-soft: #ECFEFF;
+      --accent-border: #A5F3FC;
+      --emerald: #047857;
+      --emerald-soft: #ECFDF5;
+      --emerald-border: #A7F3D0;
+      --amber: #B45309;
+      --amber-soft: #FFFBEB;
+      --amber-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-strong: #DC2626;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FCA5A5;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.06);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius-card: 14px;
+      --radius-sm: 8px;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0B0F17;
+      --surface: #121826;
+      --surface-hover: #151C2D;
+      --surface-elevated: #0E1422;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --accent: #22D3EE;
+      --accent-hover: #06B6D4;
+      --accent-soft: rgba(34, 211, 238, 0.12);
+      --accent-border: rgba(34, 211, 238, 0.35);
+      --emerald: #6EE7B7;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --emerald-border: rgba(16, 185, 129, 0.35);
+      --amber: #FCD34D;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.38);
+      --danger: #FCA5A5;
+      --danger-strong: #EF4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --danger-border: rgba(248, 113, 113, 0.42);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.4);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      line-height: 1.55;
+      padding: 24px 16px 64px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 840px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      transition: border-color 150ms ease, color 150ms ease;
+    }
+
+    .back-link:hover {
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+
+    .theme-btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+
+    .hero {
+      margin-bottom: 20px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.45rem, 3.2vw, 1.95rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+      margin-bottom: 8px;
+    }
+
+    .hero p {
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+      max-width: 68ch;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+
+    .input-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .input-label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .doi-counter {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      background: var(--surface-elevated);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .doi-textarea {
+      width: 100%;
+      min-height: 126px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.55;
+      resize: vertical;
+      outline: none;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .doi-textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 9px;
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 140ms ease, border-color 140ms ease, transform 80ms ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    html[data-theme="dark"] .btn-primary {
+      color: #06131A;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      height: 36px;
+      padding: 0 12px;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .privacy-note {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    /* Progress bar */
+    .progress-wrap {
+      display: none;
+      margin-top: 14px;
+    }
+
+    .progress-wrap.visible {
+      display: block;
+    }
+
+    .progress-text {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--surface-elevated);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 160ms ease;
+    }
+
+    /* Summary Grid */
+    .summary-section {
+      display: none;
+      margin-bottom: 18px;
+    }
+
+    .summary-section.visible {
+      display: block;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 14px;
+    }
+
+    .stat-card.stat-danger {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+    }
+
+    .stat-card.stat-amber {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+    }
+
+    .stat-card.stat-clean {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+    }
+
+    .stat-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .stat-danger .stat-label { color: var(--danger); }
+    .stat-amber .stat-label { color: var(--amber); }
+    .stat-clean .stat-label { color: var(--emerald); }
+
+    .stat-value {
+      font-size: 1.55rem;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-top: 2px;
+      color: var(--text-primary);
+    }
+
+    .stat-danger .stat-value { color: var(--danger); }
+    .stat-amber .stat-value { color: var(--amber); }
+    .stat-clean .stat-value { color: var(--emerald); }
+
+    .results-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .results-title {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .results-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .result-card.status-retracted {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      border-left: 5px solid var(--danger-strong);
+    }
+
+    .result-card.status-concern {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      border-left: 5px solid var(--amber);
+    }
+
+    .result-card.status-clean {
+      border-left: 4px solid var(--emerald);
+    }
+
+    .result-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .pill-retracted {
+      background: var(--danger-strong);
+      color: #FFFFFF;
+    }
+
+    .pill-concern {
+      background: var(--amber);
+      color: #FFFFFF;
+    }
+
+    .pill-clean {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .pill-unknown {
+      background: var(--surface-elevated);
+      color: var(--text-muted);
+      border: 1px solid var(--border-strong);
+    }
+
+    .result-doi {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .result-title {
+      font-size: 0.96rem;
+      font-weight: 650;
+      line-height: 1.35;
+      color: var(--text-primary);
+      margin-bottom: 5px;
+    }
+
+    .result-meta {
+      font-size: 0.81rem;
+      color: var(--text-secondary);
+      margin-bottom: 9px;
+    }
+
+    .retraction-alert {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--danger);
+      margin-bottom: 9px;
+    }
+
+    .result-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-decoration: none;
+      padding: 4px 10px;
+      border-radius: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .chip-link:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .chip-link.chip-danger {
+      background: #FFFFFF;
+      border-color: var(--danger-strong);
+      color: var(--danger);
+    }
+
+    html[data-theme="dark"] .chip-link.chip-danger {
+      background: rgba(185, 28, 28, 0.22);
+      color: #FECACA;
+    }
+
+    /* Newsletter Card */
+    .newsletter-card {
+      background: var(--surface);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-card);
+      padding: 18px;
+      margin-top: 24px;
+    }
+
+    .newsletter-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .newsletter-desc {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    .newsletter-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    @media (min-width: 480px) {
+      .newsletter-row {
+        flex-direction: row;
+      }
+    }
+
+    .newsletter-input {
+      flex: 1;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text-primary);
+      font-size: 0.88rem;
+    }
+
+    .newsletter-submit {
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 8px;
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    html[data-theme="dark"] .newsletter-submit {
+      color: #06131A;
+    }
+
+    .newsletter-note {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    .footer {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <nav class="topbar" aria-label="Navigation">
+      <a class="back-link" href="/">&larr; Benchproof Catalogue</a>
+      <button type="button" class="theme-btn" id="theme-toggle" aria-label="Toggle dark mode">Dark mode</button>
+    </nav>
+
+    <header class="hero">
+      <span class="eyebrow">Benchproof Free Audit Tool</span>
+      <h1>Reference Retraction &amp; Integrity Checker</h1>
+      <p>
+        Paste a DOI, BibTeX block, or your entire manuscript reference list (up to 50 DOIs). Flags retracted papers and expressions of concern live using Crossref, Retraction Watch, and OpenAlex. Works for Word, Overleaf, Mendeley, EndNote, and Zotero with zero signup.
+      </p>
+    </header>
+
+    <section class="panel" aria-label="DOI input">
+      <div class="input-header">
+        <label class="input-label" for="doi-input">Paste DOIs or raw bibliography text</label>
+        <span class="doi-counter" id="doi-counter">0 DOIs detected</span>
+      </div>
+
+      <textarea
+        id="doi-input"
+        class="doi-textarea"
+        placeholder="Paste DOIs, URLs, or your entire reference list here...&#10;Example:&#10;10.1371/journal.pone.0019771&#10;10.1371/journal.pone.0057218&#10;10.1038/s41586-021-03819-2"
+        spellcheck="false"
+      ></textarea>
+
+      <div class="action-row">
+        <div class="btn-group">
+          <button type="button" class="btn btn-primary" id="audit-btn" data-umami-event="run-retraction-audit">
+            Audit References
+          </button>
+          <button type="button" class="btn btn-secondary" id="demo-btn" data-umami-event="load-retraction-demo">
+            Load 2026 Demo List
+          </button>
+          <button type="button" class="btn btn-secondary" id="clear-btn">Clear</button>
+        </div>
+        <span class="privacy-note">100% browser-side. Nothing uploaded to Benchproof servers.</span>
+      </div>
+
+      <div class="progress-wrap" id="progress-wrap">
+        <div class="progress-text">
+          <span id="progress-label">Querying Crossref, Retraction Watch &amp; OpenAlex...</span>
+          <span id="progress-pct">0 / 0</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="summary-section" id="summary-section" aria-live="polite">
+      <div class="summary-grid">
+        <div class="stat-card">
+          <div class="stat-label">Checked</div>
+          <div class="stat-value" id="stat-total">0</div>
+        </div>
+        <div class="stat-card stat-danger">
+          <div class="stat-label">Retracted</div>
+          <div class="stat-value" id="stat-retracted">0</div>
+        </div>
+        <div class="stat-card stat-amber">
+          <div class="stat-label">Concerns</div>
+          <div class="stat-value" id="stat-concern">0</div>
+        </div>
+        <div class="stat-card stat-clean">
+          <div class="stat-label">Clean</div>
+          <div class="stat-value" id="stat-clean">0</div>
+        </div>
+      </div>
+
+      <div class="results-toolbar">
+        <span class="results-title" id="results-title">Audit Results (Flagged Papers First)</span>
+        <div class="btn-group">
+          <button type="button" class="btn btn-secondary" id="export-csv-btn" data-umami-event="export-retraction-csv">
+            Export CSV Log
+          </button>
+        </div>
+      </div>
+
+      <div class="results-list" id="results-list"></div>
+    </section>
+
+    <section class="newsletter-card" id="subscribe" aria-labelledby="newsletter-heading">
+      <h2 id="newsletter-heading" class="newsletter-title">Get New Paper-Audit Tools &amp; Research Stacks</h2>
+      <p class="newsletter-desc">
+        Free integrity checkers, anti-hallucination prompts, and verified scientific AI workflows from Benchproof.
+      </p>
+
+      <script src="https://f.convertkit.com/ckjs/ck.5.js" defer></script>
+      <form
+        action="https://app.kit.com/forms/10338399/subscriptions"
+        class="seva-form formkit-form newsletter-form"
+        method="post"
+        data-sv-form="10338399"
+        data-uid="b3654ef6fe"
+        data-format="inline"
+        data-version="5"
+        data-options='{"settings":{"after_subscribe":{"action":"message","success_message":"Success! Check your inbox to confirm your subscription.","redirect_url":""},"analytics":{"google":null,"fathom":null,"facebook":null,"segment":null,"pinterest":null,"sparkloop":null,"googletagmanager":null},"modal":{"trigger":"timer","scroll_percentage":null,"timer":5,"devices":"all","show_once_every":15},"powered_by":{"show":false,"url":"https://kit.com/features/forms"},"recaptcha":{"enabled":true},"return_visitor":{"action":"show","custom_content":""},"slide_in":{"display_in":"bottom_right","trigger":"timer","scroll_percentage":null,"timer":5,"devices":"all","show_once_every":15},"sticky_bar":{"display_in":"top","trigger":"timer","scroll_percentage":null,"timer":5,"devices":"all","show_once_every":15}},"version":"5"}'
+      >
+        <div data-style="clean">
+          <ul class="formkit-alert formkit-alert-error" data-element="errors" data-group="alert"></ul>
+          <div data-element="fields" data-stacked="false" class="seva-fields formkit-fields newsletter-row">
+            <input
+              class="formkit-input newsletter-input"
+              name="email_address"
+              aria-label="Email address"
+              placeholder="you@lab.edu"
+              required
+              type="email"
+              autocomplete="email"
+            >
+            <button
+              type="submit"
+              data-element="submit"
+              class="formkit-submit newsletter-submit"
+              data-umami-event="newsletter-subscribe-retraction-check"
+            >
+              <span>Subscribe Free</span>
+            </button>
+          </div>
+        </div>
+      </form>
+      <p class="newsletter-note">No daily spam &middot; Double opt-in &middot; Unsubscribe in 1 click.</p>
+    </section>
+
+    <footer class="footer">
+      <span>Data sources: Crossref REST API (incl. Retraction Watch) &amp; OpenAlex. Always verify official publisher notices.</span>
+      <span>&copy; 2026 Benchproof</span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var inputEl = document.getElementById('doi-input');
+      var counterEl = document.getElementById('doi-counter');
+      var auditBtn = document.getElementById('audit-btn');
+      var demoBtn = document.getElementById('demo-btn');
+      var clearBtn = document.getElementById('clear-btn');
+      var progressWrap = document.getElementById('progress-wrap');
+      var progressLabel = document.getElementById('progress-label');
+      var progressPct = document.getElementById('progress-pct');
+      var progressFill = document.getElementById('progress-fill');
+      var summarySection = document.getElementById('summary-section');
+      var resultsList = document.getElementById('results-list');
+      var exportCsvBtn = document.getElementById('export-csv-btn');
+
+      var statTotal = document.getElementById('stat-total');
+      var statRetracted = document.getElementById('stat-retracted');
+      var statConcern = document.getElementById('stat-concern');
+      var statClean = document.getElementById('stat-clean');
+
+      var lastResults = [];
+
+      var DEMO_TEXT = [
+        'Fassan M et al. (2011) PLOS ONE. https://doi.org/10.1371/journal.pone.0019771',
+        'Shakibaei M et al. (2013) PLOS ONE. doi: 10.1371/journal.pone.0057218',
+        'Jumper J et al. (2021) Nature. https://doi.org/10.1038/s41586-021-03819-2',
+        'Nuijten MB et al. (2016) Behavior Research Methods. 10.3758/s13428-015-0664-2'
+      ].join('\n');
+
+      function extractDOIs(raw) {
+        var regex = /10\.\d{4,9}\/[-._;()/:A-Za-z0-9]+/g;
+        var matches = raw.match(regex) || [];
+        var seen = Object.create(null);
+        var unique = [];
+        for (var i = 0; i < matches.length; i++) {
+          var clean = matches[i].replace(/[.,;:\]\)}>]+$/g, '');
+          var key = clean.toLowerCase();
+          if (!seen[key]) {
+            seen[key] = true;
+            unique.push(clean);
+          }
+          if (unique.length >= 50) break;
+        }
+        return unique;
+      }
+
+      function updateCounter() {
+        var dois = extractDOIs(inputEl.value);
+        counterEl.textContent = dois.length + (dois.length === 1 ? ' DOI detected' : ' DOIs detected') + (dois.length >= 50 ? ' (max 50)' : '');
+      }
+
+      function formatDateParts(dp) {
+        if (!dp || !dp[0] || !dp[0].length) return '';
+        var p = dp[0];
+        var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        if (p.length >= 3) return months[(p[1] || 1) - 1] + ' ' + p[2] + ', ' + p[0];
+        if (p.length === 2) return months[(p[1] || 1) - 1] + ' ' + p[0];
+        return String(p[0]);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function sleep(ms) {
+        return new Promise(function (resolve) { setTimeout(resolve, ms); });
+      }
+
+      async function fetchCrossrefWithRetry(crUrl) {
+        for (var attempt = 0; attempt < 2; attempt++) {
+          try {
+            var r = await fetch(crUrl);
+            if (r.ok) {
+              var j = await r.json();
+              return j && j.message ? j.message : null;
+            }
+          } catch (e) {}
+          if (attempt === 0) await sleep(350);
+        }
+        return null;
+      }
+
+      async function checkSingleDOI(doi, oaMap) {
+        var encoded = encodeURIComponent(doi);
+        var crUrl = 'https://api.crossref.org/works/' + encoded + '?mailto=hello@benchproof.pages.dev';
+        var oaData = oaMap[doi.toLowerCase()] || null;
+        var crData = await fetchCrossrefWithRetry(crUrl);
+
+        if (!oaData) {
+          try {
+            var oaUrl = 'https://api.openalex.org/works/https://doi.org/' + encoded + '?select=id,doi,title,publication_year,cited_by_count,is_retracted,primary_location';
+            var oaResp = await fetch(oaUrl);
+            if (oaResp.ok) oaData = await oaResp.json();
+          } catch (e) {}
+        }
+
+        if (!crData && !oaData) {
+          return {
+            doi: doi,
+            status: 'unknown',
+            title: 'DOI not found in Crossref or OpenAlex',
+            journal: '',
+            year: '',
+            citations: null,
+            noticeDoi: '',
+            noticeDate: '',
+            noticeSource: ''
+          };
+        }
+
+        var title = (crData && crData.title && crData.title[0]) || (oaData && oaData.title) || 'Untitled work';
+        var journal = (crData && crData['container-title'] && crData['container-title'][0]) ||
+          (oaData && oaData.primary_location && oaData.primary_location.source && oaData.primary_location.source.display_name) || '';
+        var year = (oaData && oaData.publication_year) ||
+          (crData && crData.issued && crData.issued['date-parts'] && crData.issued['date-parts'][0] && crData.issued['date-parts'][0][0]) || '';
+        var citations = (crData && typeof crData['is-referenced-by-count'] === 'number')
+          ? crData['is-referenced-by-count']
+          : (oaData && typeof oaData.cited_by_count === 'number' ? oaData.cited_by_count : null);
+
+        var status = 'clean';
+        var noticeDoi = '';
+        var noticeDate = '';
+        var noticeSource = '';
+
+        var updates = (crData && Array.isArray(crData['updated-by'])) ? crData['updated-by'] : [];
+        for (var i = 0; i < updates.length; i++) {
+          var u = updates[i];
+          var utype = String(u.type || u.label || '').toLowerCase();
+          if (utype.indexOf('retract') !== -1) {
+            status = 'retracted';
+            noticeDoi = u.DOI || noticeDoi;
+            noticeDate = (u.updated && u.updated['date-parts']) ? formatDateParts(u.updated['date-parts']) : noticeDate;
+            if (u.source === 'retraction-watch') {
+              noticeSource = 'Crossref + Retraction Watch';
+            } else if (noticeSource !== 'Crossref + Retraction Watch') {
+              noticeSource = 'Publisher Retraction Notice';
+            }
+          } else if (status !== 'retracted' && utype.indexOf('concern') !== -1) {
+            status = 'concern';
+            noticeDoi = u.DOI || noticeDoi;
+            noticeDate = (u.updated && u.updated['date-parts']) ? formatDateParts(u.updated['date-parts']) : noticeDate;
+            noticeSource = 'Expression of Concern';
+          }
+        }
+
+        if (oaData && oaData.is_retracted) {
+          status = 'retracted';
+          if (!noticeSource) noticeSource = 'OpenAlex Retraction Flag';
+        }
+
+        if (/^retracted\s*:/i.test(title)) {
+          status = 'retracted';
+          if (!noticeSource) noticeSource = 'Publisher Title Notice';
+        }
+
+        return {
+          doi: doi,
+          status: status,
+          title: title,
+          journal: journal,
+          year: year,
+          citations: citations,
+          noticeDoi: noticeDoi,
+          noticeDate: noticeDate,
+          noticeSource: noticeSource
+        };
+      }
+
+      function renderResults(results) {
+        var order = { retracted: 0, concern: 1, clean: 2, unknown: 3 };
+        results.sort(function (a, b) { return order[a.status] - order[b.status]; });
+
+        var nRetracted = 0;
+        var nConcern = 0;
+        var nClean = 0;
+        for (var i = 0; i < results.length; i++) {
+          if (results[i].status === 'retracted') nRetracted++;
+          else if (results[i].status === 'concern') nConcern++;
+          else if (results[i].status === 'clean') nClean++;
+        }
+
+        statTotal.textContent = String(results.length);
+        statRetracted.textContent = String(nRetracted);
+        statConcern.textContent = String(nConcern);
+        statClean.textContent = String(nClean);
+        summarySection.classList.add('visible');
+
+        var html = '';
+        for (var j = 0; j < results.length; j++) {
+          var r = results[j];
+          var cardCls = 'result-card status-' + r.status;
+          var pillCls = 'status-pill pill-' + r.status;
+          var pillText = r.status === 'retracted' ? 'RETRACTED'
+            : r.status === 'concern' ? 'EXPRESSION OF CONCERN'
+            : r.status === 'clean' ? 'NO RETRACTION FOUND'
+            : 'NOT FOUND';
+
+          var metaParts = [];
+          if (r.journal) metaParts.push(r.journal);
+          if (r.year) metaParts.push(String(r.year));
+          if (r.citations !== null) metaParts.push(r.citations.toLocaleString() + ' citations');
+
+          var alertHtml = '';
+          if (r.status === 'retracted' || r.status === 'concern') {
+            var pieces = [];
+            if (r.noticeDate) pieces.push('Flagged ' + r.noticeDate);
+            if (r.noticeSource) pieces.push('Source: ' + r.noticeSource);
+            alertHtml = '<div class="retraction-alert">' + escapeHtml(pieces.join(' | ')) + '</div>';
+          }
+
+          var noticeBtn = r.noticeDoi
+            ? '<a class="chip-link chip-danger" href="https://doi.org/' + encodeURIComponent(r.noticeDoi) + '" target="_blank" rel="noopener noreferrer">Official Notice &rarr;</a>'
+            : '';
+
+          var pubpeerUrl = 'https://pubpeer.com/search?q=' + encodeURIComponent(r.doi);
+          var paperUrl = 'https://doi.org/' + encodeURIComponent(r.doi);
+
+          html += '<article class="' + cardCls + '">' +
+            '<div class="result-top">' +
+              '<span class="' + pillCls + '">' + pillText + '</span>' +
+              '<span class="result-doi">DOI: ' + escapeHtml(r.doi) + '</span>' +
+            '</div>' +
+            '<h3 class="result-title">' + escapeHtml(r.title) + '</h3>' +
+            (metaParts.length ? '<div class="result-meta">' + escapeHtml(metaParts.join(' · ')) + '</div>' : '') +
+            alertHtml +
+            '<div class="result-links">' +
+              noticeBtn +
+              '<a class="chip-link" href="' + pubpeerUrl + '" target="_blank" rel="noopener noreferrer">Check PubPeer &rarr;</a>' +
+              '<a class="chip-link" href="' + paperUrl + '" target="_blank" rel="noopener noreferrer">Open Paper &rarr;</a>' +
+            '</div>' +
+          '</article>';
+        }
+        resultsList.innerHTML = html;
+      }
+
+      async function runAudit() {
+        var dois = extractDOIs(inputEl.value);
+        if (!dois.length) {
+          counterEl.textContent = 'Paste at least 1 valid DOI (e.g. 10.1371/journal.pone.0019771)';
+          inputEl.focus();
+          return;
+        }
+
+        auditBtn.disabled = true;
+        auditBtn.textContent = 'Auditing...';
+        progressWrap.classList.add('visible');
+        progressFill.style.width = '8%';
+        progressPct.textContent = '0 / ' + dois.length;
+        progressLabel.textContent = 'Querying Crossref, Retraction Watch & OpenAlex...';
+
+        // Step 1: Fetch all DOIs from OpenAlex in 1 single bulk request
+        var oaMap = Object.create(null);
+        try {
+          var filterVal = dois.map(function (d) { return 'https://doi.org/' + d; }).join('|');
+          var bulkUrl = 'https://api.openalex.org/works?filter=doi:' + encodeURIComponent(filterVal) + '&per-page=50&select=id,doi,title,publication_year,cited_by_count,is_retracted,primary_location';
+          var bulkResp = await fetch(bulkUrl);
+          if (bulkResp.ok) {
+            var bulkJson = await bulkResp.json();
+            var items = bulkJson && Array.isArray(bulkJson.results) ? bulkJson.results : [];
+            for (var m = 0; m < items.length; m++) {
+              if (items[m].doi) {
+                var cleanKey = items[m].doi.replace(/^https?:\/\/doi\.org\//i, '').toLowerCase();
+                oaMap[cleanKey] = items[m];
+              }
+            }
+          }
+        } catch (e) {}
+
+        // Step 2: Query Crossref gently (2 concurrent + retry) to avoid 429 rate limits
+        var results = [];
+        var done = 0;
+        var batchSize = 2;
+
+        for (var i = 0; i < dois.length; i += batchSize) {
+          var chunk = dois.slice(i, i + batchSize);
+          var chunkRes = await Promise.all(chunk.map(function (d) { return checkSingleDOI(d, oaMap); }));
+          for (var k = 0; k < chunkRes.length; k++) {
+            results.push(chunkRes[k]);
+          }
+          done += chunk.length;
+          progressPct.textContent = done + ' / ' + dois.length;
+          progressFill.style.width = Math.round((done / dois.length) * 100) + '%';
+          if (i + batchSize < dois.length) await sleep(180);
+        }
+
+        lastResults = results;
+        renderResults(results);
+
+        progressLabel.textContent = 'Audit complete.';
+        auditBtn.disabled = false;
+        auditBtn.textContent = 'Audit References';
+      }
+
+      function exportCsv() {
+        if (!lastResults.length) return;
+        var rows = [['DOI', 'Status', 'Title', 'Journal', 'Year', 'Citations', 'Notice Date', 'Notice DOI', 'Source']];
+        for (var i = 0; i < lastResults.length; i++) {
+          var r = lastResults[i];
+          rows.push([
+            r.doi,
+            r.status.toUpperCase(),
+            r.title,
+            r.journal,
+            r.year,
+            r.citations === null ? '' : r.citations,
+            r.noticeDate,
+            r.noticeDoi,
+            r.noticeSource
+          ]);
+        }
+        var csv = rows.map(function (row) {
+          return row.map(function (cell) {
+            return '"' + String(cell || '').replace(/"/g, '""') + '"';
+          }).join(',');
+        }).join('\n');
+
+        var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'benchproof-retraction-audit.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      inputEl.addEventListener('input', updateCounter);
+      auditBtn.addEventListener('click', runAudit);
+      demoBtn.addEventListener('click', function () {
+        inputEl.value = DEMO_TEXT;
+        updateCounter();
+        runAudit();
+      });
+      clearBtn.addEventListener('click', function () {
+        inputEl.value = '';
+        updateCounter();
+        summarySection.classList.remove('visible');
+        progressWrap.classList.remove('visible');
+        resultsList.innerHTML = '';
+        lastResults = [];
+      });
+      exportCsvBtn.addEventListener('click', exportCsv);
+
+      // Theme toggle (defaults to clean Light mode)
+      var themeToggle = document.getElementById('theme-toggle');
+      var themeMeta = document.querySelector('meta[name="theme-color"]');
+      function applyTheme(mode) {
+        if (mode === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          themeToggle.textContent = 'Light mode';
+          if (themeMeta) themeMeta.setAttribute('content', '#0B0F17');
+        } else {
+          document.documentElement.removeAttribute('data-theme');
+          themeToggle.textContent = 'Dark mode';
+          if (themeMeta) themeMeta.setAttribute('content', '#F8FAFC');
+        }
+      }
+      try {
+        if (localStorage.getItem('benchproof-theme') === 'dark') applyTheme('dark');
+      } catch (e) {}
+      themeToggle.addEventListener('click', function () {
+        var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        try { localStorage.setItem('benchproof-theme', next); } catch (e) {}
+      });
+
+      // Allow ?demo=1 auto-run for instant bookmark demos
+      if (window.location.search.indexOf('demo=1') !== -1) {
+        inputEl.value = DEMO_TEXT;
+        updateCounter();
+        runAudit();
+      }
+    })();
+  </script>
+</body>
+</html>
