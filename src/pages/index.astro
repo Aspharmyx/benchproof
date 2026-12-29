@@ -408,7 +408,7 @@ const homeSchema = {
           var pillClass = isRetracted ? 'bp-pill-danger' : (hasConcern ? 'bp-pill-amber' : 'bp-pill-emerald');
           var statusTxt = isRetracted ? 'RETRACTED' : (hasConcern ? 'EXPRESSION OF CONCERN' : 'CLEAN ACROSS 3 INDEXES');
           var noticeLink = noticeDoi
-            ? ' &middot; <a href="https://doi.org/' + encodeURIComponent(noticeDoi) + '" target="_blank" rel="noopener noreferrer">Official Notice &rarr;</a>'
+            ? ' &middot; <a href="https://doi.org/' + encodeURIComponent(noticeDoi) + '" target="_blank" rel="noopener noreferrer">Official Notice &nearr;</a>'
             : '';
 
           resultBox.innerHTML =

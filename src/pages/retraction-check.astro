@@ -383,7 +383,7 @@ const nextItems = [
           }
 
           var noticeBtn = r.noticeDoi
-            ? '<a class="rc-chip-link chip-danger" href="https://doi.org/' + encodeURIComponent(r.noticeDoi) + '" target="_blank" rel="noopener noreferrer">Official Notice &rarr;</a>'
+            ? '<a class="rc-chip-link chip-danger" href="https://doi.org/' + encodeURIComponent(r.noticeDoi) + '" target="_blank" rel="noopener noreferrer">Official Notice &nearr;</a>'
             : '';
 
           html += '<article class="' + cardCls + '">' +
@@ -396,8 +396,8 @@ const nextItems = [
             alertHtml +
             '<div class="rc-res-links">' +
               noticeBtn +
-              '<a class="rc-chip-link" href="https://pubpeer.com/search?q=' + encodeURIComponent(r.doi) + '" target="_blank" rel="noopener noreferrer">Check PubPeer &rarr;</a>' +
-              '<a class="rc-chip-link" href="https://doi.org/' + encodeURIComponent(r.doi) + '" target="_blank" rel="noopener noreferrer">Open Paper &rarr;</a>' +
+              '<a class="rc-chip-link" href="https://pubpeer.com/search?q=' + encodeURIComponent(r.doi) + '" target="_blank" rel="noopener noreferrer">Check PubPeer &nearr;</a>' +
+              '<a class="rc-chip-link" href="https://doi.org/' + encodeURIComponent(r.doi) + '" target="_blank" rel="noopener noreferrer">Open Paper &nearr;</a>' +
             '</div>' +
           '</article>';
         }
@@ -449,6 +449,9 @@ const nextItems = [
 
         lastResults = results;
         renderResults(results);
+        if (window.umami && typeof window.umami.track === 'function') {
+          window.umami.track('retraction-audit-complete');
+        }
         if (postKitBanner && postKitBanner.getAttribute('data-dismissed') !== 'true') {
           postKitBanner.hidden = false;
           postKitBanner.classList.add('visible');

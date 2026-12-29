@@ -152,7 +152,7 @@ const nextItems = [
           </div>
 
           <div class="fg-caption" id="scan-demo-caption">
-            <strong>Live CC BY 4.0 Case Loaded:</strong> Mboge et al., <em>PLOS ONE</em> (2018), Fig 2B (<a href="https://doi.org/10.1371/journal.pone.0207417" target="_blank" rel="noopener noreferrer">DOI: 10.1371/journal.pone.0207417</a>, retracted June 18, 2025: <a href="/cases/plos-one-hidden-blot-splice-box/">Read full audit</a>). Drag the cyan beam across <strong>CA IX lane 2</strong> to inspect the rectangular splice boundary. Paste (<code>Ctrl+V</code>) or upload your own figure anytime.
+            <strong>Live CC BY 4.0 Case Loaded:</strong> Mboge et al., <em>PLOS ONE</em> (2018), Fig 2B (<a href="https://doi.org/10.1371/journal.pone.0207417" target="_blank" rel="noopener noreferrer">DOI: 10.1371/journal.pone.0207417 &nearr;</a>, retracted June 18, 2025: <a href="/cases/plos-one-hidden-blot-splice-box/">Read full audit</a>). Drag the cyan beam across <strong>CA IX lane 2</strong> to inspect the rectangular splice boundary. Paste (<code>Ctrl+V</code>) or upload your own figure anytime.
           </div>
         </div>
       </section>
@@ -263,8 +263,12 @@ const nextItems = [
       var overlapInitialized = false;
 
       function revealFigureKit() {
-        if (figureKitRevealed || !postFigureKit || postFigureKit.getAttribute('data-dismissed') === 'true') return;
+        if (figureKitRevealed) return;
         figureKitRevealed = true;
+        if (window.umami && typeof window.umami.track === 'function') {
+          window.umami.track('figure-engaged');
+        }
+        if (!postFigureKit || postFigureKit.getAttribute('data-dismissed') === 'true') return;
         postFigureKit.hidden = false;
         postFigureKit.classList.add('visible');
       }

@@ -26,7 +26,7 @@ const { heading = 'Next Steps in Your Pre-Submission Audit', items } = Astro.pro
         rel={item.external ? 'noopener noreferrer' : undefined}
         data-umami-event={item.event}
       >
-        <strong>{item.title}&nbsp;&rarr;</strong>
+        <strong>{item.title}&nbsp;<span aria-hidden="true">{item.external ? '\u2197' : '\u2192'}</span></strong>
         <span>{item.desc}</span>
       </a>
     ))}

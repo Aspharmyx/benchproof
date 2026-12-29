@@ -747,8 +747,24 @@ html[data-theme="dark"] .bp-kit-submit {
 }
 
 @media print {
-  .bp-nav, .bp-footer, .bp-kit-card, .bp-next-strip, .no-print {
+  .bp-nav,
+  .bp-footer,
+  .bp-kit-card,
+  .bp-ctx-kit,
+  .bp-next-strip,
+  .no-print,
+  .grecaptcha-badge,
+  .grecaptcha-logo,
+  div[data-style="bottomright"],
+  div[data-style="bottomleft"],
+  iframe[title*="reCAPTCHA"],
+  iframe[src*="recaptcha"] {
     display: none !important;
+    visibility: hidden !important;
+    box-shadow: none !important;
+    opacity: 0 !important;
+    width: 0 !important;
+    height: 0 !important;
   }
   body {
     background: #FFFFFF !important;

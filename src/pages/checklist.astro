@@ -78,8 +78,8 @@ const howToSchema = {
             <div class="cl-item-head"><span class="cl-num">02</span><span class="cl-title">Install passive PubPeer &amp; Zotero retraction alerts</span><span class="cl-time">~60 sec (1-time)</span></div>
             <p class="cl-desc">Turn on Zotero's built-in Retraction Watch integration and add the free PubPeer browser extension so flagged papers show inline warnings directly inside PubMed and Google Scholar.</p>
             <div class="cl-actions">
-              <a href="https://pubpeer.com/extensions" target="_blank" rel="noopener noreferrer" class="cl-link sec">PubPeer Extension &rarr;</a>
-              <a href="https://www.zotero.org/" target="_blank" rel="noopener noreferrer" class="cl-link sec">Zotero &rarr;</a>
+              <a href="https://pubpeer.com/extensions" target="_blank" rel="noopener noreferrer" class="cl-link sec">PubPeer Extension &nearr;</a>
+              <a href="https://www.zotero.org/" target="_blank" rel="noopener noreferrer" class="cl-link sec">Zotero &nearr;</a>
             </div>
           </div>
         </label>
@@ -89,7 +89,7 @@ const howToSchema = {
           <div class="cl-body">
             <div class="cl-item-head"><span class="cl-num">03</span><span class="cl-title">Verify whether load-bearing citations were later contradicted</span><span class="cl-time">~45 sec</span></div>
             <p class="cl-desc">Raw citation counts hide failed replications. Check whether your top 3 foundational citations have high contrasting evidence before building your introduction on them.</p>
-            <div class="cl-actions"><a href="/scite" target="_blank" rel="noopener noreferrer" class="cl-link sec" data-umami-event="checklist-open-scite">Check Smart Citations on Scite &rarr;</a></div>
+            <div class="cl-actions"><a href="/scite" target="_blank" rel="noopener noreferrer" class="cl-link sec" data-umami-event="checklist-open-scite">Check Smart Citations on Scite &nearr;</a></div>
           </div>
         </label>
 
@@ -100,7 +100,7 @@ const howToSchema = {
             <p class="cl-desc">Pair structured MeSH + [tiab] PubMed queries with citation-graph discovery (Earlier Work on 3 seed DOIs) to catch key bridge papers plain keyword searches missed.</p>
             <div class="cl-actions">
               <a href="/pubmed-query/" class="cl-link" data-umami-event="checklist-open-pubmed">PubMed Query Builder &rarr;</a>
-              <a href="https://app.researchrabbit.ai/" target="_blank" rel="noopener noreferrer" class="cl-link sec">ResearchRabbit &rarr;</a>
+              <a href="https://app.researchrabbit.ai/" target="_blank" rel="noopener noreferrer" class="cl-link sec">ResearchRabbit &nearr;</a>
             </div>
           </div>
         </label>
@@ -113,7 +113,7 @@ const howToSchema = {
           <div class="cl-body">
             <div class="cl-item-head"><span class="cl-num">05</span><span class="cl-title">Recalculate every reported p-value and test statistic</span><span class="cl-time">~15 sec</span></div>
             <p class="cl-desc">Upload your draft PDF or Word manuscript to Statcheck to catch mistyped degrees of freedom, rounding slips, and Decision Inconsistencies crossing alpha = 0.05.</p>
-            <div class="cl-actions"><a href="https://michelenuijten.shinyapps.io/statcheck-web/" target="_blank" rel="noopener noreferrer" class="cl-link sec">Open Statcheck Web (Free) &rarr;</a></div>
+            <div class="cl-actions"><a href="https://michelenuijten.shinyapps.io/statcheck-web/" target="_blank" rel="noopener noreferrer" class="cl-link sec">Open Statcheck Web (Free) &nearr;</a></div>
           </div>
         </label>
 
@@ -144,8 +144,8 @@ const howToSchema = {
             <div class="cl-item-head"><span class="cl-num">08</span><span class="cl-title">Verify target journal indexing before paying an APC</span><span class="cl-time">~30 sec</span></div>
             <p class="cl-desc">Confirm current DOAJ / OpenAlex status and verify the journal domain is not on the Retraction Watch Hijacked Journal Checker before submitting.</p>
             <div class="cl-actions">
-              <a href="https://openalex.org/sources" target="_blank" rel="noopener noreferrer" class="cl-link sec">OpenAlex Sources &rarr;</a>
-              <a href="https://retractionwatch.com/the-retraction-watch-hijacked-journal-checker/" target="_blank" rel="noopener noreferrer" class="cl-link sec">Hijacked Journal Checker &rarr;</a>
+              <a href="https://openalex.org/sources" target="_blank" rel="noopener noreferrer" class="cl-link sec">OpenAlex Sources &nearr;</a>
+              <a href="https://retractionwatch.com/the-retraction-watch-hijacked-journal-checker/" target="_blank" rel="noopener noreferrer" class="cl-link sec">Hijacked Journal Checker &nearr;</a>
             </div>
           </div>
         </label>
@@ -155,7 +155,7 @@ const howToSchema = {
           <div class="cl-body">
             <div class="cl-item-head"><span class="cl-num">09</span><span class="cl-title">Run final academic tone &amp; journal submission checks</span><span class="cl-time">~60 sec</span></div>
             <p class="cl-desc">Check ethical disclosures, figure callouts, structural completeness, and academic English directly in Word or Overleaf before uploading final files.</p>
-            <div class="cl-actions"><a href="/paperpal" target="_blank" rel="noopener noreferrer" class="cl-link sec" data-umami-event="checklist-open-paperpal">Open Paperpal &rarr;</a></div>
+            <div class="cl-actions"><a href="/paperpal" target="_blank" rel="noopener noreferrer" class="cl-link sec" data-umami-event="checklist-open-paperpal">Open Paperpal &nearr;</a></div>
           </div>
         </label>
       </div>
@@ -205,6 +205,7 @@ const howToSchema = {
       var signoffPill = document.getElementById('signoff-status-pill');
       var postChecklistKit = document.getElementById('post-checklist-kit');
       var defaultChecklistKit = document.getElementById('checklist-default-kit');
+      var reached5Tracked = false;
 
       function loadState() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
       function saveState(st) { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
@@ -212,6 +213,12 @@ const howToSchema = {
       function syncContextualKit(done) {
         if (!postChecklistKit) return;
         var dismissed = postChecklistKit.getAttribute('data-dismissed') === 'true';
+        if (done >= 5) {
+          if (!reached5Tracked && window.umami && typeof window.umami.track === 'function') {
+            reached5Tracked = true;
+            window.umami.track('checklist-reached-5');
+          }
+        }
         if (done >= 5 && !dismissed) {
           var msgEl = postChecklistKit.querySelector('.bp-ctx-kit-msg');
           if (msgEl) {
