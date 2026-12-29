@@ -1,0 +1,34 @@
+---
+interface StepItem {
+  title: string;
+  desc: string;
+  href: string;
+  external?: boolean;
+  event?: string;
+}
+
+interface Props {
+  heading?: string;
+  items: StepItem[];
+}
+
+const { heading = 'Next Steps in Your Pre-Submission Audit', items } = Astro.props;
+---
+
+<section class="bp-next-strip" aria-label={heading}>
+  <div class="bp-next-title">{heading}</div>
+  <div class="bp-next-grid">
+    {items.map((item) => (
+      <a
+        href={item.href}
+        class="bp-next-card"
+        target={item.external ? '_blank' : undefined}
+        rel={item.external ? 'noopener noreferrer' : undefined}
+        data-umami-event={item.event}
+      >
+        <strong>{item.title}&nbsp;&rarr;</strong>
+        <span>{item.desc}</span>
+      </a>
+    ))}
+  </div>
+</section>

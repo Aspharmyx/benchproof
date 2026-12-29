@@ -1,0 +1,426 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import KitSubscribeCard from '../../components/KitSubscribeCard.astro';
+import NextAuditStrip from '../../components/NextAuditStrip.astro';
+import { getCollection } from 'astro:content';
+
+const allCases = (await getCollection('cases')).sort((a, b) =>
+  b.data.publishDate.localeCompare(a.data.publishDate)
+);
+
+const categories = ['All', 'Figure Forensics', 'Citation Integrity', 'Statistical Audit'];
+
+const collectionSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Benchproof Forensic Case Archive',
+  url: 'https://benchproof.org/cases/',
+  description:
+    'Documented scientific retraction and image-integrity investigations with exact DOIs, official editorial notices, and free browser verification tools.',
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListElement: allCases.map((entry, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      url: `https://benchproof.org/cases/${entry.id}/`,
+      name: entry.data.title,
+    })),
+  },
+};
+---
+
+<BaseLayout
+  title="Forensic Case Archive | Audited Retractions & Image Integrity Cases | Benchproof"
+  description="Browse documented scientific retractions, Western blot splice boxes, flipped figures, and high-citation anomalies with exact DOIs, editorial notices, and browser-side verification workflows."
+  canonicalPath="/cases/"
+  activeNav="cases"
+  jsonLd={collectionSchema}
+>
+  <section class="cases-hero lab-grid-bg">
+    <div class="bp-container">
+      <div class="bp-breadcrumb">
+        <a href="/">Home</a>
+        <span>/</span>
+        <span>Forensic Case Archive</span>
+      </div>
+
+      <span class="bp-eyebrow bp-eyebrow-danger">
+        <span class="bp-eyebrow-dot" style="background:var(--danger);"></span>
+        Evidence-Grounded Retraction Library
+      </span>
+
+      <h1 class="cases-title">Forensic Case Archive</h1>
+      <p class="cases-lead">
+        Every Benchproof investigation documented with primary DOIs, verbatim editorial retraction notices, citation counts, and the free local browser check that catches the defect before you cite or submit.
+      </p>
+
+      <div class="cases-controls">
+        <div class="cases-filters" role="group" aria-label="Filter cases by category">
+          {categories.map((cat, idx) => (
+            <button
+              type="button"
+              class="case-filter-btn"
+              data-cat={cat}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+        <div class="cases-search-wrap">
+          <input
+            type="search"
+            id="case-search"
+            class="case-search-input"
+            placeholder="Search journal, DOI, defect (e.g. Nature, Western blot, splice)..."
+            aria-label="Search forensic cases"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bp-tool-shell">
+    <div class="bp-container">
+      <div class="cases-count-row">
+        <span class="font-mono cases-count" id="cases-count">
+          Showing {allCases.length} documented {allCases.length === 1 ? 'case' : 'cases'}
+        </span>
+        <span class="font-mono cases-note">All DOIs verified via Crossref &amp; Retraction Watch</span>
+      </div>
+
+      <div class="archive-grid" id="cases-grid">
+        {allCases.map((entry) => (
+          <article
+            class="bp-card archive-card"
+            data-category={entry.data.category}
+            data-search={`${entry.data.title} ${entry.data.shortTitle} ${entry.data.journal} ${entry.data.doi} ${entry.data.defectType} ${entry.data.summary}`.toLowerCase()}
+          >
+            <div class="archive-top">
+              <span class="bp-pill bp-pill-danger">{entry.data.defectType}</span>
+              <span class="bp-pill bp-pill-muted">{entry.data.category}</span>
+              <span class="font-mono archive-journal">{entry.data.journal} ({entry.data.year})</span>
+            </div>
+
+            <h2 class="archive-title">
+              <a href={`/cases/${entry.id}/`} data-umami-event={`cases-open-${entry.id}`}>
+                {entry.data.shortTitle}
+              </a>
+            </h2>
+
+            <p class="archive-summary">{entry.data.summary}</p>
+
+            <div class="archive-meta-strip">
+              <div>
+                <span class="meta-k">Original DOI</span>
+                <code class="meta-v">{entry.data.doi}</code>
+              </div>
+              <div>
+                <span class="meta-k">Impact / Signal</span>
+                <span class="meta-v font-mono">{entry.data.citations} &middot; {entry.data.keyMetric}</span>
+              </div>
+              <div>
+                <span class="meta-k">Retraction Notice</span>
+                <span class="meta-v font-mono">{entry.data.retractionDate}</span>
+              </div>
+            </div>
+
+            <div class="archive-actions">
+              <a
+                href={`/cases/${entry.id}/`}
+                class="bp-btn bp-btn-primary"
+                data-umami-event={`cases-read-${entry.id}`}
+              >
+                Read Full Case Audit &rarr;
+              </a>
+              <a
+                href={entry.data.toolSlug}
+                class="bp-btn bp-btn-soft"
+                data-umami-event={`cases-tool-${entry.id}`}
+              >
+                {entry.data.toolLabel}
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div class="cases-empty" id="cases-empty" hidden>
+        No matching cases found. Clear your search filter or switch back to "All".
+      </div>
+
+      <div style="margin-top: 32px;">
+        <NextAuditStrip
+          heading="Run the Same Checks on Your Own Manuscript"
+          items={[
+            {
+              title: 'Bulk Reference Retraction Checker',
+              desc: 'Audit up to 50 DOIs live against Crossref, Retraction Watch, and OpenAlex.',
+              href: '/retraction-check/',
+              event: 'cases-next-retraction',
+            },
+            {
+              title: 'Figure & Gel Contrast Inspector',
+              desc: 'Sweep live contrast beams and test Flip/Rotate panel overlaps locally in your browser.',
+              href: '/figure-check/',
+              event: 'cases-next-figure',
+            },
+            {
+              title: '5-Minute Pre-Submission Checklist',
+              desc: 'Complete our 9-point lab SOP and print a 1-page pre-submission sign-off sheet.',
+              href: '/checklist/',
+              event: 'cases-next-checklist',
+            },
+          ]}
+        />
+      </div>
+
+      <div style="margin-top: 28px;">
+        <KitSubscribeCard
+          eyebrow="Case Dispatch"
+          heading="Get New Forensic Breakdowns & Free Audit Tools"
+          description="We document real retractions with verifiable DOIs and build browser-side checks so your lab never inherits a retracted result."
+          umamiEvent="newsletter-subscribe-cases"
+        />
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var btns = Array.prototype.slice.call(document.querySelectorAll('.case-filter-btn'));
+      var cards = Array.prototype.slice.call(document.querySelectorAll('#cases-grid > .archive-card'));
+      var search = document.getElementById('case-search');
+      var countEl = document.getElementById('cases-count');
+      var emptyEl = document.getElementById('cases-empty');
+      var activeCat = 'All';
+
+      function update() {
+        var q = (search ? search.value : '').trim().toLowerCase();
+        var visible = 0;
+        cards.forEach(function (card) {
+          var cat = card.getAttribute('data-category') || '';
+          var hay = card.getAttribute('data-search') || '';
+          var okCat = activeCat === 'All' || cat === activeCat;
+          var okQ = !q || hay.indexOf(q) !== -1;
+          var show = okCat && okQ;
+          card.hidden = !show;
+          if (show) visible++;
+        });
+        if (countEl) {
+          countEl.textContent = 'Showing ' + visible + ' documented ' + (visible === 1 ? 'case' : 'cases');
+        }
+        if (emptyEl) {
+          emptyEl.hidden = visible > 0;
+        }
+      }
+
+      btns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeCat = btn.getAttribute('data-cat') || 'All';
+          btns.forEach(function (b) {
+            b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+          });
+          update();
+        });
+      });
+      if (search) search.addEventListener('input', update);
+    })();
+  </script>
+</BaseLayout>
+
+<style>
+  .cases-hero {
+    padding: 36px 0 34px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .cases-title {
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 4vw, 2.85rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    margin: 12px 0 12px;
+    color: var(--text-primary);
+  }
+
+  .cases-lead {
+    font-size: 1rem;
+    color: var(--text-secondary);
+    max-width: 68ch;
+    margin-bottom: 22px;
+  }
+
+  .cases-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .cases-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .case-filter-btn {
+    min-height: 36px;
+    padding: 6px 13px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+  }
+
+  .case-filter-btn:hover {
+    border-color: var(--accent);
+    color: var(--text-primary);
+  }
+
+  .case-filter-btn[aria-pressed='true'] {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .cases-search-wrap {
+    flex: 1;
+    min-width: 240px;
+    max-width: 380px;
+  }
+
+  .case-search-input {
+    width: 100%;
+    min-height: 38px;
+    padding: 8px 13px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 0.86rem;
+  }
+
+  .case-search-input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .cases-count-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 18px;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .archive-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .archive-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 22px 24px;
+  }
+
+  .archive-card[hidden] {
+    display: none;
+  }
+
+  .archive-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .archive-journal {
+    margin-left: auto;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .archive-title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.28rem, 2.2vw, 1.55rem);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--text-primary);
+  }
+
+  .archive-title a {
+    text-decoration: none;
+  }
+
+  .archive-title a:hover {
+    color: var(--accent);
+  }
+
+  .archive-summary {
+    font-size: 0.93rem;
+    color: var(--text-secondary);
+    max-width: 78ch;
+  }
+
+  .archive-meta-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+  }
+
+  .meta-k {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.67rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+  }
+
+  .meta-v {
+    font-size: 0.8rem;
+    color: var(--text-primary);
+    word-break: break-all;
+  }
+
+  .archive-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 4px;
+  }
+
+  .cases-empty {
+    text-align: center;
+    padding: 36px 20px;
+    border-radius: var(--radius-card);
+    border: 1px dashed var(--border-strong);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+  }
+</style>

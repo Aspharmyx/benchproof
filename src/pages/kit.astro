@@ -1,0 +1,444 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import KitSubscribeCard from '../components/KitSubscribeCard.astro';
+
+const kitSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: 'Benchproof Research Integrity & AI Lab Kit',
+  description:
+    'Complete lab automation and verification bundle: 5 production n8n research workflows, 20 field-calibrated anti-hallucination prompt templates, and editable Pre-Submission Lab SOPs.',
+  brand: {
+    '@type': 'Brand',
+    name: 'Benchproof',
+  },
+  offers: {
+    '@type': 'Offer',
+    priceCurrency: 'USD',
+    price: '24',
+    availability: 'https://schema.org/PreOrder',
+    url: 'https://benchproof.org/kit/',
+  },
+};
+---
+
+<BaseLayout
+  title="Research Integrity & AI Lab Kit (Early Access) | Benchproof"
+  description="5 automated n8n research workflows, 20 anti-hallucination domain prompts, and editable Lab Pre-Submission SOPs. Standard $24 global pricing with $12 student PPP access."
+  canonicalPath="/kit/"
+  activeNav="kit"
+  jsonLd={kitSchema}
+>
+  <section class="kit-hero lab-grid-bg">
+    <div class="bp-container">
+      <div class="bp-breadcrumb">
+        <a href="/">Home</a>
+        <span>/</span>
+        <span>Research &amp; R&amp;D Lab Kit</span>
+      </div>
+
+      <span class="bp-eyebrow" style="color:var(--amber); background:var(--amber-soft); border-color:var(--amber-border);">
+        <span class="bp-eyebrow-dot" style="background:var(--amber);"></span>
+        Upcoming Digital Toolkit &amp; Lab Standard
+      </span>
+
+      <div class="kit-hero-grid">
+        <div>
+          <h1 class="kit-title">The Benchproof Research Integrity &amp; AI Lab Kit</h1>
+          <p class="kit-lead">
+            All 5 interactive browser tools on benchproof.org stay 100% free forever. For labs, PhDs, and R&amp;D teams who want automated weekly protection, domain-tuned extraction prompts, and team-ready SOP documentation, we are packaging our complete workflow bundle with student-friendly regional pricing.
+          </p>
+          <div class="kit-hero-actions">
+            <a href="#early-access" class="bp-btn bp-btn-primary">Join Early Access Waitlist &darr;</a>
+            <a href="/workflows/" class="bp-btn">Download Free Starter Radar First</a>
+          </div>
+        </div>
+
+        <aside class="kit-price-card" aria-label="Planned pricing tiers">
+          <span class="font-mono kit-price-k">PLANNED ONE-TIME PURCHASE (NO SUBSCRIPTION)</span>
+          <div class="kit-price-row">
+            <div>
+              <strong class="font-mono kit-price-big">$24</strong>
+              <span class="kit-price-sub">Standard Global License</span>
+            </div>
+            <div class="kit-price-divider"></div>
+            <div>
+              <strong class="font-mono kit-price-big kit-price-ppp">$12</strong>
+              <span class="kit-price-sub">Student &amp; Academic PPP</span>
+            </div>
+          </div>
+          <ul class="kit-price-list">
+            <li>One-time download via Lemon Squeezy (VAT handled globally)</li>
+            <li>Bring-Your-Own-Key (runs on Gemini free tier or local LLMs)</li>
+            <li>Lifetime updates to included n8n JSONs and SOP templates</li>
+            <li>Lab / Department multi-seat license option planned</li>
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="bp-tool-shell">
+    <div class="bp-container">
+      <!-- What's Inside -->
+      <div class="bp-section-head">
+        <div>
+          <span class="bp-section-index">01 / Bundle Architecture</span>
+          <h2 class="bp-section-title">What Ships Inside Version 1.0</h2>
+          <p class="bp-section-sub">
+            Built from real workflows requested by researchers across biology, pharma, chemistry, clinical research, and engineering.
+          </p>
+        </div>
+      </div>
+
+      <div class="kit-modules">
+        <article class="bp-card kit-mod">
+          <span class="bp-pill bp-pill-cyan">Module 01 &middot; 5 n8n JSONs</span>
+          <h3>Automated Research Pipelines</h3>
+          <ul>
+            <li><strong>Zotero / BibTeX Retraction Watchdog:</strong> Weekly automated scan of your saved DOIs with Slack/email alerts when a paper gets retracted or flagged.</li>
+            <li><strong>PubMed Literature Radar Pro:</strong> Multi-query PubMed + bioRxiv/medRxiv monitor with structured scoring and deduplication.</li>
+            <li><strong>Structured PDF Extraction Flow:</strong> Drop PDFs into a folder and export page-cited quantitative rows directly to Google Sheets or Airtable.</li>
+            <li><strong>Journal Indexing &amp; Delisting Monitor:</strong> Batch-check target journals against OpenAlex, DOAJ, and red-flag metadata before paying APCs.</li>
+            <li><strong>Grant &amp; Competitor Lab Tracker:</strong> Automated digest of new publications from tracked ORCIDs and competing labs.</li>
+          </ul>
+        </article>
+
+        <article class="bp-card kit-mod">
+          <span class="bp-pill bp-pill-emerald">Module 02 &middot; 20 Prompts</span>
+          <h3>Domain-Calibrated Anti-Hallucination Pack</h3>
+          <ul>
+            <li><strong>Wet Lab &amp; Molecular Biology:</strong> Western blot reagent, antibody clone, dilution, and cell-line provenance extraction templates.</li>
+            <li><strong>Clinical &amp; Epidemiology:</strong> CONSORT/PRISMA bias, endpoint mismatch, and p-value consistency audit prompts.</li>
+            <li><strong>Materials, Polymers &amp; Pharma:</strong> Formulation ratios, encapsulation efficiency, zeta potential, and release kinetics tables.</li>
+            <li><strong>Reviewer-2 Stress-Test Prompts:</strong> Pre-submission methodology critique templates grounded strictly in your uploaded manuscript draft.</li>
+          </ul>
+        </article>
+
+        <article class="bp-card kit-mod">
+          <span class="bp-pill bp-pill-amber">Module 03 &middot; Lab SOPs</span>
+          <h3>Editable Pre-Submission Integrity SOPs</h3>
+          <ul>
+            <li><strong>Editable DOCX, Notion &amp; LaTeX Sign-Off Sheets:</strong> Customize the Benchproof 9-point integrity audit with your lab's institutional policies.</li>
+            <li><strong>Raw-Data Archive Naming Convention:</strong> Simple folder rubric for uncropped blots, gel TIFFs, and raw CSVs so nothing gets lost between postdoc handovers.</li>
+            <li><strong>New PhD Onboarding Quick-Start:</strong> 1-page lab policy guide on responsible AI verification without fabricating citations.</li>
+          </ul>
+        </article>
+      </div>
+
+      <!-- Free vs Pro Transparency Table -->
+      <section class="kit-compare" aria-labelledby="compare-title">
+        <h2 id="compare-title">Free Forever vs. Pro Lab Kit</h2>
+        <div class="kit-table-wrap">
+          <table class="kit-table">
+            <thead>
+              <tr>
+                <th>Capability</th>
+                <th>Benchproof Free (Always Free)</th>
+                <th>Research &amp; R&amp;D Lab Kit ($24 / $12 PPP)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Browser Integrity Checkers (Retraction, Figure, Checklist, PubMed, Prompt)</td>
+                <td class="c-yes">100% Free &amp; Ungated</td>
+                <td class="c-yes">Included Free</td>
+              </tr>
+              <tr>
+                <td>Forensic Case Archive &amp; DOI Breakdowns</td>
+                <td class="c-yes">100% Free</td>
+                <td class="c-yes">Included Free</td>
+              </tr>
+              <tr>
+                <td>n8n Daily PubMed Literature Radar (Starter)</td>
+                <td class="c-yes">Free ZIP Download</td>
+                <td class="c-yes">Upgraded Pro Multi-Source Edition</td>
+              </tr>
+              <tr>
+                <td>5 Automated n8n Pipelines (Retraction Watchdog, PDF Tables, Preprints)</td>
+                <td class="c-no">Not included</td>
+                <td class="c-yes">Full JSONs + Setup Guides</td>
+              </tr>
+              <tr>
+                <td>20 Field-Specific Anti-Hallucination Prompt Templates</td>
+                <td class="c-no">Core Builder Only</td>
+                <td class="c-yes">Complete Domain Library</td>
+              </tr>
+              <tr>
+                <td>Editable Lab SOP Pack (Notion / DOCX / LaTeX)</td>
+                <td class="c-no">Printable Web PDF Only</td>
+                <td class="c-yes">Fully Editable Lab Files</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Future Courses Section -->
+      <section class="kit-courses" aria-labelledby="courses-heading">
+        <span class="bp-section-index">02 / Future Mini-Courses Roadmap</span>
+        <h2 id="courses-heading">Practical Video Workshops in Planning</h2>
+        <div class="kit-course-grid">
+          <div class="kit-course-card">
+            <span class="bp-pill bp-pill-muted">Planned Track 01</span>
+            <h3>Zero-Hallucination Literature Reviews</h3>
+            <p>End-to-end 90-minute practical workshop combining PubMed MeSH, ResearchRabbit, NotebookLM, Zotero, and browser retraction audits on a real manuscript.</p>
+          </div>
+          <div class="kit-course-card">
+            <span class="bp-pill bp-pill-muted">Planned Track 02</span>
+            <h3>Self-Hosted Lab Automation with n8n</h3>
+            <p>Build zero-subscription daily literature monitors, retraction alert bots, and structured paper spreadsheets using free-tier LLM APIs.</p>
+          </div>
+        </div>
+      </section>
+
+      <div style="margin-top: 28px;">
+        <KitSubscribeCard
+          id="early-access"
+          eyebrow="Early Access &amp; Student PPP"
+          heading="Get Launch Notification + 50% Student PPP Access Code"
+          description="Leave your email to get notified the day the Research Integrity &amp; AI Lab Kit ships, plus immediate access to our free 1-page Pre-Submission SOP."
+          buttonLabel="Join Waitlist"
+          umamiEvent="newsletter-subscribe-kit"
+        />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .kit-hero {
+    padding: 40px 0 42px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .kit-hero-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 28px;
+    align-items: center;
+    margin-top: 12px;
+  }
+
+  @media (min-width: 900px) {
+    .kit-hero-grid {
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 38px;
+    }
+  }
+
+  .kit-title {
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 4vw, 2.9rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.08;
+    color: var(--text-primary);
+    margin-bottom: 14px;
+  }
+
+  .kit-lead {
+    font-size: 1rem;
+    color: var(--text-secondary);
+    line-height: 1.62;
+    margin-bottom: 22px;
+  }
+
+  .kit-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .kit-price-card {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    padding: 22px 24px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .kit-price-k {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+  }
+
+  .kit-price-row {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+
+  .kit-price-big {
+    display: block;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--text-primary);
+  }
+
+  .kit-price-ppp {
+    color: var(--accent);
+  }
+
+  .kit-price-sub {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+  }
+
+  .kit-price-divider {
+    width: 1px;
+    height: 44px;
+    background: var(--border-strong);
+  }
+
+  .kit-price-list {
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+  }
+
+  .kit-modules {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-bottom: 34px;
+  }
+
+  @media (min-width: 860px) {
+    .kit-modules {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .kit-mod {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 22px;
+  }
+
+  .kit-mod h3 {
+    font-family: var(--font-serif);
+    font-size: 1.32rem;
+    color: var(--text-primary);
+  }
+
+  .kit-mod ul {
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    font-size: 0.86rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  .kit-mod strong {
+    color: var(--text-primary);
+  }
+
+  .kit-compare {
+    margin-bottom: 34px;
+  }
+
+  .kit-compare h2 {
+    font-family: var(--font-serif);
+    font-size: 1.65rem;
+    color: var(--text-primary);
+    margin-bottom: 14px;
+  }
+
+  .kit-table-wrap {
+    overflow-x: auto;
+    border-radius: var(--radius-card);
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .kit-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+
+  .kit-table th,
+  .kit-table td {
+    padding: 13px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .kit-table th {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    background: var(--surface-elevated);
+  }
+
+  .kit-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .c-yes {
+    color: var(--emerald);
+    font-weight: 600;
+  }
+
+  .c-no {
+    color: var(--text-muted);
+  }
+
+  .kit-courses {
+    padding: 24px;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .kit-courses h2 {
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    color: var(--text-primary);
+    margin-bottom: 14px;
+  }
+
+  .kit-course-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+  }
+
+  .kit-course-card {
+    padding: 18px;
+    border-radius: 11px;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .kit-course-card h3 {
+    font-family: var(--font-serif);
+    font-size: 1.18rem;
+    color: var(--text-primary);
+  }
+
+  .kit-course-card p {
+    font-size: 0.86rem;
+    color: var(--text-secondary);
+  }
+</style>

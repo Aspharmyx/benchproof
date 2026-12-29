@@ -1,0 +1,242 @@
+---
+interface Props {
+  activeNav?: string;
+}
+const { activeNav = '' } = Astro.props;
+
+const links = [
+  { href: '/retraction-check/', label: 'Retraction Check', key: 'tools' },
+  { href: '/figure-check/', label: 'Figure Inspector', key: 'figure' },
+  { href: '/checklist/', label: 'Checklist', key: 'checklist' },
+  { href: '/cases/', label: 'Cases', key: 'cases' },
+  { href: '/workflows/', label: 'Workflows', key: 'workflows' },
+  { href: '/stack/', label: 'Stack', key: 'stack' },
+  { href: '/kit/', label: 'Lab Kit', key: 'kit' },
+];
+---
+
+<header class="bp-nav">
+  <div class="bp-container bp-nav-inner">
+    <a href="/" class="bp-brand" aria-label="Benchproof Home">
+      <span class="bp-logo-box">
+        <img src="/logo.svg" alt="Benchproof" width="34" height="34" />
+      </span>
+      <span class="bp-brand-text">
+        <strong>Benchproof</strong>
+        <span>benchproof.org</span>
+      </span>
+    </a>
+
+    <nav class="bp-nav-links" aria-label="Primary navigation">
+      {links.map((item) => (
+        <a
+          href={item.href}
+          class={`bp-nav-link ${activeNav === item.key ? 'active' : ''}`}
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="bp-nav-right">
+      <button type="button" class="bp-icon-btn" data-theme-toggle aria-label="Toggle dark mode">Dark</button>
+      <a href="/#subscribe" class="bp-btn bp-btn-primary bp-nav-cta">Subscribe Free</a>
+      <button
+        type="button"
+        class="bp-icon-btn bp-menu-toggle"
+        id="bp-mobile-menu-btn"
+        aria-expanded="false"
+        aria-controls="bp-mobile-nav"
+        aria-label="Toggle menu"
+      >
+        Menu
+      </button>
+    </div>
+  </div>
+
+  <nav class="bp-mobile-nav" id="bp-mobile-nav" aria-label="Mobile navigation">
+    <div class="bp-container bp-mobile-nav-inner">
+      <a href="/retraction-check/">Bulk Retraction Checker</a>
+      <a href="/figure-check/">Figure &amp; Gel Inspector</a>
+      <a href="/checklist/">5-Min Pre-Submission Checklist</a>
+      <a href="/pubmed-query/">PubMed Boolean Builder</a>
+      <a href="/audit-prompt/">Anti-Hallucination Prompt Builder</a>
+      <a href="/cases/">Forensic Case Archive</a>
+      <a href="/workflows/">Free n8n Workflows &amp; Prompts</a>
+      <a href="/stack/">Audited Tool Stack</a>
+      <a href="/kit/">Research &amp; R&amp;D Kit</a>
+      <a href="/sponsor/">Sponsor / Media Kit</a>
+      <a href="/about/">About &amp; Methodology</a>
+    </div>
+  </nav>
+</header>
+
+<style>
+  .bp-nav {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .bp-nav-inner {
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .bp-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+
+  .bp-logo-box {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #10121F;
+  }
+
+  .bp-logo-box img {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .bp-brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+  }
+
+  .bp-brand-text strong {
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+  }
+
+  .bp-brand-text span {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+  }
+
+  .bp-nav-links {
+    display: none;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .bp-nav-link {
+    text-decoration: none;
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    padding: 6px 10px;
+    border-radius: 7px;
+    transition: color 140ms ease, background-color 140ms ease;
+    white-space: nowrap;
+  }
+
+  .bp-nav-link:hover,
+  .bp-nav-link.active {
+    color: var(--text-primary);
+    background: var(--surface-elevated);
+  }
+
+  .bp-nav-link.active {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .bp-nav-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .bp-icon-btn {
+    height: 34px;
+    padding: 0 11px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .bp-icon-btn:hover {
+    border-color: var(--accent);
+    color: var(--text-primary);
+  }
+
+  .bp-nav-cta {
+    display: none;
+    min-height: 34px;
+    padding: 0 13px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .bp-mobile-nav {
+    display: none;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    padding: 12px 0 16px;
+  }
+
+  .bp-mobile-nav.open {
+    display: block;
+  }
+
+  .bp-mobile-nav-inner {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .bp-mobile-nav a {
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    padding: 9px 10px;
+    border-radius: 8px;
+  }
+
+  .bp-mobile-nav a:hover {
+    background: var(--surface-elevated);
+    color: var(--accent);
+  }
+
+  @media (min-width: 1040px) {
+    .bp-nav-links {
+      display: flex;
+    }
+    .bp-nav-cta {
+      display: inline-flex;
+    }
+    .bp-menu-toggle {
+      display: none;
+    }
+  }
+</style>

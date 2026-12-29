@@ -1,0 +1,140 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Privacy & Zero-Upload Policy | Benchproof"
+  description="Privacy Policy for benchproof.org, our zero-upload client-side research integrity tools, newsletter subscriptions, and internal social media publishing automation."
+  canonicalPath="/privacy/"
+>
+  <article class="bp-tool-shell">
+    <div class="bp-container-narrow">
+      <div class="bp-breadcrumb">
+        <a href="/">Home</a>
+        <span>/</span>
+        <span>Privacy Policy</span>
+      </div>
+
+      <div class="bp-card pr-card">
+        <span class="bp-eyebrow bp-eyebrow-emerald">
+          <span class="bp-eyebrow-dot" style="background:var(--emerald);"></span>
+          Zero-Upload Architecture
+        </span>
+        <h1 class="pr-title">Privacy &amp; Zero-Upload Policy</h1>
+        <p class="font-mono pr-meta">
+          Effective Date: December 29, 2026 &middot; Benchproof (benchproof.org)
+        </p>
+
+        <h2>1. Overview</h2>
+        <p>
+          This Privacy Policy explains how <strong>Benchproof</strong> (<a href="https://benchproof.org">https://benchproof.org</a>) handles information across our public static website, browser-side research verification tools, optional email newsletter, and internal social media publishing automation (including Meta / Instagram Graph API, LinkedIn, and YouTube integrations used to publish content to our own official Benchproof channels).
+        </p>
+
+        <h2>2. Zero-Upload Browser Tools</h2>
+        <p>
+          Benchproof tools are static web applications hosted on Cloudflare Pages without a Benchproof backend database for user files:
+        </p>
+        <ul>
+          <li><strong>Figure &amp; Gel Pre-Submission Inspector:</strong> Uploaded blot, gel, and microscopy images are processed 100% inside your browser's local HTML5 Canvas memory. Images are never transmitted to Benchproof or any third-party server.</li>
+          <li><strong>Bulk Reference Retraction Checker:</strong> Raw manuscript text and BibTeX blocks are parsed locally in your browser. Only extracted DOI identifiers are sent directly from your browser to public scientific REST APIs (Crossref and OpenAlex) to retrieve public retraction status and citation metadata.</li>
+          <li><strong>Checklist, PubMed Builder &amp; Prompt Builder:</strong> Inputs stay strictly on your device. Theme preference, checklist state, and roadmap votes are saved optionally in your browser's <code>localStorage</code> and can be cleared anytime.</li>
+        </ul>
+
+        <h2>3. Newsletter &amp; Cookieless Website Analytics</h2>
+        <ul>
+          <li><strong>Email Dispatch (Kit):</strong> If you voluntarily subscribe to the Benchproof newsletter, your email address is processed by Kit (formerly ConvertKit) with mandatory double opt-in and Invisible reCAPTCHA spam protection. You can unsubscribe permanently in one click from any email.</li>
+          <li><strong>Privacy-First Analytics (Umami):</strong> The public website uses cookieless, aggregate Umami analytics to measure page views and tool button clicks without cross-site tracking cookies or personally identifiable profiling.</li>
+        </ul>
+
+        <h2>4. Internal Social Media Publishing Automation</h2>
+        <p>
+          Our Instagram, LinkedIn, and YouTube integrations are strictly internal publishing pipelines used solely to schedule and publish Benchproof's own educational content (for example, to <code>@benchprooflab</code>). They do not offer public user logins and do not harvest personal data from third-party accounts.
+        </p>
+        <ul>
+          <li><strong>Publishing Metadata:</strong> Official account IDs, media container IDs, published media IDs, captions, and scheduled timestamps for Benchproof's own posts.</li>
+          <li><strong>Authentication Tokens:</strong> OAuth and API access tokens are stored encrypted at rest inside our private, self-hosted workflow automation server and transmitted exclusively over HTTPS/TLS.</li>
+        </ul>
+
+        <h2>5. How Information Is Used &amp; Shared</h2>
+        <p>
+          We do not sell, rent, or broker email addresses, API tokens, or visitor records to third parties. External affiliate links (such as Paperpal, Scite, Elicit, and n8n) redirect to independent third-party domains governed by their own privacy policies and are clearly disclosed on-site.
+        </p>
+
+        <h2>6. Data Retention &amp; Deletion Requests</h2>
+        <p>
+          Newsletter records are retained only while you remain subscribed and deleted promptly upon unsubscription or written request. Internal social publishing logs are retained only as needed for content scheduling history. You may revoke any connected app permissions or request deletion of stored records through the contact links below; verified requests are fulfilled within 7 days.
+        </p>
+
+        <h2>7. Contact</h2>
+        <p>
+          For privacy questions, corrections, or data deletion requests, contact Benchproof via
+          <a href="https://www.linkedin.com/company/benchproof" target="_blank" rel="noopener noreferrer">Benchproof on LinkedIn</a>
+          or <a href="https://www.instagram.com/benchprooflab/" target="_blank" rel="noopener noreferrer">@benchprooflab on Instagram</a>.
+        </p>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .pr-card {
+    padding: 32px;
+  }
+
+  .pr-title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.8rem, 3.2vw, 2.35rem);
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 12px 0 6px;
+    line-height: 1.15;
+  }
+
+  .pr-meta {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .pr-card h2 {
+    font-family: var(--font-serif);
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 24px 0 8px;
+  }
+
+  .pr-card p,
+  .pr-card li {
+    font-size: 0.94rem;
+    color: var(--text-secondary);
+    line-height: 1.68;
+    margin-bottom: 10px;
+  }
+
+  .pr-card ul {
+    padding-left: 20px;
+    margin-bottom: 12px;
+  }
+
+  .pr-card strong {
+    color: var(--text-primary);
+  }
+
+  .pr-card a {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .pr-card code {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--text-primary);
+  }
+</style>

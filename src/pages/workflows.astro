@@ -1,0 +1,514 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import KitSubscribeCard from '../components/KitSubscribeCard.astro';
+import NextAuditStrip from '../components/NextAuditStrip.astro';
+
+const workflowSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Free Scientific n8n Workflows & Research Prompts | Benchproof',
+  url: 'https://benchproof.org/workflows/',
+  description:
+    'Free downloadable n8n PubMed Literature Radar JSON + Excel bundle, NotebookLM contradiction prompt, and ResearchRabbit citation blindspot workflow.',
+};
+---
+
+<BaseLayout
+  title="Free n8n Scientific Workflows & Audit Prompts | Benchproof"
+  description="Download the free n8n Daily PubMed Literature Radar (JSON + Excel template, Gemini free-tier ready), copy our NotebookLM contradiction prompt, and run the ResearchRabbit citation audit."
+  canonicalPath="/workflows/"
+  activeNav="workflows"
+  jsonLd={workflowSchema}
+>
+  <section class="wf-hero lab-grid-bg">
+    <div class="bp-container">
+      <div class="bp-breadcrumb">
+        <a href="/">Home</a>
+        <span>/</span>
+        <span>Workflows &amp; Prompts</span>
+      </div>
+
+      <span class="bp-eyebrow bp-eyebrow-emerald">
+        <span class="bp-eyebrow-dot" style="background:var(--emerald);"></span>
+        Free Reproducible Lab Pipelines
+      </span>
+
+      <h1 class="wf-title">Scientific n8n Workflows &amp; Audited Prompts</h1>
+      <p class="wf-lead">
+        Copy-pasteable prompt protocols and sanitized, import-ready n8n research pipelines tested on real peer-reviewed literature. No locked SaaS seats, no hidden API proxies: bring your own free-tier API key and run locally or self-hosted.
+      </p>
+    </div>
+  </section>
+
+  <section class="bp-tool-shell">
+    <div class="bp-container">
+      <!-- 01. Flagship Free Download: n8n PubMed Literature Radar -->
+      <article class="wf-featured" id="pubmed-radar">
+        <div class="wf-feat-top">
+          <div class="wf-pills">
+            <span class="bp-pill bp-pill-emerald">Free 3-File ZIP</span>
+            <span class="bp-pill bp-pill-cyan">n8n Automation</span>
+            <span class="bp-pill bp-pill-muted">Gemini Free-Tier / BYOK</span>
+          </div>
+          <span class="font-mono wf-version">v1.2 &middot; Sanitized Template</span>
+        </div>
+
+        <h2>n8n Daily PubMed Literature Radar</h2>
+        <p class="wf-feat-desc">
+          Stop missing relevant papers or drowning in noisy PubMed email alerts. This single-row n8n workflow queries PubMed on a daily schedule, filters new abstracts through a structured Gemini (or OpenAI/Claude) rubric with strict JSON output, and appends only verified matches into a blank Google Sheet with auto-generated headers.
+        </p>
+
+        <div class="wf-pipeline-strip" aria-label="Workflow architecture">
+          <span class="wf-node">1. Daily Trigger</span>
+          <span class="wf-arrow">&rarr;</span>
+          <span class="wf-node">2. PubMed E-utilities</span>
+          <span class="wf-arrow">&rarr;</span>
+          <span class="wf-node">3. Gemini Structured Filter</span>
+          <span class="wf-arrow">&rarr;</span>
+          <span class="wf-node">4. Blank Google Sheet</span>
+        </div>
+
+        <div class="wf-inside-grid">
+          <div class="wf-inside-item">
+            <strong>Import-Ready n8n JSON</strong>
+            <span>Clean horizontal layout, sticky setup notes, zero hardcoded credentials, gentle rate-limit batching.</span>
+          </div>
+          <div class="wf-inside-item">
+            <strong>Styled Excel / Sheets Template (.xlsx)</strong>
+            <span>Pre-formatted columns for Title, PMID, DOI, Relevance Score, Method Summary, and Evidence Status.</span>
+          </div>
+          <div class="wf-inside-item">
+            <strong>5-Minute Setup README</strong>
+            <span>Step-by-step instructions to plug in your PubMed Boolean query and free Google AI Studio key.</span>
+          </div>
+        </div>
+
+        <div class="wf-actions">
+          <a
+            href="/downloads/benchproof-literature-radar.zip"
+            download="benchproof-literature-radar.zip"
+            class="bp-btn bp-btn-primary"
+            data-umami-event="download-n8n-radar"
+          >
+            Download Free ZIP Bundle &darr;
+          </a>
+          <a
+            href="/pubmed-query/"
+            class="bp-btn bp-btn-soft"
+            data-umami-event="workflows-open-pubmed-builder"
+          >
+            Build Your PubMed Query First &rarr;
+          </a>
+          <a
+            href="/n8n"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="bp-btn"
+            data-umami-event="workflows-open-n8n"
+          >
+            Try n8n Cloud / Self-Host &nearr;
+          </a>
+        </div>
+      </article>
+
+      <!-- 02. Two-Column Interactive Workflows: NotebookLM + ResearchRabbit -->
+      <div class="wf-two-col">
+        <!-- NotebookLM Contradiction Finder -->
+        <article class="bp-card wf-card" id="notebooklm-prompt">
+          <div class="wf-pills">
+            <span class="bp-pill bp-pill-emerald">Free Prompt</span>
+            <span class="bp-pill bp-pill-cyan">NotebookLM / Claude</span>
+          </div>
+          <h3>NotebookLM Contradiction Finder</h3>
+          <p>
+            Upload 7 to 15 peer-reviewed PDFs into NotebookLM and run this prompt to surface direct quantitative contradictions, conflicting protocol parameters, and exact clickable inline citations without hallucinated extrapolation.
+          </p>
+
+          <pre class="wf-prompt-box" id="notebooklm-prompt-text">Compare all uploaded sources on [YOUR TOPIC / ASSAY / FORMULATION].
+
+Build a concise markdown table listing:
+1. Direct quantitative contradictions between papers (exact numbers, units, sample sizes)
+2. Conflicting protocol conditions (e.g., surfactant %, polymer ratio, buffer pH, temperature)
+3. Exact inline citations pointing to the source passage for every claim
+
+Rules:
+- Do NOT extrapolate beyond the uploaded sources.
+- If a paper omits a parameter, write "Not reported" instead of guessing.</pre>
+
+          <div class="wf-actions">
+            <button
+              type="button"
+              class="bp-btn bp-btn-primary"
+              id="copy-notebooklm-btn"
+              data-umami-event="copy-notebooklm-prompt"
+            >
+              Copy Prompt
+            </button>
+            <a
+              href="https://notebooklm.google.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="bp-btn"
+            >
+              Open NotebookLM &nearr;
+            </a>
+          </div>
+        </article>
+
+        <!-- ResearchRabbit Citation Blindspot Audit -->
+        <article class="bp-card wf-card" id="researchrabbit-audit">
+          <div class="wf-pills">
+            <span class="bp-pill bp-pill-emerald">Free Protocol</span>
+            <span class="bp-pill bp-pill-muted">Citation Networks</span>
+          </div>
+          <h3>ResearchRabbit 20-Second Citation Audit</h3>
+          <p>
+            Keyword searches routinely miss foundational bridge papers written with adjacent terminology (for example, an siRNA nanoparticle paper missed by an mRNA query). Use citation graphs to close blind spots before Reviewer 2 spots them.
+          </p>
+
+          <ol class="wf-steps">
+            <li>
+              <strong>Seed 3 core papers:</strong> Create a collection and paste 3 anchor DOIs from your current manuscript draft.
+            </li>
+            <li>
+              <strong>Pull Earlier Work:</strong> Open <em>Earlier Work (Refs of Seeds)</em> to reveal the shared conceptual backbone cited across multiple seed papers.
+            </li>
+            <li>
+              <strong>Audit bridge nodes:</strong> Inspect high-connectivity nodes wired into 2 or 3 of your seeds, especially papers outside your exact search keywords.
+            </li>
+            <li>
+              <strong>Cross-check retraction status:</strong> Paste any newly discovered DOIs into our <a href="/retraction-check/">Bulk Retraction Checker</a> before adding them to Zotero.
+            </li>
+          </ol>
+
+          <div class="wf-actions" style="margin-top: auto;">
+            <a
+              href="https://app.researchrabbit.ai/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="bp-btn bp-btn-primary"
+              data-umami-event="open-researchrabbit"
+            >
+              Open ResearchRabbit &nearr;
+            </a>
+            <a href="/audit-prompt/" class="bp-btn bp-btn-soft">
+              PDF Audit Prompt Builder &rarr;
+            </a>
+          </div>
+        </article>
+      </div>
+
+      <!-- 03. Upcoming Pro Lab Pipelines Preview -->
+      <section class="wf-pro-box" aria-labelledby="pro-workflows-heading">
+        <div class="wf-pro-head">
+          <div>
+            <span class="bp-pill bp-pill-amber">Upcoming Pro Lab Kit</span>
+            <h2 id="pro-workflows-heading">Need Full-Lab Automation Beyond One PubMed Radar?</h2>
+            <p>
+              We are packaging 5 production-tested n8n pipelines (Zotero/BibTeX Retraction Watchdog, Weekly Preprint Tracker, Structured PDF Table Extractor, Journal Indexing Monitor, and PubMed Radar Pro) plus 20 domain prompt templates inside the Benchproof Research &amp; R&amp;D Kit.
+            </p>
+          </div>
+          <a href="/kit/" class="bp-btn bp-btn-primary" data-umami-event="workflows-to-kit">
+            Preview the Lab Kit &rarr;
+          </a>
+        </div>
+      </section>
+
+      <div style="margin-top: 28px;">
+        <NextAuditStrip
+          heading="Interactive Browser Tools That Pair With These Workflows"
+          items={[
+            {
+              title: 'PubMed MeSH + Boolean Builder',
+              desc: 'Generate structured queries ready to paste directly into the n8n Literature Radar.',
+              href: '/pubmed-query/',
+              event: 'wf-next-pubmed',
+            },
+            {
+              title: 'Anti-Hallucination PDF Prompt Builder',
+              desc: 'Customize study-specific extraction tables with page-number locks for Claude and NotebookLM.',
+              href: '/audit-prompt/',
+              event: 'wf-next-audit',
+            },
+            {
+              title: 'Audited Scientific Tool Stack',
+              desc: 'See empirical verdicts on Scite, Paperpal, Elicit, n8n, Zotero, and Statcheck.',
+              href: '/stack/',
+              event: 'wf-next-stack',
+            },
+          ]}
+        />
+      </div>
+
+      <div style="margin-top: 28px;">
+        <KitSubscribeCard
+          eyebrow="Workflow Releases"
+          heading="Get New Free n8n Templates & Audited Prompts First"
+          description="Subscribe to receive new sanitized JSON workflows, prompt upgrades, and early-access student PPP pricing for the full Lab Kit."
+          umamiEvent="newsletter-subscribe-workflows"
+        />
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var copyBtn = document.getElementById('copy-notebooklm-btn');
+      var promptEl = document.getElementById('notebooklm-prompt-text');
+      if (copyBtn && promptEl) {
+        copyBtn.addEventListener('click', function () {
+          var text = promptEl.textContent || '';
+          function done() {
+            copyBtn.textContent = 'Copied to Clipboard';
+            setTimeout(function () {
+              copyBtn.textContent = 'Copy Prompt';
+            }, 2200);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, fallback);
+          } else {
+            fallback();
+          }
+          function fallback() {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta);
+            done();
+          }
+        });
+      }
+    })();
+  </script>
+</BaseLayout>
+
+<style>
+  .wf-hero {
+    padding: 36px 0 34px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .wf-title {
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 4vw, 2.85rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    margin: 12px 0 12px;
+    color: var(--text-primary);
+  }
+
+  .wf-lead {
+    font-size: 1rem;
+    color: var(--text-secondary);
+    max-width: 68ch;
+  }
+
+  .wf-featured {
+    background: var(--surface);
+    border: 1px solid var(--accent-border);
+    border-radius: var(--radius-lg);
+    padding: 26px 28px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 22px;
+  }
+
+  .wf-feat-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .wf-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .wf-version {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+  }
+
+  .wf-featured h2 {
+    font-family: var(--font-serif);
+    font-size: clamp(1.5rem, 2.6vw, 1.95rem);
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+  }
+
+  .wf-feat-desc {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    max-width: 78ch;
+    margin-bottom: 18px;
+  }
+
+  .wf-pipeline-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+    margin-bottom: 18px;
+  }
+
+  .wf-node {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 7px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: var(--text-primary);
+  }
+
+  .wf-arrow {
+    font-family: var(--font-mono);
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .wf-inside-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .wf-inside-item {
+    padding: 13px 15px;
+    border-radius: 10px;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .wf-inside-item strong {
+    font-size: 0.87rem;
+    color: var(--text-primary);
+  }
+
+  .wf-inside-item span {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    line-height: 1.48;
+  }
+
+  .wf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .wf-two-col {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+    margin-bottom: 22px;
+  }
+
+  @media (min-width: 860px) {
+    .wf-two-col {
+      grid-template-columns: 1.12fr 0.88fr;
+    }
+  }
+
+  .wf-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 24px;
+  }
+
+  .wf-card h3 {
+    font-family: var(--font-serif);
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .wf-card p {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+  }
+
+  .wf-prompt-box {
+    background: var(--code-bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    line-height: 1.62;
+    color: var(--text-primary);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .wf-steps {
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+  }
+
+  .wf-steps strong {
+    color: var(--text-primary);
+  }
+
+  .wf-steps a {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .wf-pro-box {
+    background: var(--surface-featured);
+    border: 1px solid var(--accent-border);
+    border-radius: var(--radius-card);
+    padding: 22px 24px;
+  }
+
+  .wf-pro-head {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  @media (min-width: 780px) {
+    .wf-pro-head {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  .wf-pro-head h2 {
+    font-family: var(--font-serif);
+    font-size: 1.4rem;
+    color: var(--text-primary);
+    margin: 8px 0 6px;
+  }
+
+  .wf-pro-head p {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    max-width: 66ch;
+  }
+</style>

@@ -1,0 +1,22 @@
+# Benchproof (https://benchproof.org)
+
+> Scientific verification tools, pre-submission integrity checkers, forensic case studies, and audited AI research workflows for PhD researchers, postdocs, lab PIs, and biotech/pharma R&D teams.
+
+All Benchproof browser tools run 100% locally in the user's browser with zero signup and zero file uploads to Benchproof servers.
+
+## Free Browser-Side Research Tools
+
+- [Bulk Reference Retraction Checker](https://benchproof.org/retraction-check/): Paste up to 50 DOIs or a full manuscript bibliography (Word, Overleaf, Zotero, Mendeley, EndNote) to flag retracted papers and expressions of concern live via Crossref, Retraction Watch, and OpenAlex.
+- [Figure & Gel Pre-Submission Inspector](https://benchproof.org/figure-check/): Local HTML5 Canvas contrast/levels scanner (including Sobel seam enhancement and thermal mapping) plus horizontal/vertical flip and 90-degree panel overlap comparator with live Pearson r correlation.
+- [5-Minute Pre-Submission Integrity Checklist](https://benchproof.org/checklist/): Interactive 9-point scientific manuscript audit SOP covering retractions, p-values, figure QC, AI extraction verification, and journal indexing, with a 1-page printable lab PDF.
+- [PubMed MeSH + Boolean Query Builder](https://benchproof.org/pubmed-query/): Pair official [MeSH Terms] with [tiab] synonyms, date filters, and NOT exclusions to prevent silent paper loss and generate PRISMA search logs.
+- [Anti-Hallucination PDF Audit Prompt Builder](https://benchproof.org/audit-prompt/): Generate strict page-locked extraction prompts with NOT REPORTED guardrails for Claude, NotebookLM, and ChatGPT.
+
+## Forensic Case Archive & Workflows
+
+- [Forensic Case Archive](https://benchproof.org/cases/): DOI-verified breakdowns of retracted literature (duplicated figures, flipped Western blots, rotated colony dishes, splice boxes, and high-citation retractions).
+- [Verified Workflows & n8n Pipelines](https://benchproof.org/workflows/): Free downloadable n8n Daily PubMed Literature Radar (JSON + Excel template, BYOK / Gemini free tier) and audited AI prompts.
+- [Audited Research Tool Stack](https://benchproof.org/stack/): Empirical reviews and workflows for Scite, Paperpal, Elicit, n8n, Zotero, PubPeer, Statcheck, ResearchRabbit, and NotebookLM.
+- [Research Integrity & AI Workflow Kit](https://benchproof.org/kit/): Upcoming bundle of automated n8n lab pipelines, domain prompts, and editable lab SOPs.
+- [Sponsor & Media Kit](https://benchproof.org/sponsor/): Verified researcher demographics and partnership formats.
+- [About & Verification Standard](https://benchproof.org/about/): Editorial independence, testing methodology, and affiliate disclosure.

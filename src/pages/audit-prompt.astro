@@ -1,0 +1,390 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NextAuditStrip from '../components/NextAuditStrip.astro';
+import KitSubscribeCard from '../components/KitSubscribeCard.astro';
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'Benchproof Anti-Hallucination PDF Audit Prompt Builder',
+  applicationCategory: 'EducationalApplication',
+  operatingSystem: 'Web Browser',
+  url: 'https://benchproof.org/audit-prompt/',
+  description:
+    'Free browser-side prompt builder locking Claude, NotebookLM, and ChatGPT to exact PDF page numbers, units, sample sizes, and NOT REPORTED guardrails.',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  publisher: { '@type': 'Organization', name: 'Benchproof', url: 'https://benchproof.org/' },
+};
+
+const nextItems = [
+  {
+    title: 'Bulk Retraction Checker',
+    desc: 'Check whether any paper in your PDF folder was retracted or flagged.',
+    href: '/retraction-check/',
+    event: 'audit-next-retraction',
+  },
+  {
+    title: 'Figure & Gel Inspector',
+    desc: 'Inspect blots, gels, and microscopy figures locally before submission.',
+    href: '/figure-check/',
+    event: 'audit-next-figure',
+  },
+  {
+    title: '5-Min Integrity Checklist',
+    desc: 'Full 9-point pre-submission audit SOP + printable 1-page lab PDF.',
+    href: '/checklist/',
+    event: 'audit-next-checklist',
+  },
+];
+---
+
+<BaseLayout
+  title="Anti-Hallucination PDF Audit Prompt Builder | Benchproof"
+  description="Free client-side prompt builder that forces Claude, NotebookLM, and ChatGPT to extract paper metrics into a verified table with inline page citations and NOT REPORTED locks."
+  canonicalPath="/audit-prompt/"
+  ogImage="https://benchproof.org/audit-prompt/og-audit-prompt.png"
+  jsonLd={schema}
+  activeNav="tools"
+>
+  <div class="bp-tool-shell page-audit">
+    <div class="bp-container">
+      <div class="bp-breadcrumb">
+        <a href="/">benchproof.org</a>
+        <span>/</span>
+        <span>audit-prompt</span>
+      </div>
+
+      <header class="bp-page-header">
+        <span class="bp-eyebrow"><span class="bp-eyebrow-dot"></span>Zero-Backend &middot; Verified Prompt Builder</span>
+        <h1>Anti-Hallucination PDF Audit Prompt Builder</h1>
+        <p>
+          Stop asking AI to "summarize this paper." Generate a source-locked extraction prompt for Claude, NotebookLM, or ChatGPT with inline page citations and mandatory <code>NOT REPORTED</code> guardrails.
+        </p>
+      </header>
+
+      <section class="ap-workspace" aria-label="Prompt Builder">
+        <div class="bp-card ap-panel">
+          <div class="ap-block">
+            <div class="ap-step-label"><span>1. Audit Scope</span><span class="ap-hint">Single paper or multi-PDF matrix</span></div>
+            <div class="ap-btn-row" id="scope-toggle">
+              <button type="button" class="ap-type-btn" data-scope="multi" aria-pressed="true">Multi-PDF Matrix (3-15)</button>
+              <button type="button" class="ap-type-btn" data-scope="single" aria-pressed="false">Single PDF Audit</button>
+            </div>
+          </div>
+
+          <div class="ap-block">
+            <div class="ap-step-label"><span>2. Study Type</span><span class="ap-hint">Loads domain-native columns</span></div>
+            <div class="ap-btn-row" id="study-types">
+              <button type="button" class="ap-type-btn" data-type="wetlab" aria-pressed="true">Experimental / Wet Lab</button>
+              <button type="button" class="ap-type-btn" data-type="clinical" aria-pressed="false">Clinical / RCT</button>
+              <button type="button" class="ap-type-btn" data-type="preclinical" aria-pressed="false">Preclinical / Animal</button>
+              <button type="button" class="ap-type-btn" data-type="review" aria-pressed="false">Systematic Review</button>
+              <button type="button" class="ap-type-btn" data-type="ml" aria-pressed="false">Computational / ML</button>
+            </div>
+          </div>
+
+          <div class="ap-block">
+            <div class="ap-step-label"><span>3. Research Topic / Assay</span><span class="ap-hint">Optional focus filter</span></div>
+            <input type="text" id="topic-input" class="ap-input" placeholder="e.g. PLGA nanoparticle drug loading and release kinetics" aria-label="Research topic or assay" />
+          </div>
+
+          <div class="ap-block">
+            <div class="ap-step-label"><span>4. Extraction Columns</span><span class="ap-hint" id="col-count">6 columns</span></div>
+            <div class="ap-chip-grid" id="column-chips"></div>
+            <input type="text" id="custom-cols-input" class="ap-input" placeholder="Add custom columns (comma-separated, e.g. Encapsulation Efficiency %, IC50)" aria-label="Custom extraction columns" />
+          </div>
+
+          <div class="ap-block">
+            <div class="ap-step-label"><span>5. Anti-Hallucination Guardrails</span><span class="ap-hint">Keep all ON for strict audits</span></div>
+            <div class="ap-guard-list">
+              <label class="ap-guard">
+                <input type="checkbox" id="g-not-reported" checked />
+                <span><strong>Force "NOT REPORTED" lock</strong><small>Forbids guessing, interpolating, or inferring omitted values.</small></span>
+              </label>
+              <label class="ap-guard">
+                <input type="checkbox" id="g-inline-cite" checked />
+                <span><strong>Inline cell citations + verbatim phrase</strong><small>Adds compact [p. X, Table Y] or NotebookLM citations inside each cell.</small></span>
+              </label>
+              <label class="ap-guard">
+                <input type="checkbox" id="g-source-only" checked />
+                <span><strong>Strict uploaded-files-only lock</strong><small>Blocks outside training knowledge and invented references.</small></span>
+              </label>
+              <label class="ap-guard" id="conflict-item">
+                <input type="checkbox" id="g-flag-conflict" checked />
+                <span><strong>Surface cross-paper contradictions</strong><small>Flags where uploaded papers disagree on numbers or conditions.</small></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="bp-card ap-panel ap-output">
+          <div class="ap-out-head">
+            <span class="ap-out-title">LOCKED EXTRACTION PROMPT</span>
+            <span class="bp-pill bp-pill-emerald" id="guardrail-badge">4/4 Guardrails Active</span>
+          </div>
+
+          <pre class="ap-preview" id="prompt-output"></pre>
+
+          <div class="ap-actions">
+            <button type="button" class="bp-btn bp-btn-primary" style="width:100%;" id="copy-btn">Copy Locked Prompt</button>
+            <div class="ap-launch-row">
+              <a class="bp-btn" id="open-notebooklm" href="https://notebooklm.google.com/" target="_blank" rel="noopener noreferrer" data-umami-event="audit-open-notebooklm">NotebookLM &rarr;</a>
+              <a class="bp-btn" id="open-claude" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer" data-umami-event="audit-open-claude">Claude &rarr;</a>
+              <a class="bp-btn" id="open-chatgpt" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" data-umami-event="audit-open-chatgpt">ChatGPT &rarr;</a>
+            </div>
+          </div>
+
+          <div class="ap-post-copy" id="post-copy-bar">
+            <span>Prompt copied!</span>
+            <a href="/workflows/">Grab free n8n Radar too &rarr;</a>
+          </div>
+
+          <p class="ap-meta-note">
+            Workflow: Upload your PDFs first, paste this prompt, then spot-check inline page citations before citing. AI extracts. You verify.
+          </p>
+        </div>
+      </section>
+
+      <div style="margin: 20px 0;">
+        <NextAuditStrip heading="Next Steps in Your Paper Verification Workflow" items={nextItems} />
+      </div>
+
+      <KitSubscribeCard
+        heading="Get New Anti-Hallucination Prompts & Free Audit Tools"
+        description="One concise email when Benchproof ships verified scientific AI workflows, n8n pipelines, and pre-submission integrity checkers."
+        umamiEvent="newsletter-subscribe-audit-prompt"
+      />
+    </div>
+  </div>
+
+  <div class="sr-only" id="copy-status" aria-live="polite"></div>
+
+  <script is:inline>
+    (function () {
+      var STUDY_CONFIGS = {
+        wetlab: {
+          label: 'experimental / wet-lab',
+          columns: [
+            { name: 'Author & Year', on: true },
+            { name: 'Assay / System', on: true },
+            { name: 'Sample Size (n)', on: true },
+            { name: 'Primary Metric & Exact Units', on: true },
+            { name: 'Protocol / Key Conditions', on: true },
+            { name: 'Control / Sham', on: false },
+            { name: 'Effect Size & p-value / CI', on: false },
+            { name: 'Stated Limitations', on: true }
+          ]
+        },
+        clinical: {
+          label: 'clinical / RCT',
+          columns: [
+            { name: 'Author & Year', on: true },
+            { name: 'Trial Design / Phase', on: true },
+            { name: 'Sample Size (n)', on: true },
+            { name: 'Comparator / Placebo', on: true },
+            { name: 'Primary Endpoint & p-value / CI', on: true },
+            { name: 'Follow-Up Duration', on: false },
+            { name: 'Adverse Events', on: false },
+            { name: 'Stated Limitations', on: true }
+          ]
+        },
+        preclinical: {
+          label: 'preclinical / animal',
+          columns: [
+            { name: 'Author & Year', on: true },
+            { name: 'Species / Disease Model', on: true },
+            { name: 'Sample Size (n per group)', on: true },
+            { name: 'Dosing, Route & Schedule', on: true },
+            { name: 'Primary Metric & Exact Units', on: true },
+            { name: 'Control / Vehicle Group', on: true },
+            { name: 'Blinding / Randomization', on: false },
+            { name: 'Stated Limitations', on: false }
+          ]
+        },
+        review: {
+          label: 'systematic review / meta-analysis',
+          columns: [
+            { name: 'Author & Year', on: true },
+            { name: 'Included Studies (k) & Total n', on: true },
+            { name: 'Databases & Search Window', on: true },
+            { name: 'Inclusion / Exclusion Criteria', on: true },
+            { name: 'Pooled Effect Size & Heterogeneity (I2)', on: true },
+            { name: 'Risk of Bias Assessment', on: false },
+            { name: 'Stated Limitations', on: true }
+          ]
+        },
+        ml: {
+          label: 'computational / machine learning',
+          columns: [
+            { name: 'Author & Year', on: true },
+            { name: 'Dataset / Benchmark', on: true },
+            { name: 'Baseline Models Compared', on: true },
+            { name: 'Primary Metric (F1 / AUC / RMSE)', on: true },
+            { name: 'Train / Val / Test Split', on: true },
+            { name: 'Compute & Code Availability', on: false },
+            { name: 'Stated Limitations', on: true }
+          ]
+        }
+      };
+
+      var activeScope = 'multi', activeType = 'wetlab', selectedCols = {};
+      var scopeBtns = Array.prototype.slice.call(document.querySelectorAll('#scope-toggle .ap-type-btn'));
+      var typeBtns = Array.prototype.slice.call(document.querySelectorAll('#study-types .ap-type-btn'));
+      var chipsContainer = document.getElementById('column-chips');
+      var topicInput = document.getElementById('topic-input');
+      var customColsInput = document.getElementById('custom-cols-input');
+      var colCountEl = document.getElementById('col-count');
+      var badgeEl = document.getElementById('guardrail-badge');
+      var outputEl = document.getElementById('prompt-output');
+      var copyBtn = document.getElementById('copy-btn');
+      var postCopyBar = document.getElementById('post-copy-bar');
+      var copyStatus = document.getElementById('copy-status');
+      var openNotebookLmBtn = document.getElementById('open-notebooklm');
+      var openClaudeBtn = document.getElementById('open-claude');
+      var openChatGptBtn = document.getElementById('open-chatgpt');
+      var gNotReported = document.getElementById('g-not-reported');
+      var gInlineCite = document.getElementById('g-inline-cite');
+      var gSourceOnly = document.getElementById('g-source-only');
+      var gFlagConflict = document.getElementById('g-flag-conflict');
+      var conflictItem = document.getElementById('conflict-item');
+
+      function getCustomCols() { return (customColsInput.value || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean); }
+      function getActiveChipCols() {
+        return STUDY_CONFIGS[activeType].columns.filter(function (c) { return !!selectedCols[c.name]; }).map(function (c) { return c.name; });
+      }
+
+      function buildChipsForType(typeKey) {
+        var cfg = STUDY_CONFIGS[typeKey];
+        selectedCols = {}; chipsContainer.innerHTML = '';
+        cfg.columns.forEach(function (col) {
+          selectedCols[col.name] = col.on;
+          var btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'ap-chip';
+          btn.setAttribute('aria-pressed', col.on ? 'true' : 'false');
+          btn.textContent = col.name;
+          btn.addEventListener('click', function () {
+            var cur = !!selectedCols[col.name];
+            if (cur && (getActiveChipCols().length + getCustomCols().length) <= 1) return;
+            selectedCols[col.name] = !cur;
+            btn.setAttribute('aria-pressed', selectedCols[col.name] ? 'true' : 'false');
+            renderPrompt();
+          });
+          chipsContainer.appendChild(btn);
+        });
+      }
+
+      function renderPrompt() {
+        var isSingle = activeScope === 'single';
+        gFlagConflict.disabled = isSingle;
+        conflictItem.classList.toggle('is-disabled', isSingle);
+
+        var cols = getActiveChipCols().concat(getCustomCols());
+        colCountEl.textContent = cols.length + (cols.length === 1 ? ' column' : ' columns');
+
+        var totalG = isSingle ? 3 : 4, activeG = 0;
+        var rules = ['- Preserve exact numbers, units, sample sizes, and statistical notation as printed in the source.'];
+        if (gSourceOnly.checked) { activeG++; rules.push('- Use ONLY the uploaded PDF file(s). Do NOT use outside training knowledge or invent citations.'); }
+        if (gNotReported.checked) { activeG++; rules.push('- If any requested field is missing or ambiguous, write exactly "NOT REPORTED". Never guess, estimate, or extrapolate.'); }
+        if (gInlineCite.checked) {
+          activeG++;
+          rules.push('- Place compact inline citations inside each table cell (e.g., value [p. 4, Table 2]). Cite printed page # if visible; otherwise cite Section heading + Table/Figure ID (or NotebookLM citation).');
+          rules.push('- For primary metrics or key claims, append a short verbatim phrase (<=12 words) in quotes for direct verification.');
+        }
+        if (!isSingle && gFlagConflict.checked) activeG++;
+        badgeEl.textContent = activeG + '/' + totalG + ' Guardrails Active';
+
+        var cfg = STUDY_CONFIGS[activeType];
+        var topic = (topicInput.value || '').trim();
+        var lines = [isSingle ? 'Act as a strict scientific literature auditor reviewing this ' + cfg.label + ' paper.' : 'Act as a strict scientific literature auditor reviewing these ' + cfg.label + ' papers.', ''];
+        if (topic) { lines.push('Focus specifically on: "' + topic + '".', ''); }
+        lines.push(isSingle ? 'Extract the data into ONE clean two-column Markdown audit table (Field | Extracted Value + Citation) covering these exact fields:' : 'Extract the data into ONE clean Markdown table (one row per paper) with these exact columns:');
+        cols.forEach(function (c, i) { lines.push((i + 1) + '. ' + c); });
+        lines.push('', 'HARD RULES (DO NOT VIOLATE):');
+        rules.forEach(function (r) { lines.push(r); });
+        if (!isSingle && gFlagConflict.checked) {
+          lines.push('', 'After the table, add a short "Contradictions & Gaps" bullet list (max 4 bullets) noting:', '- Direct quantitative disagreements between papers (with exact values and inline citations)', '- Critical methodological parameters missing across multiple papers');
+        }
+
+        var promptText = lines.join('\n');
+        outputEl.textContent = promptText;
+        var encoded = encodeURIComponent(promptText);
+        if (openClaudeBtn) openClaudeBtn.href = 'https://claude.ai/new?q=' + encoded;
+        if (openChatGptBtn) openChatGptBtn.href = 'https://chatgpt.com/?q=' + encoded;
+      }
+
+      function handleCopy() {
+        var text = outputEl.textContent || '';
+        var done = function () {
+          copyBtn.textContent = 'Copied to Clipboard!';
+          postCopyBar.classList.add('visible');
+          copyStatus.textContent = 'Locked extraction prompt copied.';
+          if (window.umami && typeof window.umami.track === 'function') window.umami.track('copy-audit-prompt', { studyType: activeType, scope: activeScope });
+          setTimeout(function () { copyBtn.textContent = 'Copy Locked Prompt'; }, 2200);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(done);
+        else done();
+      }
+
+      scopeBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeScope = btn.getAttribute('data-scope');
+          scopeBtns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+          renderPrompt();
+        });
+      });
+      typeBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeType = btn.getAttribute('data-type');
+          typeBtns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+          buildChipsForType(activeType); renderPrompt();
+        });
+      });
+      [gNotReported, gInlineCite, gSourceOnly, gFlagConflict].forEach(function (cb) { cb.addEventListener('change', renderPrompt); });
+      topicInput.addEventListener('input', renderPrompt);
+      customColsInput.addEventListener('input', renderPrompt);
+      copyBtn.addEventListener('click', handleCopy);
+      if (openNotebookLmBtn) {
+        openNotebookLmBtn.addEventListener('click', function () {
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(outputEl.textContent || '').catch(function () {});
+          postCopyBar.classList.add('visible');
+        });
+      }
+
+      buildChipsForType(activeType);
+      renderPrompt();
+    })();
+  </script>
+</BaseLayout>
+
+<style is:global>
+  .page-audit .ap-workspace { display: grid; grid-template-columns: 1fr; gap: 18px; margin-bottom: 18px; align-items: start; }
+  @media (min-width: 920px) { .page-audit .ap-workspace { grid-template-columns: 1.08fr 0.92fr; } .page-audit .ap-output { position: sticky; top: 82px; } }
+  .page-audit .ap-panel { display: flex; flex-direction: column; gap: 18px; }
+  .page-audit .ap-block { display: flex; flex-direction: column; gap: 9px; }
+  .page-audit .ap-step-label { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; font-size: 0.86rem; font-weight: 700; color: var(--text-primary); }
+  .page-audit .ap-hint { font-size: 0.76rem; font-weight: 400; color: var(--text-muted); }
+  .page-audit .ap-btn-row { display: flex; flex-wrap: wrap; gap: 7px; }
+  .page-audit .ap-type-btn { font-family: var(--font-sans); font-size: 0.8rem; font-weight: 500; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-secondary); cursor: pointer; }
+  .page-audit .ap-type-btn[aria-pressed="true"], .page-audit .ap-type-btn:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .page-audit .ap-input { width: 100%; min-height: 40px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text-primary); font-family: var(--font-sans); font-size: 0.85rem; outline: none; }
+  .page-audit .ap-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .page-audit .ap-chip-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+  .page-audit .ap-chip { font-family: var(--font-sans); font-size: 0.78rem; font-weight: 500; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-secondary); cursor: pointer; }
+  .page-audit .ap-chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .page-audit .ap-guard-list { display: flex; flex-direction: column; gap: 8px; }
+  .page-audit .ap-guard { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface-elevated); cursor: pointer; }
+  .page-audit .ap-guard.is-disabled { opacity: 0.5; pointer-events: none; }
+  .page-audit .ap-guard input { margin-top: 3px; accent-color: var(--accent); }
+  .page-audit .ap-guard strong { display: block; font-size: 0.84rem; color: var(--text-primary); }
+  .page-audit .ap-guard small { display: block; font-size: 0.77rem; color: var(--text-secondary); }
+  .page-audit .ap-out-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .page-audit .ap-out-title { font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.05em; color: var(--text-secondary); }
+  .page-audit .ap-preview { background: var(--code-bg); border: 1px solid var(--border-strong); border-radius: 10px; padding: 14px; font-family: var(--font-mono); font-size: 0.79rem; line-height: 1.62; white-space: pre-wrap; word-break: break-word; max-height: 360px; overflow-y: auto; }
+  .page-audit .ap-actions { display: flex; flex-direction: column; gap: 8px; }
+  .page-audit .ap-launch-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .page-audit .ap-launch-row .bp-btn { font-size: 0.78rem; padding: 6px 8px; }
+  .page-audit .ap-post-copy { display: none; padding: 9px 12px; border-radius: 8px; background: var(--emerald-soft); border: 1px solid var(--emerald-border); font-size: 0.82rem; color: var(--emerald); justify-content: space-between; gap: 8px; }
+  .page-audit .ap-post-copy.visible { display: flex; }
+  .page-audit .ap-post-copy a { color: var(--accent); font-weight: 700; }
+  .page-audit .ap-meta-note { font-size: 0.78rem; color: var(--text-muted); }
+</style>

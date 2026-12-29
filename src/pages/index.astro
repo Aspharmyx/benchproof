@@ -1,0 +1,1156 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import KitSubscribeCard from '../components/KitSubscribeCard.astro';
+import { getCollection } from 'astro:content';
+
+const allCases = await getCollection('cases');
+const featuredCases = allCases
+  .filter((c) => c.data.featured)
+  .sort((a, b) => b.data.publishDate.localeCompare(a.data.publishDate))
+  .slice(0, 5);
+
+const homeSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Benchproof',
+  url: 'https://benchproof.org/',
+  description:
+    'Free 100% browser-side scientific integrity checkers, forensic case studies, and verified AI workflows for researchers.',
+};
+---
+
+<BaseLayout
+  title="Benchproof | Verify Scientific Literature Before You Cite or Submit"
+  description="Free 100% browser-side research integrity tools, bulk retraction checker, Western blot contrast inspector, forensic case archive, and verified AI workflows for scientists."
+  canonicalPath="/"
+  jsonLd={homeSchema}
+>
+  <!-- HERO: INTERACTIVE PRE-FLIGHT WORKBENCH -->
+  <section class="hero-band lab-grid-bg">
+    <div class="bp-container hero-grid">
+      <div class="hero-copy">
+        <span class="bp-eyebrow">
+          <span class="bp-eyebrow-dot"></span>
+          Scientific Verification &amp; AI Stacks
+        </span>
+
+        <h1 class="hero-title">
+          Verify scientific literature <em>before</em> you cite or submit.
+        </h1>
+
+        <p class="hero-lead">
+          Free, 100% browser-side integrity checkers, forensic retraction breakdowns, and audited AI workflows that survive contact with real peer-reviewed science. Zero uploads, zero signup.
+        </p>
+
+        <div class="hero-cta-row">
+          <a href="/retraction-check/" class="bp-btn bp-btn-primary" data-umami-event="hero-open-retraction">
+            Bulk Retraction Checker &rarr;
+          </a>
+          <a href="/checklist/" class="bp-btn" data-umami-event="hero-open-checklist">
+            5-Min Pre-Submission SOP
+          </a>
+        </div>
+
+        <div class="hero-metrics">
+          <div class="hero-metric">
+            <strong>100% Local</strong>
+            <span>Unpublished data never leaves your browser</span>
+          </div>
+          <div class="hero-metric">
+            <strong>3 Live Indexes</strong>
+            <span>Crossref, Retraction Watch &amp; OpenAlex</span>
+          </div>
+          <div class="hero-metric">
+            <strong>90.4%</strong>
+            <span>Followers aged 25-44 (PhD, postdoc &amp; R&amp;D)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIVE QUICK-DOI PRE-FLIGHT CONSOLE -->
+      <div class="workbench-card" aria-label="Quick DOI Retraction Checker">
+        <div class="wb-head">
+          <span class="wb-title">QUICK DOI PRE-FLIGHT CHECK</span>
+          <span class="wb-status"><span class="wb-dot"></span>LIVE API</span>
+        </div>
+
+        <form id="hero-doi-form" class="wb-form">
+          <label for="hero-doi-input" class="sr-only">Enter a DOI to verify</label>
+          <input
+            id="hero-doi-input"
+            type="text"
+            class="wb-input"
+            placeholder="Paste any DOI (e.g. 10.1038/nature04533)"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button type="submit" class="bp-btn bp-btn-primary wb-submit" id="hero-doi-btn" data-umami-event="hero-quick-doi-run">
+            Audit
+          </button>
+        </form>
+
+        <div class="wb-chips">
+          <span class="wb-chip-label">Try live:</span>
+          <button type="button" class="wb-chip" data-sample-doi="10.1038/nature04533">Nature 2006 (Retracted)</button>
+          <button type="button" class="wb-chip" data-sample-doi="10.1371/journal.pone.0207417">PLOS ONE Blot (2025)</button>
+          <button type="button" class="wb-chip" data-sample-doi="10.1038/s41586-021-03819-2">AlphaFold 2 (Clean)</button>
+        </div>
+
+        <div class="wb-result" id="hero-doi-result" aria-live="polite">
+          <div class="wb-placeholder">
+            <span class="bp-pill bp-pill-danger">DEMO PREVIEW</span>
+            <strong>10.1038/nature04533 &middot; Nature (2006)</strong>
+            <p>Click any live test paper above or paste a DOI from your draft manuscript to verify retraction status and citation counts in real time.</p>
+          </div>
+        </div>
+
+        <div class="wb-foot">
+          <span>Auditing an entire reference list?</span>
+          <a href="/retraction-check/" data-umami-event="hero-upgrade-bulk">Scan up to 50 DOIs at once &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 01 / INTERACTIVE BROWSER TOOLS (BENTO SUITE) -->
+  <section class="bp-section" id="tools">
+    <div class="bp-container">
+      <div class="bp-section-head">
+        <div>
+          <span class="bp-section-index">01 / Free Browser-Side Suite</span>
+          <h2 class="bp-section-title">Pre-Submission Integrity &amp; Literature Tools</h2>
+          <p class="bp-section-sub">
+            Built for researchers who refuse to upload unpublished drafts to black-box SaaS servers. Every utility executes locally in your browser.
+          </p>
+        </div>
+        <a href="/checklist/" class="bp-section-link">Open 9-Point SOP &rarr;</a>
+      </div>
+
+      <div class="bento-grid">
+        <!-- Bento Featured 1: Bulk Retraction Checker -->
+        <a href="/retraction-check/" class="bento-card bento-wide" data-umami-event="home-bento-retraction">
+          <div class="bento-top">
+            <span class="bp-pill bp-pill-emerald">Free Tool</span>
+            <span class="bp-pill bp-pill-cyan">Crossref + Retraction Watch + OpenAlex</span>
+          </div>
+          <h3>Bulk Reference Retraction Checker</h3>
+          <p>
+            Paste raw bibliographies, BibTeX blocks, or up to 50 DOIs from Word, Overleaf, Zotero, Mendeley, or EndNote. Flags retracted papers and expressions of concern in red with direct official notice links and 1-click CSV audit export.
+          </p>
+          <div class="bento-mini-preview">
+            <div class="mini-row mini-danger">
+              <span class="mini-tag">RETRACTED</span>
+              <span class="mini-doi">10.1371/journal.pone.0019771</span>
+              <span class="mini-note">Jan 22, 2026 notice</span>
+            </div>
+            <div class="mini-row mini-clean">
+              <span class="mini-tag">VERIFIED</span>
+              <span class="mini-doi">10.1038/s41586-021-03819-2</span>
+              <span class="mini-note">Clean across 3 indexes</span>
+            </div>
+          </div>
+          <span class="bento-cta">Launch Bulk Retraction Checker &rarr;</span>
+        </a>
+
+        <!-- Bento Featured 2: Figure & Gel Inspector WITH LIVE MINI CONTRAST BEAM -->
+        <div class="bento-card bento-wide bento-figure">
+          <div class="bento-top">
+            <span class="bp-pill bp-pill-emerald">Unique Local Tool</span>
+            <span class="bp-pill bp-pill-cyan">HTML5 Canvas &middot; Zero Uploads</span>
+          </div>
+          <h3>Figure &amp; Gel Pre-Submission Inspector</h3>
+          <p>
+            Screen Western blots, gels, and microscopy figures before editorial AI checks do. Drag the live contrast beam below to see hidden splice seams on a retracted CC BY 4.0 blot, or open full Flip/Rotate panel overlap comparison.
+          </p>
+
+          <div class="mini-scanner-box" id="mini-scan-wrap">
+            <canvas id="mini-scan-canvas" width="600" height="225" aria-label="Interactive Western blot contrast scanner preview"></canvas>
+            <span class="mini-scan-lbl left">LEVELS 205-230</span>
+            <span class="mini-scan-lbl right">ORIGINAL</span>
+          </div>
+          <div class="mini-scan-ctrl">
+            <label for="mini-beam-range">Drag scanner beam:</label>
+            <input type="range" id="mini-beam-range" min="8" max="92" value="58" aria-label="Scanner beam position" />
+          </div>
+
+          <a href="/figure-check/" class="bento-cta" data-umami-event="home-bento-figure">
+            Open Full Figure &amp; Gel Inspector &rarr;
+          </a>
+        </div>
+
+        <!-- Bento Standard 3: Checklist -->
+        <a href="/checklist/" class="bento-card" data-umami-event="home-bento-checklist">
+          <div class="bento-top">
+            <span class="bp-pill bp-pill-emerald">Free Lab SOP</span>
+            <span class="bp-pill bp-pill-muted">Printable PDF</span>
+          </div>
+          <h3>5-Minute Pre-Submission Checklist</h3>
+          <p>
+            Interactive 9-point audit covering retractions, Statcheck p-values, figure QC, AI table locks, and journal indexing, with a 1-page printable lab PDF.
+          </p>
+          <span class="bento-cta">Run 9-Point Audit &rarr;</span>
+        </a>
+
+        <!-- Bento Standard 4: PubMed Query Builder -->
+        <a href="/pubmed-query/" class="bento-card" data-umami-event="home-bento-pubmed">
+          <div class="bento-top">
+            <span class="bp-pill bp-pill-emerald">Free Tool</span>
+            <span class="bp-pill bp-pill-muted">PRISMA Ready</span>
+          </div>
+          <h3>PubMed MeSH + Boolean Builder</h3>
+          <p>
+            Stop plain keyword searches from silently dropping new papers. Pair official [MeSH Terms] with [tiab] synonyms, NOT exclusions, and 1-click PRISMA search logging.
+          </p>
+          <span class="bento-cta">Build PubMed Query &rarr;</span>
+        </a>
+
+        <!-- Bento Standard 5: Anti-Hallucination Prompt Builder -->
+        <a href="/audit-prompt/" class="bento-card" data-umami-event="home-bento-audit">
+          <div class="bento-top">
+            <span class="bp-pill bp-pill-emerald">Free Tool</span>
+            <span class="bp-pill bp-pill-muted">Claude / NotebookLM</span>
+          </div>
+          <h3>Anti-Hallucination PDF Audit Builder</h3>
+          <p>
+            Generate strict extraction prompts that lock Claude, NotebookLM, and ChatGPT to inline PDF page numbers, exact units, and mandatory "NOT REPORTED" guardrails.
+          </p>
+          <span class="bento-cta">Generate Audit Prompt &rarr;</span>
+        </a>
+
+        <!-- Bento Interactive 6: Roadmap Vote Widget -->
+        <div class="bento-card bento-roadmap">
+          <div class="bento-top">
+            <span class="bp-pill bp-pill-amber">Roadmap Vote</span>
+            <span class="bp-pill bp-pill-muted">Shipping Next</span>
+          </div>
+          <h3>Vote What Free Tool We Ship Next</h3>
+          <p>Help prioritize Benchproof's next browser-side verification utility:</p>
+
+          <div class="vote-list" id="roadmap-vote-list">
+            <button type="button" class="vote-btn" data-vote="stat-check">
+              <span><strong>Browser Statcheck</strong> (APA p-value &amp; GRIM check)</span>
+              <span class="vote-tag">Vote</span>
+            </button>
+            <button type="button" class="vote-btn" data-vote="journal-check">
+              <span><strong>Journal Indexing Audit</strong> (OpenAlex + DOAJ + Hijacked)</span>
+              <span class="vote-tag">Vote</span>
+            </button>
+            <button type="button" class="vote-btn" data-vote="preflight">
+              <span><strong>Unified Pre-Flight</strong> (1-drop .DOCX/.BIB full report)</span>
+              <span class="vote-tag">Vote</span>
+            </button>
+          </div>
+          <p class="vote-msg" id="roadmap-vote-msg" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 / FORENSIC CASE ARCHIVE (SEO + VIRAL ENGINE) -->
+  <section class="bp-section bp-section-tinted">
+    <div class="bp-container">
+      <div class="bp-section-head">
+        <div>
+          <span class="bp-section-index">02 / Forensic Evidence Library</span>
+          <h2 class="bp-section-title">Audited Retraction &amp; Integrity Cases</h2>
+          <p class="bp-section-sub">
+            Every short-form investigation documented with exact DOIs, official editorial notices, and the free verification workflow that catches the defect before submission.
+          </p>
+        </div>
+        <a href="/cases/" class="bp-section-link">Browse All Cases &rarr;</a>
+      </div>
+
+      <div class="cases-grid">
+        {featuredCases.map((entry) => (
+          <a href={`/cases/${entry.id}/`} class="bp-card case-card" data-umami-event={`home-case-${entry.id}`}>
+            <div class="case-meta">
+              <span class="bp-pill bp-pill-danger">{entry.data.defectType}</span>
+              <span class="case-journal">{entry.data.journal}</span>
+            </div>
+            <h3 class="case-title">{entry.data.shortTitle}</h3>
+            <p class="case-summary">{entry.data.summary}</p>
+            <div class="case-foot">
+              <span class="font-mono case-stat">{entry.data.citations} &middot; {entry.data.keyMetric}</span>
+              <span class="case-read">Read audit &rarr;</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 / WORKFLOWS, AUDITED STACK & LAB KIT -->
+  <section class="bp-section">
+    <div class="bp-container">
+      <div class="bp-section-head">
+        <div>
+          <span class="bp-section-index">03 / Beyond Single Tools</span>
+          <h2 class="bp-section-title">Automated Workflows, Audited Stack &amp; Lab Kit</h2>
+          <p class="bp-section-sub">
+            Scale from one-off manuscript checks to reproducible lab pipelines and field-tested research software.
+          </p>
+        </div>
+      </div>
+
+      <div class="pillars-grid">
+        <a href="/workflows/" class="bp-card pillar-card">
+          <span class="bp-pill bp-pill-cyan">Free Downloads</span>
+          <h3>n8n Pipelines &amp; Prompts</h3>
+          <p>Download the import-ready Daily PubMed Literature Radar (JSON + Excel template, Gemini free-tier ready), NotebookLM Contradiction Prompt, and ResearchRabbit blindspot checklist.</p>
+          <span class="bento-cta">Explore Free Workflows &rarr;</span>
+        </a>
+
+        <a href="/stack/" class="bp-card pillar-card">
+          <span class="bp-pill bp-pill-emerald">Field-Tested</span>
+          <h3>Audited Scientific Tool Stack</h3>
+          <p>No hype lists. Empirical verdicts on Scite, Paperpal, Elicit, n8n, Zotero, PubPeer, and Statcheck based on real peer-reviewed literature stress-tests.</p>
+          <span class="bento-cta">View Audited Stack &rarr;</span>
+        </a>
+
+        <a href="/kit/" class="bp-card pillar-card pillar-featured">
+          <span class="bp-pill bp-pill-amber">Early Access</span>
+          <h3>Research Integrity &amp; AI Lab Kit</h3>
+          <p>Upcoming bundle of 5 automated n8n research workflows, 20 field-calibrated anti-hallucination prompts, and editable Lab Pre-Submission SOPs with student PPP pricing.</p>
+          <span class="bento-cta">Join Kit Early Access &rarr;</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 / NEWSLETTER CONVERSION BLOCK -->
+  <section class="bp-section" style="padding-top: 8px; padding-bottom: 68px;">
+    <div class="bp-container">
+      <KitSubscribeCard umamiEvent="newsletter-subscribe-home" />
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      // =====================================================
+      // 1. LIVE QUICK-DOI PRE-FLIGHT CHECKER IN HERO
+      // =====================================================
+      var form = document.getElementById('hero-doi-form');
+      var input = document.getElementById('hero-doi-input');
+      var btn = document.getElementById('hero-doi-btn');
+      var resultBox = document.getElementById('hero-doi-result');
+      var sampleChips = document.querySelectorAll('[data-sample-doi]');
+
+      function extractDoi(raw) {
+        var m = String(raw || '').match(/10\.\d{4,9}\/[-._;()/:A-Za-z0-9]+/);
+        return m ? m[0].replace(/[.,;)\]]+$/, '') : '';
+      }
+
+      async function checkSingleDoi(rawDoi) {
+        var doi = extractDoi(rawDoi);
+        if (!doi) {
+          resultBox.innerHTML = '<div class="wb-placeholder"><span class="bp-pill bp-pill-amber">INVALID DOI</span><strong>Could not detect a valid DOI format.</strong><p>Try pasting a DOI like <code>10.1038/nature04533</code> or click one of the test buttons above.</p></div>';
+          return;
+        }
+        input.value = doi;
+        btn.disabled = true;
+        btn.textContent = 'Checking...';
+        resultBox.innerHTML = '<div class="wb-placeholder"><span class="bp-pill bp-pill-cyan">QUERYING LIVE</span><strong>Checking Crossref, Retraction Watch &amp; OpenAlex...</strong><p>Looking up <code>' + doi + '</code> directly from your browser.</p></div>';
+
+        try {
+          var encoded = encodeURIComponent(doi);
+          var crRes = await fetch('https://api.crossref.org/works/' + encoded);
+          var oaRes = await fetch('https://api.openalex.org/works/https://doi.org/' + encoded);
+          var cr = crRes.ok ? (await crRes.json()).message : null;
+          var oa = oaRes.ok ? await oaRes.json() : null;
+
+          if (!cr && !oa) {
+            resultBox.innerHTML = '<div class="wb-placeholder"><span class="bp-pill bp-pill-amber">NOT FOUND</span><strong>No Crossref or OpenAlex record for ' + doi + '</strong><p>Verify the DOI string or run a bulk bibliography check.</p></div>';
+            return;
+          }
+
+          var title = (cr && cr.title && cr.title[0]) || (oa && oa.title) || 'Untitled record';
+          var journal = (cr && cr['container-title'] && cr['container-title'][0]) || (oa && oa.primary_location && oa.primary_location.source && oa.primary_location.source.display_name) || 'Unknown journal';
+          var year = (cr && cr.issued && cr.issued['date-parts'] && cr.issued['date-parts'][0] && cr.issued['date-parts'][0][0]) || (oa && oa.publication_year) || '';
+          var citedBy = (oa && typeof oa.cited_by_count === 'number') ? oa.cited_by_count : (cr && cr['is-referenced-by-count']) || 0;
+
+          var isRetracted = Boolean(oa && oa.is_retracted);
+          var hasConcern = false;
+          var noticeDoi = '';
+          if (cr && Array.isArray(cr['update-to'])) {
+            cr['update-to'].forEach(function (u) {
+              var t = String(u.type || '').toLowerCase();
+              if (t.indexOf('retract') !== -1) isRetracted = true;
+            });
+          }
+          if (cr && cr.relation) {
+            var relKeys = Object.keys(cr.relation);
+            relKeys.forEach(function (k) {
+              var lk = k.toLowerCase();
+              var arr = cr.relation[k];
+              if (lk.indexOf('retract') !== -1 && Array.isArray(arr) && arr.length) {
+                isRetracted = true;
+                noticeDoi = arr[0].id || noticeDoi;
+              }
+              if (lk.indexOf('concern') !== -1 && Array.isArray(arr) && arr.length) {
+                hasConcern = true;
+                noticeDoi = arr[0].id || noticeDoi;
+              }
+            });
+          }
+          if (cr && Array.isArray(cr['updated-by'])) {
+            cr['updated-by'].forEach(function (u) {
+              var lbl = String(u.label || u.type || '').toLowerCase();
+              if (lbl.indexOf('retract') !== -1) {
+                isRetracted = true;
+                noticeDoi = u.DOI || noticeDoi;
+              } else if (lbl.indexOf('concern') !== -1) {
+                hasConcern = true;
+                noticeDoi = u.DOI || noticeDoi;
+              }
+            });
+          }
+
+          var pillClass = isRetracted ? 'bp-pill-danger' : (hasConcern ? 'bp-pill-amber' : 'bp-pill-emerald');
+          var statusTxt = isRetracted ? 'RETRACTED' : (hasConcern ? 'EXPRESSION OF CONCERN' : 'CLEAN ACROSS 3 INDEXES');
+          var noticeLink = noticeDoi
+            ? ' &middot; <a href="https://doi.org/' + encodeURIComponent(noticeDoi) + '" target="_blank" rel="noopener noreferrer">Official Notice &rarr;</a>'
+            : '';
+
+          resultBox.innerHTML =
+            '<div class="wb-live-res">' +
+              '<div class="wb-res-top">' +
+                '<span class="bp-pill ' + pillClass + '">' + statusTxt + '</span>' +
+                '<span class="font-mono wb-cit">' + citedBy.toLocaleString() + ' citations</span>' +
+              '</div>' +
+              '<strong class="wb-res-title">' + title.replace(/</g, '&lt;') + '</strong>' +
+              '<p class="wb-res-meta">' + journal.replace(/</g, '&lt;') + (year ? ' (' + year + ')' : '') + ' &middot; <code>' + doi + '</code>' + noticeLink + '</p>' +
+            '</div>';
+        } catch (err) {
+          resultBox.innerHTML = '<div class="wb-placeholder"><span class="bp-pill bp-pill-amber">NETWORK ERROR</span><strong>Could not reach Crossref / OpenAlex.</strong><p>Try again or open the full Bulk Retraction Checker.</p></div>';
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Audit';
+        }
+      }
+
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          checkSingleDoi(input.value);
+        });
+      }
+      sampleChips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          checkSingleDoi(chip.getAttribute('data-sample-doi'));
+        });
+      });
+
+      // =====================================================
+      // 2. MINI LIVE CONTRAST BEAM PREVIEW ON BENTO CARD
+      // =====================================================
+      var miniCanvas = document.getElementById('mini-scan-canvas');
+      var miniSlider = document.getElementById('mini-beam-range');
+      if (miniCanvas && miniSlider) {
+        var mCtx = miniCanvas.getContext('2d', { willReadFrequently: true });
+        var rawC = document.createElement('canvas');
+        var rawCtx = rawC.getContext('2d', { willReadFrequently: true });
+        var lvlC = document.createElement('canvas');
+        var lvlCtx = lvlC.getContext('2d', { willReadFrequently: true });
+        var ready = false;
+
+        function drawMiniBeam() {
+          if (!ready) return;
+          var w = miniCanvas.width, h = miniCanvas.height;
+          var sx = Math.round((parseInt(miniSlider.value, 10) / 100) * w);
+          mCtx.drawImage(rawC, 0, 0);
+          if (sx > 0) mCtx.drawImage(lvlC, 0, 0, sx, h, 0, 0, sx, h);
+          var grad = mCtx.createLinearGradient(sx - 18, 0, sx + 10, 0);
+          grad.addColorStop(0, 'rgba(6, 182, 212, 0)');
+          grad.addColorStop(0.65, 'rgba(6, 182, 212, 0.42)');
+          grad.addColorStop(1, 'rgba(6, 182, 212, 0)');
+          mCtx.fillStyle = grad;
+          mCtx.fillRect(sx - 18, 0, 28, h);
+          mCtx.strokeStyle = '#20D4F8';
+          mCtx.lineWidth = 2.5;
+          mCtx.beginPath();
+          mCtx.moveTo(sx, 0);
+          mCtx.lineTo(sx, h);
+          mCtx.stroke();
+        }
+
+        var demoImg = new Image();
+        demoImg.onload = function () {
+          // Crop tightly to CA IX and CA II rows (the famous splice box region!)
+          var w = 600, h = 225;
+          rawC.width = w; rawC.height = h;
+          lvlC.width = w; lvlC.height = h;
+          rawCtx.fillStyle = '#FFFFFF';
+          rawCtx.fillRect(0, 0, w, h);
+          // Source image is 810x745; CA IX + CA II live around y=160..445
+          rawCtx.drawImage(demoImg, 40, 155, 760, 285, 0, 0, w, h);
+          var srcData = rawCtx.getImageData(0, 0, w, h);
+          var outData = lvlCtx.createImageData(w, h);
+          var s = srcData.data, o = outData.data;
+          for (var i = 0; i < s.length; i += 4) {
+            o[i] = Math.max(0, Math.min(255, ((s[i] - 205) / 25) * 255));
+            o[i + 1] = Math.max(0, Math.min(255, ((s[i + 1] - 205) / 25) * 255));
+            o[i + 2] = Math.max(0, Math.min(255, ((s[i + 2] - 205) / 25) * 255));
+            o[i + 3] = 255;
+          }
+          lvlCtx.putImageData(outData, 0, 0);
+          ready = true;
+          drawMiniBeam();
+        };
+        demoImg.src = '/figure-check/demo/demo-blot-splice.png';
+        miniSlider.addEventListener('input', drawMiniBeam);
+      }
+
+      // =====================================================
+      // 3. ROADMAP VOTE WIDGET
+      // =====================================================
+      var voteBtns = document.querySelectorAll('.vote-btn');
+      var voteMsg = document.getElementById('roadmap-vote-msg');
+      var VOTE_KEY = 'benchproof-roadmap-vote';
+      function markVote(choice) {
+        voteBtns.forEach(function (b) {
+          var match = b.getAttribute('data-vote') === choice;
+          b.classList.toggle('voted', match);
+          var tag = b.querySelector('.vote-tag');
+          if (tag) tag.textContent = match ? 'Voted' : 'Vote';
+        });
+        if (voteMsg && choice) {
+          voteMsg.innerHTML = 'Vote recorded! <a href="#subscribe">Subscribe free below</a> to get notified the day it ships.';
+        }
+      }
+      try {
+        var saved = localStorage.getItem(VOTE_KEY);
+        if (saved) markVote(saved);
+      } catch (e) {}
+      voteBtns.forEach(function (b) {
+        b.addEventListener('click', function () {
+          var v = b.getAttribute('data-vote');
+          try { localStorage.setItem(VOTE_KEY, v); } catch (e) {}
+          if (window.umami && typeof window.umami.track === 'function') {
+            window.umami.track('vote-roadmap-' + v);
+          }
+          markVote(v);
+        });
+      });
+    })();
+  </script>
+</BaseLayout>
+
+<style>
+  .hero-band {
+    border-bottom: 1px solid var(--border);
+    padding: 44px 0 52px;
+    position: relative;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 32px;
+    align-items: center;
+  }
+
+  @media (min-width: 960px) {
+    .hero-band {
+      padding: 64px 0 72px;
+    }
+    .hero-grid {
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 44px;
+    }
+  }
+
+  .hero-title {
+    font-family: var(--font-serif);
+    font-size: clamp(2.15rem, 4.4vw, 3.35rem);
+    font-weight: 600;
+    letter-spacing: -0.028em;
+    line-height: 1.07;
+    color: var(--text-primary);
+    margin: 16px 0 16px;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero-lead {
+    font-size: 1.02rem;
+    color: var(--text-secondary);
+    max-width: 56ch;
+    margin-bottom: 24px;
+    line-height: 1.6;
+  }
+
+  .hero-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  .hero-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .hero-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .hero-metric strong {
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .hero-metric span {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    line-height: 1.35;
+  }
+
+  /* Live Quick-DOI Workbench Card */
+  .workbench-card {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .wb-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .wb-title {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+  }
+
+  .wb-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--emerald);
+  }
+
+  .wb-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--emerald);
+    box-shadow: 0 0 0 3px var(--emerald-soft);
+  }
+
+  .wb-form {
+    display: flex;
+    gap: 8px;
+  }
+
+  .wb-input {
+    flex: 1;
+    min-width: 0;
+    min-height: 42px;
+    padding: 8px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    outline: none;
+  }
+
+  .wb-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .wb-submit {
+    min-height: 42px;
+    padding: 0 18px;
+    flex-shrink: 0;
+  }
+
+  .wb-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .wb-chip-label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
+
+  .wb-chip {
+    font-family: var(--font-mono);
+    font-size: 0.71rem;
+    font-weight: 500;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-elevated);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: border-color 140ms ease, color 140ms ease;
+  }
+
+  .wb-chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .wb-result {
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 14px;
+    min-height: 112px;
+  }
+
+  .wb-result :global(.wb-placeholder),
+  .wb-result :global(.wb-live-res) {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .wb-result :global(.wb-placeholder strong),
+  .wb-result :global(.wb-res-title) {
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    line-height: 1.35;
+  }
+
+  .wb-result :global(.wb-placeholder p),
+  .wb-result :global(.wb-res-meta) {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    line-height: 1.45;
+  }
+
+  .wb-result :global(.wb-res-meta a) {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .wb-result :global(.wb-res-meta code),
+  .wb-result :global(.wb-placeholder code) {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    background: var(--code-bg);
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+
+  .wb-result :global(.wb-res-top) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .wb-result :global(.wb-cit) {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .wb-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  .wb-foot a {
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .wb-foot a:hover {
+    text-decoration: underline;
+  }
+
+  /* Sections */
+  .bp-section {
+    padding: 56px 0;
+  }
+
+  .bp-section-tinted {
+    background: var(--surface-elevated);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Bento Grid */
+  .bento-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  @media (min-width: 780px) {
+    .bento-grid {
+      grid-template-columns: repeat(6, 1fr);
+    }
+    .bento-wide {
+      grid-column: span 3;
+    }
+    .bento-card:not(.bento-wide) {
+      grid-column: span 3;
+    }
+  }
+
+  @media (min-width: 1020px) {
+    .bento-wide {
+      grid-column: span 3;
+    }
+    .bento-card:not(.bento-wide) {
+      grid-column: span 3;
+    }
+  }
+
+  .bento-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 22px;
+    box-shadow: var(--shadow-xs);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-decoration: none;
+    transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+  }
+
+  a.bento-card:hover {
+    border-color: var(--border-accent);
+    box-shadow: var(--shadow-sm);
+    transform: translateY(-2px);
+  }
+
+  .bento-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .bento-card h3 {
+    font-family: var(--font-serif);
+    font-size: 1.32rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--text-primary);
+    line-height: 1.2;
+  }
+
+  .bento-card p {
+    font-size: 0.89rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+  }
+
+  .bento-cta {
+    margin-top: auto;
+    padding-top: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .bento-mini-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 4px;
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+  }
+
+  .mini-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding: 7px 10px;
+    border-radius: 7px;
+    flex-wrap: wrap;
+  }
+
+  .mini-danger {
+    background: var(--danger-soft);
+    border: 1px solid var(--danger-border);
+    color: var(--danger);
+  }
+
+  .mini-clean {
+    background: var(--emerald-soft);
+    border: 1px solid var(--emerald-border);
+    color: var(--emerald);
+  }
+
+  .mini-tag { font-weight: 700; }
+  .mini-doi { color: var(--text-primary); }
+  .mini-note { color: var(--text-muted); }
+
+  /* Mini Live Scanner Inside Bento Card */
+  .mini-scanner-box {
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    background: #FFFFFF;
+    margin-top: 2px;
+  }
+
+  .mini-scanner-box canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .mini-scan-lbl {
+    position: absolute;
+    top: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 5px;
+    pointer-events: none;
+  }
+
+  .mini-scan-lbl.left {
+    left: 8px;
+    background: rgba(11, 14, 23, 0.85);
+    color: #20D4F8;
+    border: 1px solid rgba(32, 212, 248, 0.45);
+  }
+
+  .mini-scan-lbl.right {
+    right: 8px;
+    background: rgba(11, 14, 23, 0.72);
+    color: #F8FAFC;
+  }
+
+  .mini-scan-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--text-muted);
+  }
+
+  .mini-scan-ctrl input[type="range"] {
+    flex: 1;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  /* Roadmap Vote Widget */
+  .vote-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 2px;
+  }
+
+  .vote-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    padding: 9px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-elevated);
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: border-color 140ms ease, background-color 140ms ease;
+  }
+
+  .vote-btn strong {
+    color: var(--text-primary);
+  }
+
+  .vote-btn:hover,
+  .vote-btn.voted {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .vote-tag {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .vote-msg {
+    font-size: 0.8rem;
+    color: var(--emerald);
+    min-height: 1.2em;
+  }
+
+  .vote-msg :global(a) {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* Cases Grid */
+  .cases-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  @media (min-width: 720px) {
+    .cases-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1020px) {
+    .cases-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .case-card {
+    display: flex !important;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .case-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .case-journal {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .case-title {
+    font-family: var(--font-serif);
+    font-size: 1.18rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--text-primary);
+  }
+
+  .case-summary {
+    font-size: 0.86rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  .case-foot {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.74rem;
+  }
+
+  .case-stat {
+    color: var(--text-muted);
+  }
+
+  .case-read {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  /* Pillars Grid */
+  .pillars-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  @media (min-width: 820px) {
+    .pillars-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .pillar-card {
+    display: flex !important;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .pillar-featured {
+    background: var(--surface-featured);
+    border-color: var(--accent-border);
+  }
+
+  .pillar-card h3 {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .pillar-card p {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+  }
+</style>

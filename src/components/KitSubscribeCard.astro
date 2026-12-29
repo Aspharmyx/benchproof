@@ -1,0 +1,70 @@
+---
+interface Props {
+  eyebrow?: string;
+  heading?: string;
+  description?: string;
+  buttonLabel?: string;
+  umamiEvent?: string;
+  id?: string;
+}
+
+const {
+  eyebrow = 'Free Lab Dispatch',
+  heading = 'Get the 1-Page Pre-Submission SOP & New Free Audit Tools',
+  description = 'One concise dispatch when Benchproof ships a new browser-side research integrity checker, audited n8n workflow, or forensic case breakdown. No hype, no daily spam.',
+  buttonLabel = 'Subscribe Free',
+  umamiEvent = 'newsletter-subscribe',
+  id = 'subscribe',
+} = Astro.props;
+---
+
+<section class="bp-kit-card" id={id} aria-labelledby={`${id}-heading`}>
+  <div>
+    <span class="bp-eyebrow">
+      <span class="bp-eyebrow-dot"></span>
+      {eyebrow}
+    </span>
+    <h2 id={`${id}-heading`} class="bp-kit-title">{heading}</h2>
+    <p class="bp-kit-desc">{description}</p>
+  </div>
+
+  <div>
+    <script src="https://f.convertkit.com/ckjs/ck.5.js" defer></script>
+    <form
+      action="https://app.kit.com/forms/10338399/subscriptions"
+      class="seva-form formkit-form bp-kit-form"
+      method="post"
+      data-sv-form="10338399"
+      data-uid="b3654ef6fe"
+      data-format="inline"
+      data-version="5"
+      data-options='{"settings":{"after_subscribe":{"action":"message","success_message":"Success! Check your inbox to confirm your subscription.","redirect_url":""},"analytics":{"google":null,"fathom":null,"facebook":null,"segment":null,"pinterest":null,"sparkloop":null,"googletagmanager":null},"modal":{"trigger":"timer","scroll_percentage":null,"timer":5,"devices":"all","show_once_every":15},"powered_by":{"show":false,"url":"https://kit.com/features/forms"},"recaptcha":{"enabled":true},"return_visitor":{"action":"show","custom_content":""},"slide_in":{"display_in":"bottom_right","trigger":"timer","scroll_percentage":null,"timer":5,"devices":"all","show_once_every":15},"sticky_bar":{"display_in":"top","trigger":"timer","scroll_percentage":null,"timer":5,"devices":"all","show_once_every":15}},"version":"5"}'
+    >
+      <div data-style="clean">
+        <ul class="formkit-alert formkit-alert-error" data-element="errors" data-group="alert"></ul>
+        <div data-element="fields" data-stacked="false" class="seva-fields formkit-fields bp-kit-row">
+          <input
+            class="formkit-input bp-kit-input"
+            name="email_address"
+            aria-label="Email address"
+            placeholder="you@lab.edu"
+            required
+            type="email"
+            autocomplete="email"
+          />
+          <button
+            type="submit"
+            data-element="submit"
+            class="formkit-submit bp-kit-submit"
+            data-umami-event={umamiEvent}
+          >
+            <span>{buttonLabel}</span>
+          </button>
+        </div>
+      </div>
+    </form>
+    <p class="bp-kit-note" style="margin-top:8px;">
+      Double opt-in &middot; Zero third-party data sharing &middot; Unsubscribe in 1 click.
+    </p>
+  </div>
+</section>

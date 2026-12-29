@@ -1,0 +1,230 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import KitSubscribeCard from '../components/KitSubscribeCard.astro';
+
+const howToSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'HowTo',
+  name: '5-Minute Pre-Submission Manuscript Integrity Checklist',
+  description:
+    'A 9-step scientific pre-submission verification protocol covering retracted citations, statistical consistency, figure forensics, AI audit guardrails, and journal indexing.',
+  totalTime: 'PT5M',
+  publisher: { '@type': 'Organization', name: 'Benchproof', url: 'https://benchproof.org/' },
+};
+---
+
+<BaseLayout
+  title="5-Minute Pre-Submission Manuscript Integrity Checklist | Benchproof"
+  description="Interactive 9-point scientific pre-submission audit checklist: catch retracted citations, impossible p-values, duplicated figures, delisted journals, and AI hallucinations before Reviewer 2 does. Printable 1-page lab PDF."
+  canonicalPath="/checklist/"
+  jsonLd={howToSchema}
+  activeNav="checklist"
+>
+  <div class="bp-tool-shell page-checklist">
+    <div class="bp-container-narrow">
+      <div class="bp-breadcrumb no-print">
+        <a href="/">benchproof.org</a>
+        <span>/</span>
+        <span>checklist</span>
+      </div>
+
+      <header class="bp-page-header cl-head">
+        <div>
+          <span class="bp-eyebrow"><span class="bp-eyebrow-dot"></span>Pre-Submission Lab SOP</span>
+          <h1>5-Minute Pre-Submission Integrity Checklist</h1>
+          <p>
+            Run these 9 verification checks before submitting a manuscript, thesis, or R&amp;D dossier. Progress saves locally in your browser, and you can print a clean 1-page PDF for your lab notebook.
+          </p>
+        </div>
+        <button type="button" class="bp-btn bp-btn-primary no-print" id="print-sop-btn" data-umami-event="checklist-print-pdf">
+          Print / Save Lab PDF
+        </button>
+      </header>
+
+      <section class="bp-card cl-progress" aria-live="polite">
+        <div class="cl-prog-top">
+          <span class="cl-prog-lbl">Manuscript Audit Progress</span>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="font-mono cl-prog-cnt" id="progress-count">0 / 9 verified</span>
+            <button type="button" class="bp-btn no-print" id="reset-btn" style="min-height:30px; padding:0 10px; font-size:0.75rem;">Reset</button>
+          </div>
+        </div>
+        <div class="cl-prog-track">
+          <div class="cl-prog-fill" id="progress-fill"></div>
+        </div>
+      </section>
+
+      <div class="cl-group-lbl">A. Citations &amp; Literature Defense</div>
+      <div class="cl-list">
+        <label class="cl-item">
+          <input type="checkbox" class="cl-input" data-id="step-1" />
+          <div class="cl-body">
+            <div class="cl-item-head"><span class="cl-num">01</span><span class="cl-title">Bulk-scan your entire reference list for retracted papers</span><span class="cl-time">~30 sec</span></div>
+            <p class="cl-desc">Paste your draft DOIs or bibliography text (Word, Overleaf, Zotero, Mendeley, EndNote) to flag retracted studies and expressions of concern live via Crossref, Retraction Watch, and OpenAlex.</p>
+            <div class="cl-actions"><a href="/retraction-check/" class="cl-link" data-umami-event="checklist-open-retraction">Open Bulk Retraction Checker &rarr;</a></div>
+          </div>
+        </label>
+
+        <label class="cl-item">
+          <input type="checkbox" class="cl-input" data-id="step-2" />
+          <div class="cl-body">
+            <div class="cl-item-head"><span class="cl-num">02</span><span class="cl-title">Install passive PubPeer &amp; Zotero retraction alerts</span><span class="cl-time">~60 sec (1-time)</span></div>
+            <p class="cl-desc">Turn on Zotero's built-in Retraction Watch integration and add the free PubPeer browser extension so flagged papers show inline warnings directly inside PubMed and Google Scholar.</p>
+            <div class="cl-actions">
+              <a href="https://pubpeer.com/extensions" target="_blank" rel="noopener noreferrer" class="cl-link sec">PubPeer Extension &rarr;</a>
+              <a href="https://www.zotero.org/" target="_blank" rel="noopener noreferrer" class="cl-link sec">Zotero &rarr;</a>
+            </div>
+          </div>
+        </label>
+
+        <label class="cl-item">
+          <input type="checkbox" class="cl-input" data-id="step-3" />
+          <div class="cl-body">
+            <div class="cl-item-head"><span class="cl-num">03</span><span class="cl-title">Verify whether load-bearing citations were later contradicted</span><span class="cl-time">~45 sec</span></div>
+            <p class="cl-desc">Raw citation counts hide failed replications. Check whether your top 3 foundational citations have high contrasting evidence before building your introduction on them.</p>
+            <div class="cl-actions"><a href="/scite" target="_blank" rel="noopener noreferrer" class="cl-link sec" data-umami-event="checklist-open-scite">Check Smart Citations on Scite &rarr;</a></div>
+          </div>
+        </label>
+
+        <label class="cl-item">
+          <input type="checkbox" class="cl-input" data-id="step-4" />
+          <div class="cl-body">
+            <div class="cl-item-head"><span class="cl-num">04</span><span class="cl-title">Close Reviewer 2 citation blindspots</span><span class="cl-time">~60 sec</span></div>
+            <p class="cl-desc">Pair structured MeSH + [tiab] PubMed queries with citation-graph discovery (Earlier Work on 3 seed DOIs) to catch key bridge papers plain keyword searches missed.</p>
+            <div class="cl-actions">
+              <a href="/pubmed-query/" class="cl-link" data-umami-event="checklist-open-pubmed">PubMed Query Builder &rarr;</a>
+              <a href="https://app.researchrabbit.ai/" target="_blank" rel="noopener noreferrer" class="cl-link sec">ResearchRabbit &rarr;</a>
+            </div>
+          </div>
+        </label>
+      </div>
+
+      <div class="cl-group-lbl">B. Statistics, Figures &amp; AI Verification</div>
+      <div class="cl-list">
+        <label class="cl-item">
+          <input type="checkbox" class="cl-input" data-id="step-5" />
+          <div class="cl-body">
+            <div class="cl-item-head"><span class="cl-num">05</span><span class="cl-title">Recalculate every reported p-value and test statistic</span><span class="cl-time">~15 sec</span></div>
+            <p class="cl-desc">Upload your draft PDF or Word manuscript to Statcheck to catch mistyped degrees of freedom, rounding slips, and Decision Inconsistencies crossing alpha = 0.05.</p>
+            <div class="cl-actions"><a href="https://michelenuijten.shinyapps.io/statcheck-web/" target="_blank" rel="noopener noreferrer" class="cl-link sec">Open Statcheck Web (Free) &rarr;</a></div>
+          </div>
+        </label>
+
+        <label class="cl-item">
+          <input type="checkbox" class="cl-input" data-id="step-6" />
+          <div class="cl-body">
+            <div class="cl-item-head"><span class="cl-num">06</span><span class="cl-title">Screen blots, gels, and microscopy panels locally</span><span class="cl-time">~45 sec</span></div>
+            <p class="cl-desc">Sweep contrast levels to verify clean membrane backgrounds and check multi-panel figures for accidental co-author file swaps or duplicated controls before editorial screening does.</p>
+            <div class="cl-actions"><a href="/figure-check/" class="cl-link" data-umami-event="checklist-open-figure">Open Figure &amp; Gel Inspector &rarr;</a></div>
+          </div>
+        </label>
+
+        <label class="cl-item">
+          <input type="checkbox" class="cl-input" data-id="step-7" />
+          <div class="cl-body">
+            <div class="cl-item-head"><span class="cl-num">07</span><span class="cl-title">Verify every AI-extracted number against exact PDF pages</span><span class="cl-time">~30 sec</span></div>
+            <p class="cl-desc">Never copy AI prose or extracted tables unverified. Lock Claude, NotebookLM, or ChatGPT to page numbers, units, sample sizes, and strict "NOT REPORTED" guardrails.</p>
+            <div class="cl-actions"><a href="/audit-prompt/" class="cl-link" data-umami-event="checklist-open-audit">Anti-Hallucination Prompt Builder &rarr;</a></div>
+          </div>
+        </label>
+      </div>
+
+      <div class="cl-group-lbl">C. Target Journal &amp; Submission Polish</div>
+      <div class="cl-list" style="margin-bottom: 26px;">
+        <label class="cl-item">
+          <input type="checkbox" class="cl-input" data-id="step-8" />
+          <div class="cl-body">
+            <div class="cl-item-head"><span class="cl-num">08</span><span class="cl-title">Verify target journal indexing before paying an APC</span><span class="cl-time">~30 sec</span></div>
+            <p class="cl-desc">Confirm current DOAJ / OpenAlex status and verify the journal domain is not on the Retraction Watch Hijacked Journal Checker before submitting.</p>
+            <div class="cl-actions">
+              <a href="https://openalex.org/sources" target="_blank" rel="noopener noreferrer" class="cl-link sec">OpenAlex Sources &rarr;</a>
+              <a href="https://retractionwatch.com/the-retraction-watch-hijacked-journal-checker/" target="_blank" rel="noopener noreferrer" class="cl-link sec">Hijacked Journal Checker &rarr;</a>
+            </div>
+          </div>
+        </label>
+
+        <label class="cl-item">
+          <input type="checkbox" class="cl-input" data-id="step-9" />
+          <div class="cl-body">
+            <div class="cl-item-head"><span class="cl-num">09</span><span class="cl-title">Run final academic tone &amp; journal submission checks</span><span class="cl-time">~60 sec</span></div>
+            <p class="cl-desc">Check ethical disclosures, figure callouts, structural completeness, and academic English directly in Word or Overleaf before uploading final files.</p>
+            <div class="cl-actions"><a href="/paperpal" target="_blank" rel="noopener noreferrer" class="cl-link sec" data-umami-event="checklist-open-paperpal">Open Paperpal &rarr;</a></div>
+          </div>
+        </label>
+      </div>
+
+      <KitSubscribeCard
+        heading="Get New Pre-Submission Tools & Lab Automation Templates"
+        description="Subscribe free for new browser-side audit tools, n8n literature workflows, and early access to the Benchproof Research & R&D Workflow Kit."
+        umamiEvent="newsletter-subscribe-checklist"
+      />
+    </div>
+  </div>
+
+  <script is:inline>
+    (function () {
+      var KEY = 'benchproof-presub-checklist-v1';
+      var inputs = Array.prototype.slice.call(document.querySelectorAll('.cl-input'));
+      var countEl = document.getElementById('progress-count');
+      var fillEl = document.getElementById('progress-fill');
+      var resetBtn = document.getElementById('reset-btn');
+      var printBtn = document.getElementById('print-sop-btn');
+
+      function loadState() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
+      function saveState(st) { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+
+      function renderProgress() {
+        var done = 0;
+        inputs.forEach(function (inp) {
+          var item = inp.closest('.cl-item');
+          if (inp.checked) { done++; item.classList.add('checked'); }
+          else { item.classList.remove('checked'); }
+        });
+        countEl.textContent = done + ' / ' + inputs.length + ' verified';
+        fillEl.style.width = Math.round((done / inputs.length) * 100) + '%';
+        fillEl.classList.toggle('done', done === inputs.length);
+      }
+
+      var state = loadState();
+      inputs.forEach(function (inp) {
+        var id = inp.getAttribute('data-id');
+        if (state[id]) inp.checked = true;
+        inp.addEventListener('change', function () { state[id] = inp.checked; saveState(state); renderProgress(); });
+      });
+      resetBtn.addEventListener('click', function () { state = {}; saveState(state); inputs.forEach(function (i) { i.checked = false; }); renderProgress(); });
+      printBtn.addEventListener('click', function () { window.print(); });
+      renderProgress();
+    })();
+  </script>
+</BaseLayout>
+
+<style is:global>
+  .page-checklist .cl-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; }
+  .page-checklist .cl-progress { margin-bottom: 18px; padding: 15px 18px; }
+  .page-checklist .cl-prog-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .page-checklist .cl-prog-lbl { font-size: 0.88rem; font-weight: 600; color: var(--text-primary); }
+  .page-checklist .cl-prog-cnt { font-size: 0.84rem; font-weight: 700; color: var(--accent); }
+  .page-checklist .cl-prog-track { height: 8px; border-radius: 999px; background: var(--surface-elevated); overflow: hidden; }
+  .page-checklist .cl-prog-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 999px; transition: width 200ms ease; }
+  .page-checklist .cl-prog-fill.done { background: var(--emerald); }
+  .page-checklist .cl-group-lbl { font-family: var(--font-mono); font-size: 0.74rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin: 20px 0 9px; }
+  .page-checklist .cl-list { display: flex; flex-direction: column; gap: 10px; }
+  .page-checklist .cl-item { display: flex; align-items: flex-start; gap: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 15px 16px; cursor: pointer; transition: border-color 150ms ease, background-color 150ms ease; }
+  .page-checklist .cl-item.checked { border-color: var(--emerald-border); background: var(--emerald-soft); }
+  .page-checklist .cl-input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--emerald); cursor: pointer; flex-shrink: 0; }
+  .page-checklist .cl-body { flex: 1; min-width: 0; }
+  .page-checklist .cl-item-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .page-checklist .cl-num { font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700; color: var(--accent); }
+  .page-checklist .cl-title { font-size: 0.96rem; font-weight: 600; color: var(--text-primary); }
+  .page-checklist .cl-item.checked .cl-title { text-decoration: line-through; opacity: 0.85; }
+  .page-checklist .cl-time { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); background: var(--surface-elevated); padding: 2px 7px; border-radius: 999px; }
+  .page-checklist .cl-desc { font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 9px; }
+  .page-checklist .cl-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .page-checklist .cl-link { display: inline-flex; align-items: center; font-size: 0.8rem; font-weight: 600; text-decoration: none; padding: 5px 11px; border-radius: 7px; background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--accent); }
+  .page-checklist .cl-link.sec { background: var(--surface-elevated); border-color: var(--border-strong); color: var(--text-secondary); }
+  .page-checklist .cl-link:hover { border-color: var(--accent); color: var(--accent); }
+  @media print {
+    .page-checklist .cl-item { break-inside: avoid; padding: 8px 10px; border: 1px solid #CBD5E1 !important; background: #FFFFFF !important; }
+    .page-checklist .cl-link { border: none !important; background: transparent !important; padding: 0 !important; color: #0E7490 !important; }
+  }
+</style>

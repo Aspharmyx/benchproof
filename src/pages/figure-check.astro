@@ -1,0 +1,758 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NextAuditStrip from '../components/NextAuditStrip.astro';
+import KitSubscribeCard from '../components/KitSubscribeCard.astro';
+
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Benchproof Figure & Gel Pre-Submission Inspector',
+    applicationCategory: 'EducationalApplication',
+    operatingSystem: 'Web Browser',
+    url: 'https://benchproof.org/figure-check/',
+    description:
+      'Free 100% browser-side scientific figure inspector for checking Western blots, gels, and microscopy panels for contrast seams, background splice boxes, and accidental panel duplications before journal submission.',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    publisher: { '@type': 'Organization', name: 'Benchproof', url: 'https://benchproof.org/' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'Do my unpublished Western blots or microscopy figures leave my computer?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Never. All levels stretches, thermal maps, Sobel edge filters, flips, rotations, and Pearson correlation calculations run 100% locally in your browser using HTML5 Canvas memory.',
+        },
+      },
+    ],
+  },
+];
+
+const nextItems = [
+  {
+    title: 'Bulk Retraction Checker',
+    desc: 'Scan up to 50 DOIs live against Crossref, Retraction Watch, and OpenAlex.',
+    href: '/retraction-check/',
+    event: 'figure-next-retraction',
+  },
+  {
+    title: '5-Min Integrity Checklist',
+    desc: 'Interactive 9-point pre-submission SOP with printable 1-page lab PDF.',
+    href: '/checklist/',
+    event: 'figure-next-checklist',
+  },
+  {
+    title: 'Journal Checks (Paperpal)',
+    desc: 'Run 30+ pre-submission manuscript checks in Word or Overleaf via Paperpal.',
+    href: '/paperpal',
+    external: true,
+    event: 'figure-next-paperpal',
+  },
+];
+---
+
+<BaseLayout
+  title="Free Figure & Gel Pre-Submission Inspector | Benchproof"
+  description="Inspect Western blots, gels, microscopy panels, and multi-panel figures before journal AI screening does. Live contrast/levels scanner and flip/rotate panel overlap check. 100% browser-side, zero upload."
+  canonicalPath="/figure-check/"
+  jsonLd={schemas}
+  activeNav="figure"
+>
+  <div class="bp-tool-shell page-figure">
+    <div class="bp-container-narrow">
+      <div class="bp-breadcrumb">
+        <a href="/">benchproof.org</a>
+        <span>/</span>
+        <span>figure-check</span>
+      </div>
+
+      <header class="bp-page-header">
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <span class="bp-eyebrow"><span class="bp-eyebrow-dot"></span>Pre-Submission Figure QC</span>
+          <span class="bp-eyebrow bp-eyebrow-emerald">100% Local Canvas &middot; Zero Uploads</span>
+        </div>
+        <h1>Figure &amp; Gel Pre-Submission Inspector</h1>
+        <p>
+          Audit Western blots, gels, microscopy panels, and multi-panel figures before editorial image screening does. Drag the live contrast beam to inspect background seams or compare two panels with instant flip, rotate, and split-wipe alignment.
+        </p>
+      </header>
+
+      <div class="fg-tabs" role="tablist" aria-label="Inspection mode">
+        <button type="button" class="fg-tab" id="tab-btn-scan" role="tab" aria-selected="true" aria-controls="pane-scan">
+          1. Contrast &amp; Splice Scanner
+        </button>
+        <button type="button" class="fg-tab" id="tab-btn-overlap" role="tab" aria-selected="false" aria-controls="pane-overlap">
+          2. Panel Flip &amp; Overlap Comparator
+        </button>
+      </div>
+
+      <!-- TAB 1 -->
+      <section id="pane-scan" class="fg-pane active" role="tabpanel" aria-labelledby="tab-btn-scan">
+        <div class="bp-card fg-panel">
+          <div class="fg-toolbar">
+            <div class="fg-btn-group">
+              <label for="scan-file-input" class="bp-btn bp-btn-primary" data-umami-event="figure-upload-scan">
+                Upload Figure (PNG / JPG)
+              </label>
+              <input type="file" id="scan-file-input" class="fg-hidden" accept="image/*" />
+              <button type="button" class="bp-btn bp-btn-soft" id="scan-demo-btn" data-umami-event="figure-load-splice-demo">
+                Load Retracted Blot Demo
+              </button>
+              <button type="button" class="bp-btn" id="scan-sweep-btn" data-umami-event="figure-auto-sweep">
+                Auto-Sweep Beam
+              </button>
+            </div>
+            <button type="button" class="bp-btn" id="scan-export-btn" data-umami-event="figure-export-scan">
+              Save Inspection PNG
+            </button>
+          </div>
+
+          <div class="fg-stage" id="scan-stage" title="Drag left or right to sweep the forensic scanner beam">
+            <canvas id="scan-canvas" class="fg-canvas" width="810" height="745"></canvas>
+            <span class="fg-badge left" id="scan-badge-left">LEVELS: 205-230</span>
+            <span class="fg-badge right">ORIGINAL</span>
+          </div>
+
+          <div class="fg-presets" aria-label="Contrast presets">
+            <button type="button" class="fg-chip active" data-preset="blot-bg">Blot Background (205-230)</button>
+            <button type="button" class="fg-chip" data-preset="midtones">Midtones (80-220)</button>
+            <button type="button" class="fg-chip" data-preset="shadows">Dark Shadows (0-90)</button>
+            <button type="button" class="fg-chip" data-preset="auto">Auto Stretch (2%-98%)</button>
+            <button type="button" class="fg-chip" data-preset="full-beam">Scan 100%</button>
+          </div>
+
+          <div class="fg-controls">
+            <div class="fg-ctrl-box">
+              <div class="fg-ctrl-head"><label for="scan-mode">Enhancement Mode</label></div>
+              <select id="scan-mode" class="fg-select">
+                <option value="levels" selected>Linear Levels Stretch</option>
+                <option value="inverted">Inverted Levels (Dark-Field)</option>
+                <option value="heatmap">False-Color Thermal Map</option>
+                <option value="sobel">Edge &amp; Seam Detector (Sobel)</option>
+              </select>
+            </div>
+            <div class="fg-ctrl-box">
+              <div class="fg-ctrl-head"><label for="level-low">Black Point (Low)</label><span class="fg-val" id="level-low-val">205</span></div>
+              <input type="range" id="level-low" min="0" max="250" value="205" />
+            </div>
+            <div class="fg-ctrl-box">
+              <div class="fg-ctrl-head"><label for="level-high">White Point (High)</label><span class="fg-val" id="level-high-val">230</span></div>
+              <input type="range" id="level-high" min="5" max="255" value="230" />
+            </div>
+            <div class="fg-ctrl-box">
+              <div class="fg-ctrl-head"><label for="beam-slider">Scanner Beam Position</label><span class="fg-val" id="beam-val">56%</span></div>
+              <input type="range" id="beam-slider" min="0" max="100" value="56" />
+            </div>
+          </div>
+
+          <div class="fg-caption" id="scan-demo-caption">
+            <strong>Live CC BY 4.0 Case Loaded:</strong> Mboge et al., <em>PLOS ONE</em> (2018), Fig 2B (<a href="https://doi.org/10.1371/journal.pone.0207417" target="_blank" rel="noopener noreferrer">DOI: 10.1371/journal.pone.0207417</a>, retracted June 18, 2025: <a href="/cases/plos-one-hidden-blot-splice-box/">Read full audit</a>). Drag the cyan beam across <strong>CA IX lane 2</strong> to inspect the rectangular splice boundary. Paste (<code>Ctrl+V</code>) or upload your own figure anytime.
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2 -->
+      <section id="pane-overlap" class="fg-pane" role="tabpanel" aria-labelledby="tab-btn-overlap">
+        <div class="bp-card fg-panel">
+          <div class="fg-toolbar">
+            <div class="fg-btn-group">
+              <label for="panel-a-input" class="bp-btn bp-btn-primary" data-umami-event="figure-upload-panel-a">Load Panel A (Base)</label>
+              <input type="file" id="panel-a-input" class="fg-hidden" accept="image/*" />
+              <label for="panel-b-input" class="bp-btn bp-btn-primary" data-umami-event="figure-upload-panel-b">Load Panel B (Compare)</label>
+              <input type="file" id="panel-b-input" class="fg-hidden" accept="image/*" />
+              <button type="button" class="bp-btn bp-btn-soft" id="overlap-demo-btn" data-umami-event="figure-load-flip-demo">Load Flipped Blot Demo</button>
+            </div>
+            <button type="button" class="bp-btn" id="overlap-export-btn" data-umami-event="figure-export-overlap">Save Comparison PNG</button>
+          </div>
+
+          <div class="fg-toolbar" style="margin-bottom: 12px;">
+            <div class="fg-btn-group">
+              <button type="button" class="bp-btn fg-toggle" id="btn-flip-h" aria-pressed="false" data-umami-event="figure-flip-h">Flip B Horizontal (180&deg;)</button>
+              <button type="button" class="bp-btn fg-toggle" id="btn-flip-v" aria-pressed="false">Flip B Vertical</button>
+              <button type="button" class="bp-btn" id="btn-rotate-90" data-umami-event="figure-rotate-90">Rotate B +90&deg; (<span id="rot-label">0&deg;</span>)</button>
+              <button type="button" class="bp-btn" id="btn-reset-xform">Reset</button>
+            </div>
+          </div>
+
+          <div class="fg-stage" id="overlap-stage" title="Drag horizontally to move the split wipe in Split-Wipe mode">
+            <canvas id="overlap-canvas" class="fg-canvas" width="820" height="272"></canvas>
+            <span class="fg-badge left" id="overlap-badge-left">PANEL A (BASE)</span>
+            <span class="fg-badge right" id="overlap-badge-right">PANEL B (ORIGINAL)</span>
+          </div>
+
+          <div class="fg-corr-bar" aria-live="polite">
+            <div class="fg-corr-metric">
+              <span class="fg-corr-label">Luminance Correlation (Pearson r):</span>
+              <span class="fg-corr-num" id="corr-r">0.00</span>
+            </div>
+            <span class="fg-corr-note" id="corr-hint">Toggle Flip Horizontal on the demo to test mirror alignment.</span>
+          </div>
+
+          <div class="fg-controls">
+            <div class="fg-ctrl-box">
+              <div class="fg-ctrl-head"><label for="overlap-mode">Comparison View</label></div>
+              <select id="overlap-mode" class="fg-select">
+                <option value="wipe" selected>Vertical Split-Wipe</option>
+                <option value="onion">Onion-Skin Opacity Overlay</option>
+                <option value="diff">Amplified Difference (|A - B|)</option>
+                <option value="stacked">Stacked Top / Bottom</option>
+              </select>
+            </div>
+            <div class="fg-ctrl-box">
+              <div class="fg-ctrl-head"><label for="overlap-blend">Wipe / Opacity</label><span class="fg-val" id="overlap-blend-val">50%</span></div>
+              <input type="range" id="overlap-blend" min="0" max="100" value="50" />
+            </div>
+            <div class="fg-ctrl-box">
+              <div class="fg-ctrl-head"><label for="nudge-x">Nudge Panel B (X px)</label><span class="fg-val" id="nudge-x-val">0</span></div>
+              <input type="range" id="nudge-x" min="-40" max="40" value="0" />
+            </div>
+            <div class="fg-ctrl-box">
+              <div class="fg-ctrl-head"><label for="nudge-y">Nudge Panel B (Y px)</label><span class="fg-val" id="nudge-y-val">0</span></div>
+              <input type="range" id="nudge-y" min="-40" max="40" value="0" />
+            </div>
+          </div>
+
+          <div class="fg-caption" id="overlap-demo-caption">
+            <strong>Live CC BY 4.0 Case Loaded:</strong> Fig 7B <code>iNOS</code> (lanes 4-6) vs. Fig 7C <code>CYP3A</code> (lanes 3-5) from a retracted <em>PLOS ONE</em> study (<a href="/cases/plos-one-flipped-western-blot/">Read full audit</a>). Click <strong>Flip B Horizontal (180&deg;)</strong> and watch Pearson <code>r</code> jump as every band aligns.
+          </div>
+        </div>
+      </section>
+
+      <details class="bp-card fg-faq">
+        <summary>Why run a local contrast and overlap check before submitting a paper?</summary>
+        <div class="fg-faq-body">
+          <p>Major publishers (including Nature Portfolio, Science, PLOS, JBC, and Elsevier) now screen manuscript figures with automated image-integrity software before acceptance. Honest assembly mistakes such as accidentally dragging the wrong control panel from a lab folder or aggressive background cropping during PowerPoint export can delay publication for months.</p>
+          <p>Because Benchproof runs 100% locally in your browser using HTML5 Canvas, unpublished lab figures never touch an external server. Note that contrast adjustments can also reveal benign JPEG compression blocks; always verify any visual anomaly against your original raw uncropped gel or microscope acquisition file.</p>
+        </div>
+      </details>
+
+      <div style="margin: 20px 0;">
+        <NextAuditStrip items={nextItems} />
+      </div>
+
+      <KitSubscribeCard
+        heading="Get New Free Integrity Tools & Lab Audit Checklists"
+        description="One concise email when Benchproof ships a new free browser tool, n8n literature workflow, or pre-submission audit guide."
+        umamiEvent="newsletter-subscribe-figure-check"
+      />
+    </div>
+  </div>
+
+  <script is:inline>
+    (function () {
+      var tabScan = document.getElementById('tab-btn-scan');
+      var tabOverlap = document.getElementById('tab-btn-overlap');
+      var paneScan = document.getElementById('pane-scan');
+      var paneOverlap = document.getElementById('pane-overlap');
+      var overlapInitialized = false;
+
+      function switchTab(which) {
+        var isScan = which === 'scan';
+        tabScan.setAttribute('aria-selected', isScan ? 'true' : 'false');
+        tabOverlap.setAttribute('aria-selected', isScan ? 'false' : 'true');
+        paneScan.classList.toggle('active', isScan);
+        paneOverlap.classList.toggle('active', !isScan);
+        if (!isScan && !overlapInitialized) { overlapInitialized = true; loadOverlapDemo(); }
+      }
+      tabScan.addEventListener('click', function () { switchTab('scan'); });
+      tabOverlap.addEventListener('click', function () { switchTab('overlap'); });
+
+      var scanCanvas = document.getElementById('scan-canvas');
+      var scanCtx = scanCanvas.getContext('2d', { willReadFrequently: true });
+      var scanStage = document.getElementById('scan-stage');
+      var scanFileInput = document.getElementById('scan-file-input');
+      var scanDemoBtn = document.getElementById('scan-demo-btn');
+      var scanSweepBtn = document.getElementById('scan-sweep-btn');
+      var scanExportBtn = document.getElementById('scan-export-btn');
+      var scanModeEl = document.getElementById('scan-mode');
+      var lowSlider = document.getElementById('level-low');
+      var highSlider = document.getElementById('level-high');
+      var beamSlider = document.getElementById('beam-slider');
+      var lowValEl = document.getElementById('level-low-val');
+      var highValEl = document.getElementById('level-high-val');
+      var beamValEl = document.getElementById('beam-val');
+      var scanBadgeLeft = document.getElementById('scan-badge-left');
+      var scanCaption = document.getElementById('scan-demo-caption');
+      var presetChips = Array.prototype.slice.call(document.querySelectorAll('.fg-chip'));
+
+      var scanOrigCanvas = document.createElement('canvas');
+      var scanOrigCtx = scanOrigCanvas.getContext('2d', { willReadFrequently: true });
+      var scanProcCanvas = document.createElement('canvas');
+      var scanProcCtx = scanProcCanvas.getContext('2d', { willReadFrequently: true });
+      var scanOrigData = null;
+      var beamPos = 0.56;
+      var sweepAnimId = null;
+
+      function thermalLut(t) {
+        if (t < 0.33) { var k = t / 0.33; return [Math.round(15), Math.round(23 + 188 * k), Math.round(62 + 176 * k)]; }
+        if (t < 0.66) { var k2 = (t - 0.33) / 0.33; return [Math.round(15 + 235 * k2), Math.round(211 + 19 * k2), Math.round(238 - 208 * k2)]; }
+        var k3 = (t - 0.66) / 0.34;
+        return [Math.round(250 - 30 * k3), Math.round(230 - 192 * k3), Math.round(30 - 10 * k3)];
+      }
+
+      function computeProcessedScan() {
+        if (!scanOrigData) return;
+        var w = scanOrigCanvas.width, h = scanOrigCanvas.height;
+        scanProcCanvas.width = w; scanProcCanvas.height = h;
+        var src = scanOrigData.data;
+        var outImg = scanProcCtx.createImageData(w, h);
+        var dst = outImg.data;
+        var lo = parseInt(lowSlider.value, 10), hi = parseInt(highSlider.value, 10);
+        if (hi <= lo) hi = Math.min(255, lo + 1);
+        var span = hi - lo, mode = scanModeEl.value;
+
+        if (mode === 'sobel') {
+          var gray = new Float32Array(w * h);
+          for (var p = 0, idx = 0; p < w * h; p++, idx += 4) {
+            var g = 0.299 * src[idx] + 0.587 * src[idx + 1] + 0.114 * src[idx + 2];
+            gray[p] = Math.max(0, Math.min(255, ((g - lo) / span) * 255));
+          }
+          for (var y = 0; y < h; y++) {
+            for (var x = 0; x < w; x++) {
+              var o = (y * w + x) * 4;
+              if (x === 0 || y === 0 || x === w - 1 || y === h - 1) {
+                dst[o] = 15; dst[o + 1] = 23; dst[o + 2] = 42; dst[o + 3] = 255; continue;
+              }
+              var tl = gray[(y - 1) * w + (x - 1)], tc = gray[(y - 1) * w + x], tr = gray[(y - 1) * w + (x + 1)];
+              var ml = gray[y * w + (x - 1)], mr = gray[y * w + (x + 1)];
+              var bl = gray[(y + 1) * w + (x - 1)], bc = gray[(y + 1) * w + x], br = gray[(y + 1) * w + (x + 1)];
+              var gx = -tl + tr - 2 * ml + 2 * mr - bl + br;
+              var gy = -tl - 2 * tc - tr + bl + 2 * bc + br;
+              var mag = Math.min(255, Math.sqrt(gx * gx + gy * gy) * 1.45);
+              dst[o] = Math.round(11 + (34 - 11) * (mag / 255) + (mag > 140 ? (mag - 140) * 1.8 : 0));
+              dst[o + 1] = Math.round(15 + (211 - 15) * (mag / 255));
+              dst[o + 2] = Math.round(23 + (238 - 23) * (mag / 255));
+              dst[o + 3] = 255;
+            }
+          }
+        } else {
+          for (var i = 0; i < src.length; i += 4) {
+            var r = Math.max(0, Math.min(255, ((src[i] - lo) / span) * 255));
+            var g2 = Math.max(0, Math.min(255, ((src[i + 1] - lo) / span) * 255));
+            var b = Math.max(0, Math.min(255, ((src[i + 2] - lo) / span) * 255));
+            if (mode === 'levels') { dst[i] = r; dst[i + 1] = g2; dst[i + 2] = b; dst[i + 3] = 255; }
+            else if (mode === 'inverted') { dst[i] = 255 - r; dst[i + 1] = 255 - g2; dst[i + 2] = 255 - b; dst[i + 3] = 255; }
+            else if (mode === 'heatmap') {
+              var lum = (0.299 * r + 0.587 * g2 + 0.114 * b) / 255;
+              var rgb = thermalLut(1 - lum);
+              dst[i] = rgb[0]; dst[i + 1] = rgb[1]; dst[i + 2] = rgb[2]; dst[i + 3] = 255;
+            }
+          }
+        }
+        scanProcCtx.putImageData(outImg, 0, 0);
+        renderScanFrame();
+      }
+
+      function renderScanFrame() {
+        if (!scanOrigData) return;
+        var w = scanOrigCanvas.width, h = scanOrigCanvas.height;
+        scanCanvas.width = w; scanCanvas.height = h;
+        var splitX = Math.round(w * beamPos);
+        scanCtx.drawImage(scanOrigCanvas, 0, 0);
+        if (splitX > 0) scanCtx.drawImage(scanProcCanvas, 0, 0, splitX, h, 0, 0, splitX, h);
+
+        if (splitX > 1 && splitX < w - 1) {
+          var grad = scanCtx.createLinearGradient(splitX - 24, 0, splitX + 12, 0);
+          grad.addColorStop(0, 'rgba(6, 182, 212, 0)');
+          grad.addColorStop(0.66, 'rgba(6, 182, 212, 0.34)');
+          grad.addColorStop(1, 'rgba(6, 182, 212, 0)');
+          scanCtx.fillStyle = grad;
+          scanCtx.fillRect(splitX - 24, 0, 36, h);
+
+          scanCtx.strokeStyle = '#06B6D4';
+          scanCtx.lineWidth = Math.max(2.5, w * 0.004);
+          scanCtx.beginPath(); scanCtx.moveTo(splitX, 0); scanCtx.lineTo(splitX, h); scanCtx.stroke();
+
+          var cy = Math.round(h * 0.5);
+          scanCtx.fillStyle = '#0F172A';
+          scanCtx.strokeStyle = '#20D4F8';
+          scanCtx.lineWidth = 2;
+          scanCtx.beginPath(); scanCtx.roundRect(splitX - 14, cy - 22, 28, 44, 14); scanCtx.fill(); scanCtx.stroke();
+          scanCtx.fillStyle = '#E0F2FE';
+          scanCtx.font = '700 13px Inter, sans-serif';
+          scanCtx.textAlign = 'center'; scanCtx.textBaseline = 'middle';
+          scanCtx.fillText('<>', splitX, cy);
+        }
+
+        var modeNames = {
+          levels: 'LEVELS: ' + lowSlider.value + '-' + highSlider.value,
+          inverted: 'INVERTED: ' + lowSlider.value + '-' + highSlider.value,
+          heatmap: 'THERMAL: ' + lowSlider.value + '-' + highSlider.value,
+          sobel: 'SEAM / SOBEL: ' + lowSlider.value + '-' + highSlider.value
+        };
+        scanBadgeLeft.textContent = modeNames[scanModeEl.value] || 'ENHANCED';
+      }
+
+      function loadImageIntoScanner(img, isDemo) {
+        var maxDim = 1400;
+        var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+        if (w > maxDim || h > maxDim) {
+          var scale = Math.min(maxDim / w, maxDim / h);
+          w = Math.round(w * scale); h = Math.round(h * scale);
+        }
+        scanOrigCanvas.width = w; scanOrigCanvas.height = h;
+        scanOrigCtx.fillStyle = '#FFFFFF'; scanOrigCtx.fillRect(0, 0, w, h);
+        scanOrigCtx.drawImage(img, 0, 0, w, h);
+        scanOrigData = scanOrigCtx.getImageData(0, 0, w, h);
+        if (!isDemo) {
+          scanCaption.innerHTML = '<strong>Local Figure Loaded (' + w + '&times;' + h + ' px):</strong> Processed strictly in your browser memory. Drag the cyan beam or switch presets to inspect background uniformity.';
+        }
+        computeProcessedScan();
+      }
+
+      function loadScanDemo() {
+        var img = new Image();
+        img.onload = function () {
+          lowSlider.value = 205; highSlider.value = 230;
+          lowValEl.textContent = '205'; highValEl.textContent = '230';
+          scanModeEl.value = 'levels';
+          beamPos = 0.56; beamSlider.value = 56; beamValEl.textContent = '56%';
+          setActivePreset('blot-bg');
+          loadImageIntoScanner(img, true);
+        };
+        img.src = '/figure-check/demo/demo-blot-splice.png';
+      }
+
+      function autoStretchLevels() {
+        if (!scanOrigData) return;
+        var hist = new Uint32Array(256), d = scanOrigData.data, total = d.length / 4;
+        for (var i = 0; i < d.length; i += 4) hist[Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2])]++;
+        var loCut = total * 0.02, hiCut = total * 0.98, acc = 0, lo = 0, hi = 255;
+        for (var b = 0; b < 256; b++) { acc += hist[b]; if (acc >= loCut) { lo = b; break; } }
+        acc = 0;
+        for (var b2 = 0; b2 < 256; b2++) { acc += hist[b2]; if (acc >= hiCut) { hi = b2; break; } }
+        if (hi <= lo + 2) { lo = Math.max(0, lo - 10); hi = Math.min(255, hi + 10); }
+        lowSlider.value = lo; highSlider.value = hi;
+        lowValEl.textContent = String(lo); highValEl.textContent = String(hi);
+        computeProcessedScan();
+      }
+
+      function setActivePreset(name) {
+        presetChips.forEach(function (c) { c.classList.toggle('active', c.getAttribute('data-preset') === name); });
+      }
+
+      presetChips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          var p = chip.getAttribute('data-preset');
+          setActivePreset(p);
+          if (p === 'blot-bg') { lowSlider.value = 205; highSlider.value = 230; }
+          else if (p === 'midtones') { lowSlider.value = 80; highSlider.value = 220; }
+          else if (p === 'shadows') { lowSlider.value = 0; highSlider.value = 90; }
+          else if (p === 'auto') { autoStretchLevels(); return; }
+          else if (p === 'full-beam') { beamPos = 1.0; beamSlider.value = 100; beamValEl.textContent = '100%'; renderScanFrame(); return; }
+          lowValEl.textContent = lowSlider.value; highValEl.textContent = highSlider.value;
+          computeProcessedScan();
+        });
+      });
+
+      lowSlider.addEventListener('input', function () {
+        if (parseInt(lowSlider.value, 10) >= parseInt(highSlider.value, 10)) {
+          highSlider.value = Math.min(255, parseInt(lowSlider.value, 10) + 2);
+          highValEl.textContent = highSlider.value;
+        }
+        lowValEl.textContent = lowSlider.value; setActivePreset(''); computeProcessedScan();
+      });
+      highSlider.addEventListener('input', function () {
+        if (parseInt(highSlider.value, 10) <= parseInt(lowSlider.value, 10)) {
+          lowSlider.value = Math.max(0, parseInt(highSlider.value, 10) - 2);
+          lowValEl.textContent = lowSlider.value;
+        }
+        highValEl.textContent = highSlider.value; setActivePreset(''); computeProcessedScan();
+      });
+      scanModeEl.addEventListener('change', computeProcessedScan);
+      beamSlider.addEventListener('input', function () { beamPos = parseInt(beamSlider.value, 10) / 100; beamValEl.textContent = beamSlider.value + '%'; renderScanFrame(); });
+
+      var isDraggingScan = false;
+      function updateScanBeamFromEvent(e) {
+        var rect = scanCanvas.getBoundingClientRect();
+        if (!rect.width) return;
+        var clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        beamPos = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        beamSlider.value = Math.round(beamPos * 100); beamValEl.textContent = beamSlider.value + '%';
+        renderScanFrame();
+      }
+      scanStage.addEventListener('pointerdown', function (e) {
+        if (sweepAnimId) { cancelAnimationFrame(sweepAnimId); sweepAnimId = null; }
+        isDraggingScan = true; scanStage.setPointerCapture(e.pointerId); updateScanBeamFromEvent(e);
+      });
+      scanStage.addEventListener('pointermove', function (e) { if (isDraggingScan) updateScanBeamFromEvent(e); });
+      scanStage.addEventListener('pointerup', function () { isDraggingScan = false; });
+
+      scanSweepBtn.addEventListener('click', function () {
+        if (sweepAnimId) { cancelAnimationFrame(sweepAnimId); sweepAnimId = null; }
+        var start = performance.now(), dur = 2400;
+        function tick(now) {
+          var p = Math.min(1, (now - start) / dur);
+          var ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+          beamPos = 0.05 + 0.90 * ease;
+          beamSlider.value = Math.round(beamPos * 100); beamValEl.textContent = beamSlider.value + '%';
+          renderScanFrame();
+          if (p < 1) sweepAnimId = requestAnimationFrame(tick); else sweepAnimId = null;
+        }
+        sweepAnimId = requestAnimationFrame(tick);
+      });
+
+      function readFileAsImage(file, cb) {
+        if (!file || !file.type.startsWith('image/')) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) { var img = new Image(); img.onload = function () { cb(img); }; img.src = ev.target.result; };
+        reader.readAsDataURL(file);
+      }
+      scanFileInput.addEventListener('change', function (e) { if (e.target.files && e.target.files[0]) readFileAsImage(e.target.files[0], function (img) { loadImageIntoScanner(img, false); }); });
+      scanStage.addEventListener('dragover', function (e) { e.preventDefault(); scanStage.classList.add('drag-over'); });
+      scanStage.addEventListener('dragleave', function () { scanStage.classList.remove('drag-over'); });
+      scanStage.addEventListener('drop', function (e) { e.preventDefault(); scanStage.classList.remove('drag-over'); if (e.dataTransfer.files && e.dataTransfer.files[0]) readFileAsImage(e.dataTransfer.files[0], function (img) { loadImageIntoScanner(img, false); }); });
+      document.addEventListener('paste', function (e) {
+        if (!paneScan.classList.contains('active')) return;
+        var items = e.clipboardData && e.clipboardData.items;
+        if (!items) return;
+        for (var i = 0; i < items.length; i++) {
+          if (items[i].type.indexOf('image') !== -1) { readFileAsImage(items[i].getAsFile(), function (img) { loadImageIntoScanner(img, false); }); break; }
+        }
+      });
+      scanDemoBtn.addEventListener('click', loadScanDemo);
+      scanExportBtn.addEventListener('click', function () {
+        if (!scanOrigData) return;
+        var padTop = 38, out = document.createElement('canvas');
+        out.width = scanCanvas.width; out.height = scanCanvas.height + padTop;
+        var ctx = out.getContext('2d');
+        ctx.fillStyle = '#0F172A'; ctx.fillRect(0, 0, out.width, padTop);
+        ctx.fillStyle = '#20D4F8'; ctx.font = '600 13px JetBrains Mono, monospace';
+        ctx.fillText(scanBadgeLeft.textContent + '  |  LOCAL INSPECTION VIA BENCHPROOF.ORG/FIGURE-CHECK', 14, 24);
+        ctx.drawImage(scanCanvas, 0, padTop);
+        var a = document.createElement('a'); a.download = 'benchproof-figure-scan.png'; a.href = out.toDataURL('image/png'); a.click();
+      });
+
+      // TAB 2
+      var overlapCanvas = document.getElementById('overlap-canvas');
+      var overlapCtx = overlapCanvas.getContext('2d', { willReadFrequently: true });
+      var overlapStage = document.getElementById('overlap-stage');
+      var panelAInput = document.getElementById('panel-a-input');
+      var panelBInput = document.getElementById('panel-b-input');
+      var overlapDemoBtn = document.getElementById('overlap-demo-btn');
+      var overlapExportBtn = document.getElementById('overlap-export-btn');
+      var btnFlipH = document.getElementById('btn-flip-h');
+      var btnFlipV = document.getElementById('btn-flip-v');
+      var btnRotate90 = document.getElementById('btn-rotate-90');
+      var btnResetXform = document.getElementById('btn-reset-xform');
+      var rotLabel = document.getElementById('rot-label');
+      var overlapModeEl = document.getElementById('overlap-mode');
+      var overlapBlendEl = document.getElementById('overlap-blend');
+      var overlapBlendVal = document.getElementById('overlap-blend-val');
+      var nudgeXEl = document.getElementById('nudge-x');
+      var nudgeYEl = document.getElementById('nudge-y');
+      var nudgeXVal = document.getElementById('nudge-x-val');
+      var nudgeYVal = document.getElementById('nudge-y-val');
+      var corrREl = document.getElementById('corr-r');
+      var corrHintEl = document.getElementById('corr-hint');
+      var overlapBadgeLeft = document.getElementById('overlap-badge-left');
+      var overlapBadgeRight = document.getElementById('overlap-badge-right');
+      var overlapCaption = document.getElementById('overlap-demo-caption');
+      var imgA = null, imgB = null;
+      var xform = { flipH: false, flipV: false, rot: 0, dx: 0, dy: 0 };
+
+      function drawTransformedB(targetCtx, w, h) {
+        targetCtx.save();
+        targetCtx.fillStyle = '#FFFFFF'; targetCtx.fillRect(0, 0, w, h);
+        targetCtx.translate(w / 2 + xform.dx, h / 2 + xform.dy);
+        targetCtx.rotate((xform.rot * Math.PI) / 180);
+        targetCtx.scale(xform.flipH ? -1 : 1, xform.flipV ? -1 : 1);
+        if (xform.rot % 180 !== 0) targetCtx.drawImage(imgB, -h / 2, -w / 2, h, w);
+        else targetCtx.drawImage(imgB, -w / 2, -h / 2, w, h);
+        targetCtx.restore();
+      }
+
+      function computeCorrelation(dataA, dataB) {
+        var n = dataA.length / 4, sumA = 0, sumB = 0;
+        var grayA = new Float32Array(n), grayB = new Float32Array(n);
+        for (var i = 0, p = 0; i < dataA.length; i += 4, p++) {
+          var ga = 0.299 * dataA[i] + 0.587 * dataA[i + 1] + 0.114 * dataA[i + 2];
+          var gb = 0.299 * dataB[i] + 0.587 * dataB[i + 1] + 0.114 * dataB[i + 2];
+          grayA[p] = ga; grayB[p] = gb; sumA += ga; sumB += gb;
+        }
+        var meanA = sumA / n, meanB = sumB / n, num = 0, denA = 0, denB = 0;
+        for (var j = 0; j < n; j++) {
+          var da = grayA[j] - meanA, db = grayB[j] - meanB;
+          num += da * db; denA += da * da; denB += db * db;
+        }
+        var denom = Math.sqrt(denA * denB);
+        return denom > 1e-6 ? num / denom : 0;
+      }
+
+      function renderOverlap() {
+        if (!imgA || !imgB) return;
+        var baseW = Math.max(imgA.naturalWidth || imgA.width, 640);
+        var scale = baseW / (imgA.naturalWidth || imgA.width);
+        var w = Math.min(900, Math.round((imgA.naturalWidth || imgA.width) * Math.min(scale, 3)));
+        var h = Math.round((imgA.naturalHeight || imgA.height) * (w / (imgA.naturalWidth || imgA.width)));
+
+        var cA = document.createElement('canvas'); cA.width = w; cA.height = h;
+        var ctxA = cA.getContext('2d', { willReadFrequently: true });
+        ctxA.fillStyle = '#FFFFFF'; ctxA.fillRect(0, 0, w, h); ctxA.drawImage(imgA, 0, 0, w, h);
+
+        var cB = document.createElement('canvas'); cB.width = w; cB.height = h;
+        var ctxB = cB.getContext('2d', { willReadFrequently: true });
+        drawTransformedB(ctxB, w, h);
+
+        var dA = ctxA.getImageData(0, 0, w, h).data, dB = ctxB.getImageData(0, 0, w, h).data;
+        var r = computeCorrelation(dA, dB);
+        corrREl.textContent = r.toFixed(3);
+        corrREl.className = 'fg-corr-num ' + (r >= 0.72 ? 'high' : (r >= 0.45 ? 'mid' : 'low'));
+        corrHintEl.textContent = r >= 0.72
+          ? 'High structural similarity detected (r >= 0.72). Verify against raw uncropped source files.'
+          : (r >= 0.45 ? 'Moderate overlap. Use X/Y nudge or rotation to test alignment.' : 'Low alignment in current orientation. Try Flip H/V or Rotate +90 deg.');
+
+        var tags = [];
+        if (xform.flipH) tags.push('FLIPPED H');
+        if (xform.flipV) tags.push('FLIPPED V');
+        if (xform.rot) tags.push('ROT ' + xform.rot + '°');
+        overlapBadgeRight.textContent = 'PANEL B (' + (tags.length ? tags.join(' + ') : 'ORIGINAL') + ')';
+
+        var mode = overlapModeEl.value, blend = parseInt(overlapBlendEl.value, 10) / 100;
+        if (mode === 'stacked') {
+          var gap = 14; overlapCanvas.width = w; overlapCanvas.height = h * 2 + gap;
+          overlapCtx.fillStyle = '#F1F5F9'; overlapCtx.fillRect(0, 0, overlapCanvas.width, overlapCanvas.height);
+          overlapCtx.drawImage(cA, 0, 0); overlapCtx.drawImage(cB, 0, h + gap);
+          overlapBadgeLeft.textContent = 'TOP: PANEL A  |  BOTTOM: PANEL B'; return;
+        }
+        overlapCanvas.width = w; overlapCanvas.height = h;
+        overlapBadgeLeft.textContent = 'PANEL A (BASE)';
+        if (mode === 'wipe') {
+          var splitX = Math.round(w * blend);
+          overlapCtx.drawImage(cB, 0, 0);
+          if (splitX > 0) overlapCtx.drawImage(cA, 0, 0, splitX, h, 0, 0, splitX, h);
+          overlapCtx.strokeStyle = '#06B6D4'; overlapCtx.lineWidth = 3;
+          overlapCtx.beginPath(); overlapCtx.moveTo(splitX, 0); overlapCtx.lineTo(splitX, h); overlapCtx.stroke();
+        } else if (mode === 'onion') {
+          overlapCtx.drawImage(cA, 0, 0);
+          overlapCtx.save(); overlapCtx.globalAlpha = blend; overlapCtx.drawImage(cB, 0, 0); overlapCtx.restore();
+        } else if (mode === 'diff') {
+          var diffImg = overlapCtx.createImageData(w, h), outD = diffImg.data;
+          for (var i = 0; i < dA.length; i += 4) {
+            var diff = (Math.abs(dA[i] - dB[i]) + Math.abs(dA[i + 1] - dB[i + 1]) + Math.abs(dA[i + 2] - dB[i + 2])) / 3;
+            var amp = Math.min(255, diff * 3.0);
+            outD[i] = amp; outD[i + 1] = Math.round(amp * 0.35); outD[i + 2] = Math.round(255 - amp * 0.75); outD[i + 3] = 255;
+          }
+          overlapCtx.putImageData(diffImg, 0, 0);
+          overlapBadgeLeft.textContent = 'DIFFERENCE MAP (DARK = IDENTICAL)';
+        }
+      }
+
+      function loadOverlapDemo() {
+        var a = new Image(), b = new Image(), loaded = 0;
+        function done() {
+          loaded++;
+          if (loaded === 2) {
+            imgA = a; imgB = b; xform = { flipH: false, flipV: false, rot: 0, dx: 0, dy: 0 }; syncXformUI(); renderOverlap();
+          }
+        }
+        a.onload = done; b.onload = done;
+        a.src = '/figure-check/demo/demo-flip-a.png';
+        b.src = '/figure-check/demo/demo-flip-b.png';
+      }
+
+      function syncXformUI() {
+        btnFlipH.setAttribute('aria-pressed', xform.flipH ? 'true' : 'false');
+        btnFlipV.setAttribute('aria-pressed', xform.flipV ? 'true' : 'false');
+        rotLabel.textContent = xform.rot + '°';
+        nudgeXEl.value = xform.dx; nudgeXVal.textContent = String(xform.dx);
+        nudgeYEl.value = xform.dy; nudgeYVal.textContent = String(xform.dy);
+      }
+
+      btnFlipH.addEventListener('click', function () { xform.flipH = !xform.flipH; syncXformUI(); renderOverlap(); });
+      btnFlipV.addEventListener('click', function () { xform.flipV = !xform.flipV; syncXformUI(); renderOverlap(); });
+      btnRotate90.addEventListener('click', function () { xform.rot = (xform.rot + 90) % 360; syncXformUI(); renderOverlap(); });
+      btnResetXform.addEventListener('click', function () { xform = { flipH: false, flipV: false, rot: 0, dx: 0, dy: 0 }; syncXformUI(); renderOverlap(); });
+      overlapModeEl.addEventListener('change', renderOverlap);
+      overlapBlendEl.addEventListener('input', function () { overlapBlendVal.textContent = overlapBlendEl.value + '%'; renderOverlap(); });
+      nudgeXEl.addEventListener('input', function () { xform.dx = parseInt(nudgeXEl.value, 10); nudgeXVal.textContent = nudgeXEl.value; renderOverlap(); });
+      nudgeYEl.addEventListener('input', function () { xform.dy = parseInt(nudgeYEl.value, 10); nudgeYVal.textContent = nudgeYEl.value; renderOverlap(); });
+
+      var isDraggingOverlap = false;
+      overlapStage.addEventListener('pointerdown', function (e) {
+        if (overlapModeEl.value !== 'wipe') return;
+        isDraggingOverlap = true; overlapStage.setPointerCapture(e.pointerId);
+        var rect = overlapCanvas.getBoundingClientRect();
+        overlapBlendEl.value = Math.round(Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * 100);
+        overlapBlendVal.textContent = overlapBlendEl.value + '%'; renderOverlap();
+      });
+      overlapStage.addEventListener('pointermove', function (e) {
+        if (!isDraggingOverlap) return;
+        var rect = overlapCanvas.getBoundingClientRect();
+        overlapBlendEl.value = Math.round(Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * 100);
+        overlapBlendVal.textContent = overlapBlendEl.value + '%'; renderOverlap();
+      });
+      overlapStage.addEventListener('pointerup', function () { isDraggingOverlap = false; });
+
+      panelAInput.addEventListener('change', function (e) {
+        if (e.target.files && e.target.files[0]) readFileAsImage(e.target.files[0], function (img) {
+          imgA = img; overlapCaption.innerHTML = '<strong>Custom Panel Loaded:</strong> Processed strictly in browser memory.'; renderOverlap();
+        });
+      });
+      panelBInput.addEventListener('change', function (e) {
+        if (e.target.files && e.target.files[0]) readFileAsImage(e.target.files[0], function (img) {
+          imgB = img; overlapCaption.innerHTML = '<strong>Custom Panel Loaded:</strong> Processed strictly in browser memory.'; renderOverlap();
+        });
+      });
+      overlapDemoBtn.addEventListener('click', loadOverlapDemo);
+      overlapExportBtn.addEventListener('click', function () {
+        if (!imgA || !imgB) return;
+        var padTop = 38, out = document.createElement('canvas');
+        out.width = overlapCanvas.width; out.height = overlapCanvas.height + padTop;
+        var ctx = out.getContext('2d');
+        ctx.fillStyle = '#0F172A'; ctx.fillRect(0, 0, out.width, padTop);
+        ctx.fillStyle = '#20D4F8'; ctx.font = '600 13px JetBrains Mono, monospace';
+        ctx.fillText('PEARSON r = ' + corrREl.textContent + '  |  BENCHPROOF.ORG/FIGURE-CHECK', 14, 24);
+        ctx.drawImage(overlapCanvas, 0, padTop);
+        var a = document.createElement('a'); a.download = 'benchproof-panel-comparison.png'; a.href = out.toDataURL('image/png'); a.click();
+      });
+
+      loadScanDemo();
+    })();
+  </script>
+</BaseLayout>
+
+<style is:global>
+  .page-figure .fg-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; background: var(--surface-elevated); border: 1px solid var(--border); padding: 5px; border-radius: 12px; }
+  .page-figure .fg-tab { border: 1px solid transparent; background: transparent; color: var(--text-secondary); font-family: var(--font-sans); font-size: 0.88rem; font-weight: 600; padding: 10px 12px; border-radius: 9px; cursor: pointer; }
+  .page-figure .fg-tab[aria-selected="true"] { background: var(--surface); border-color: var(--border-strong); color: var(--text-primary); box-shadow: var(--shadow-xs); }
+  .page-figure .fg-pane { display: none; }
+  .page-figure .fg-pane.active { display: block; }
+  .page-figure .fg-panel { margin-bottom: 16px; }
+  .page-figure .fg-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .page-figure .fg-btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .page-figure .fg-hidden { display: none; }
+  .page-figure .fg-toggle[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .page-figure .fg-stage { position: relative; width: 100%; background: #FFFFFF; border: 1px solid var(--border-strong); border-radius: 10px; overflow: hidden; min-height: 260px; display: flex; align-items: center; justify-content: center; touch-action: none; user-select: none; cursor: ew-resize; }
+  .page-figure .fg-stage.drag-over { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .page-figure .fg-canvas { display: block; max-width: 100%; height: auto; max-height: 540px; }
+  .page-figure .fg-badge { position: absolute; top: 10px; padding: 4px 9px; border-radius: 6px; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600; pointer-events: none; }
+  .page-figure .fg-badge.left { left: 10px; background: rgba(11, 14, 23, 0.86); color: #20D4F8; border: 1px solid rgba(32, 212, 248, 0.5); }
+  .page-figure .fg-badge.right { right: 10px; background: rgba(11, 14, 23, 0.72); color: #F8FAFC; }
+  .page-figure .fg-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .page-figure .fg-chip { font-family: var(--font-mono); font-size: 0.73rem; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-secondary); cursor: pointer; }
+  .page-figure .fg-chip:hover, .page-figure .fg-chip.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .page-figure .fg-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .page-figure .fg-ctrl-box { display: flex; flex-direction: column; gap: 6px; background: var(--surface-elevated); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .page-figure .fg-ctrl-head { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 600; color: var(--text-primary); }
+  .page-figure .fg-val { font-family: var(--font-mono); font-size: 0.76rem; color: var(--accent); }
+  .page-figure .fg-select { width: 100%; min-height: 36px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-primary); font-family: var(--font-sans); font-size: 0.84rem; }
+  .page-figure input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  .page-figure .fg-caption { margin-top: 12px; padding: 11px 13px; border-radius: 9px; background: var(--amber-soft); border: 1px solid var(--amber-border); color: var(--text-secondary); font-size: 0.82rem; line-height: 1.5; }
+  .page-figure .fg-caption a { color: var(--accent); font-weight: 600; }
+  .page-figure .fg-corr-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface-elevated); }
+  .page-figure .fg-corr-metric { display: flex; align-items: baseline; gap: 10px; }
+  .page-figure .fg-corr-label { font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); }
+  .page-figure .fg-corr-num { font-family: var(--font-mono); font-size: 1.25rem; font-weight: 700; }
+  .page-figure .fg-corr-num.high { color: var(--danger); }
+  .page-figure .fg-corr-num.mid { color: var(--amber); }
+  .page-figure .fg-corr-num.low { color: var(--emerald); }
+  .page-figure .fg-corr-note { font-size: 0.78rem; color: var(--text-muted); }
+  .page-figure .fg-faq { margin-bottom: 18px; }
+  .page-figure .fg-faq summary { cursor: pointer; font-weight: 600; font-size: 0.92rem; color: var(--text-primary); }
+  .page-figure .fg-faq-body { margin-top: 10px; font-size: 0.87rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 8px; }
+</style>

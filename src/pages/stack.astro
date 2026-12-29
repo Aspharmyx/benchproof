@@ -1,0 +1,580 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import KitSubscribeCard from '../components/KitSubscribeCard.astro';
+
+interface StackItem {
+  name: string;
+  category: 'Integrity' | 'Literature' | 'Writing' | 'Automation';
+  pricing: string;
+  affiliate: boolean;
+  href: string;
+  cta: string;
+  event: string;
+  summary: string;
+  bestFor: string;
+  caveat: string;
+  search: string;
+}
+
+const stackItems: StackItem[] = [
+  {
+    name: 'Paperpal',
+    category: 'Writing',
+    pricing: 'Freemium',
+    affiliate: true,
+    href: '/paperpal',
+    cta: 'Try Paperpal',
+    event: 'stack-click-paperpal',
+    summary:
+      'Academic manuscript language editing and 30+ pre-submission journal readiness checks directly inside Microsoft Word and Overleaf.',
+    bestFor: 'Non-native English STEM researchers polishing Methods/Discussion clarity without altering technical terminology.',
+    caveat: 'Always verify that domain-specific acronyms, gene symbols, and statistical symbols remain untouched after batch edits.',
+    search: 'paperpal writing grammar word overleaf manuscript academic editing journal checks',
+  },
+  {
+    name: 'Scite',
+    category: 'Literature',
+    pricing: 'Paid / Institutional',
+    affiliate: true,
+    href: '/scite',
+    cta: 'Explore Scite',
+    event: 'stack-click-scite',
+    summary:
+      'Smart Citations index showing whether subsequent peer-reviewed papers support, mention, or explicitly contrast a given citation, plus Claude integration.',
+    bestFor: 'Auditing key claims in your Introduction and Discussion so you do not cite a paper that has already been contradicted.',
+    caveat: 'Coverage depends on publisher full-text indexing agreements; always pair with a direct retraction scan.',
+    search: 'scite smart citations support contradict verify claims literature claude',
+  },
+  {
+    name: 'Elicit',
+    category: 'Literature',
+    pricing: 'Freemium',
+    affiliate: true,
+    href: '/elicit',
+    cta: 'Try Elicit',
+    event: 'stack-click-elicit',
+    summary:
+      'Systematic literature review workspace that extracts structured columns (sample size, intervention, outcomes, limitations) from dense PDFs into auditable CSV tables.',
+    bestFor: 'Screening 20 to 100 candidate PDFs during systematic reviews or experimental design scoping.',
+    caveat: 'Never paste extracted numbers straight into a meta-analysis without clicking the inline sentence proof in each PDF.',
+    search: 'elicit systematic review extraction structured tables csv pdf literature',
+  },
+  {
+    name: 'n8n',
+    category: 'Automation',
+    pricing: 'Open-Source / Cloud',
+    affiliate: true,
+    href: '/n8n',
+    cta: 'Explore n8n',
+    event: 'stack-click-n8n',
+    summary:
+      'Visual workflow engine for building daily PubMed literature radars, automated retraction watchdogs, and lab research databases with bring-your-own LLM keys.',
+    bestFor: 'Labs and power-user PhDs automating recurring literature triage and reference hygiene with full control over API keys.',
+    caveat: 'Requires 10 minutes of initial node setup; start with our free pre-built PubMed Literature Radar ZIP.',
+    search: 'n8n automation workflows pubmed radar gemini google sheets self-hosted pipelines',
+  },
+  {
+    name: 'Zotero',
+    category: 'Integrity',
+    pricing: 'Free / Open Source',
+    affiliate: false,
+    href: 'https://www.zotero.org/',
+    cta: 'Visit Zotero',
+    event: 'stack-click-zotero',
+    summary:
+      'Open-source reference manager with native Retraction Watch integration that flashes a red warning banner whenever a saved item in your library is retracted.',
+    bestFor: 'Managing thesis and manuscript bibliographies with automatic background retraction alerts.',
+    caveat: 'Older manually typed citations or items imported without DOIs can bypass alerts; run a final pre-submission DOI scan.',
+    search: 'zotero reference manager retraction watch bibliography open source citations',
+  },
+  {
+    name: 'PubPeer',
+    category: 'Integrity',
+    pricing: 'Free',
+    affiliate: false,
+    href: 'https://pubpeer.com/extensions',
+    cta: 'Get PubPeer Extension',
+    event: 'stack-click-pubpeer',
+    summary:
+      'Post-publication peer review database and free browser extension that surfaces image-duplication, statistical, and methodological flags directly inside PubMed and Google Scholar.',
+    bestFor: 'Catching disputed papers years before a slow journal investigation results in a formal retraction notice.',
+    caveat: 'A PubPeer comment is a flag to inspect, not automatically proof of fraud; read both the critique and any author response.',
+    search: 'pubpeer browser extension post publication peer review integrity blot duplication',
+  },
+  {
+    name: 'Statcheck',
+    category: 'Integrity',
+    pricing: 'Free / Open Source',
+    affiliate: false,
+    href: 'https://statcheck.io/',
+    cta: 'Open Statcheck',
+    event: 'stack-click-statcheck',
+    summary:
+      'Automated statistical spellchecker that recomputes p-values from APA-formatted t, F, chi-square, r, and z test statistics to catch gross decision-changing typos.',
+    bestFor: 'Pre-submission audit of psychology, behavioral, clinical, and life-science manuscripts using APA statistical notation.',
+    caveat: 'Only parses standard APA strings; non-standard formatting or rounded intermediate values require manual verification.',
+    search: 'statcheck p-value apa statistics audit recalculation integrity',
+  },
+  {
+    name: 'ResearchRabbit',
+    category: 'Literature',
+    pricing: 'Free',
+    affiliate: false,
+    href: 'https://app.researchrabbit.ai/',
+    cta: 'Open ResearchRabbit',
+    event: 'stack-click-researchrabbit',
+    summary:
+      'Interactive citation-network explorer that maps Earlier Work and Later Work around seed DOIs to surface foundational bridge papers keyword queries miss.',
+    bestFor: 'Closing bibliography blind spots before submitting a manuscript or thesis chapter.',
+    caveat: 'Citation graphs amplify well-cited classics; combine with fresh MeSH PubMed queries so brand-new preprints are not missed.',
+    search: 'researchrabbit citation network earlier work literature blind spots',
+  },
+  {
+    name: 'NotebookLM',
+    category: 'Literature',
+    pricing: 'Free Tier',
+    affiliate: false,
+    href: 'https://notebooklm.google.com/',
+    cta: 'Open NotebookLM',
+    event: 'stack-click-notebooklm',
+    summary:
+      'Source-grounded multi-PDF research workspace that anchors answers to clickable passage citations across uploaded papers.',
+    bestFor: 'Comparing protocols, surfactant percentages, or assay conditions across 7 to 15 papers using strict anti-hallucination prompts.',
+    caveat: 'Still requires explicit "Not reported" prompt guardrails so the model never fills blank table cells from prior knowledge.',
+    search: 'notebooklm google pdf grounded citations contradiction finder literature',
+  },
+];
+
+const categories = ['All', 'Integrity', 'Literature', 'Writing', 'Automation'];
+
+const stackSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Audited Scientific Tool Stack | Benchproof',
+  url: 'https://benchproof.org/stack/',
+  description:
+    'Empirical, field-tested evaluations of research integrity, literature discovery, academic writing, and lab automation tools.',
+};
+---
+
+<BaseLayout
+  title="Audited Scientific Research Tool Stack | Field-Tested Reviews | Benchproof"
+  description="Empirical verdicts on Paperpal, Scite, Elicit, n8n, Zotero, PubPeer, Statcheck, ResearchRabbit, and NotebookLM tested on real peer-reviewed papers."
+  canonicalPath="/stack/"
+  activeNav="stack"
+  jsonLd={stackSchema}
+>
+  <section class="st-hero lab-grid-bg">
+    <div class="bp-container">
+      <div class="bp-breadcrumb">
+        <a href="/">Home</a>
+        <span>/</span>
+        <span>Audited Tool Stack</span>
+      </div>
+
+      <span class="bp-eyebrow">
+        <span class="bp-eyebrow-dot"></span>
+        Tested on Real Peer-Reviewed Papers
+      </span>
+
+      <h1 class="st-title">Audited Scientific Research Stack</h1>
+      <p class="st-lead">
+        No hype directories or paid "Top 50 AI Tools" lists. Every tool below has been stress-tested inside real scientific workflows, with honest notes on where it saves hours and where manual verification remains mandatory.
+      </p>
+
+      <div class="st-controls">
+        <div class="st-filters" role="group" aria-label="Filter stack by category">
+          {categories.map((cat, idx) => (
+            <button
+              type="button"
+              class="st-filter-btn"
+              data-cat={cat}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+        <div class="st-search-wrap">
+          <input
+            type="search"
+            id="stack-search"
+            class="st-search-input"
+            placeholder="Search tools (e.g. Zotero, Scite, Paperpal, n8n)..."
+            aria-label="Search audited tools"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bp-tool-shell">
+    <div class="bp-container">
+      <div class="st-disclosure-banner">
+        <strong>Transparency Policy:</strong> Items marked <span class="bp-pill bp-pill-amber">Partner Link</span> may earn Benchproof a small affiliate commission at zero extra cost to you. Unsponsored free open-science standards (Zotero, PubPeer, Statcheck) are listed alongside them with identical scrutiny.
+      </div>
+
+      <div class="st-grid" id="stack-grid">
+        {stackItems.map((item) => (
+          <article
+            class="bp-card st-card"
+            data-category={item.category}
+            data-search={`${item.name} ${item.category} ${item.summary} ${item.search}`.toLowerCase()}
+          >
+            <div class="st-card-top">
+              <div class="st-badges">
+                <span class="bp-pill bp-pill-cyan">{item.category}</span>
+                <span class="bp-pill bp-pill-muted">{item.pricing}</span>
+                {item.affiliate && <span class="bp-pill bp-pill-amber">Partner Link</span>}
+              </div>
+            </div>
+
+            <h2 class="st-name">{item.name}</h2>
+            <p class="st-summary">{item.summary}</p>
+
+            <div class="st-verdict-box">
+              <div>
+                <span class="st-v-label">Best For</span>
+                <p>{item.bestFor}</p>
+              </div>
+              <div>
+                <span class="st-v-label st-v-warn">Verification Caveat</span>
+                <p>{item.caveat}</p>
+              </div>
+            </div>
+
+            <div class="st-foot">
+              <a
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class={`bp-btn ${item.affiliate ? 'bp-btn-primary' : 'bp-btn-soft'}`}
+                data-umami-event={item.event}
+              >
+                {item.cta} &nearr;
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div class="st-empty" id="stack-empty" hidden>
+        No matching tools found. Clear your search or switch back to "All".
+      </div>
+
+      <!-- Future Head-to-Head Comparison Roadmap -->
+      <section class="st-comparisons" aria-labelledby="compare-heading">
+        <span class="bp-section-index">Upcoming Head-to-Head Audits</span>
+        <h2 id="compare-heading">Planned Benchmark Comparisons</h2>
+        <p class="st-comp-sub">
+          Each comparison will test tools side-by-side on the same controlled dataset of peer-reviewed PDFs, scoring hallucination rate, citation accuracy, and pricing transparency.
+        </p>
+        <div class="st-comp-grid">
+          <div class="st-comp-card">
+            <span class="bp-pill bp-pill-muted">Queued</span>
+            <h3>Scite vs. Elicit vs. NotebookLM</h3>
+            <p>Quantitative table extraction accuracy and false-citation rate across 15 materials-science PDFs.</p>
+          </div>
+          <div class="st-comp-card">
+            <span class="bp-pill bp-pill-muted">Queued</span>
+            <h3>Paperpal vs. General LLMs for STEM Editing</h3>
+            <p>Testing preservation of statistical values, gene nomenclature, and LaTeX syntax in Overleaf.</p>
+          </div>
+          <div class="st-comp-card">
+            <span class="bp-pill bp-pill-muted">Queued</span>
+            <h3>Zotero vs. EndNote vs. Browser DOI Audits</h3>
+            <p>Latency and detection coverage on newly retracted 2025 to 2026 papers across major publishers.</p>
+          </div>
+        </div>
+      </section>
+
+      <div style="margin-top: 28px;">
+        <KitSubscribeCard
+          eyebrow="Empirical Reviews"
+          heading="Get Our Head-to-Head Tool Benchmarks When They Publish"
+          description="One concise alert when we finish stress-testing a new scientific software category on real papers."
+          umamiEvent="newsletter-subscribe-stack"
+        />
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var btns = Array.prototype.slice.call(document.querySelectorAll('.st-filter-btn'));
+      var cards = Array.prototype.slice.call(document.querySelectorAll('#stack-grid > .st-card'));
+      var search = document.getElementById('stack-search');
+      var emptyEl = document.getElementById('stack-empty');
+      var activeCat = 'All';
+
+      function update() {
+        var q = (search ? search.value : '').trim().toLowerCase();
+        var vis = 0;
+        cards.forEach(function (card) {
+          var cat = card.getAttribute('data-category') || '';
+          var hay = card.getAttribute('data-search') || '';
+          var ok = (activeCat === 'All' || cat === activeCat) && (!q || hay.indexOf(q) !== -1);
+          card.hidden = !ok;
+          if (ok) vis++;
+        });
+        if (emptyEl) emptyEl.hidden = vis > 0;
+      }
+
+      btns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeCat = btn.getAttribute('data-cat') || 'All';
+          btns.forEach(function (b) {
+            b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+          });
+          update();
+        });
+      });
+      if (search) search.addEventListener('input', update);
+    })();
+  </script>
+</BaseLayout>
+
+<style>
+  .st-hero {
+    padding: 36px 0 34px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .st-title {
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 4vw, 2.85rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    margin: 12px 0 12px;
+    color: var(--text-primary);
+  }
+
+  .st-lead {
+    font-size: 1rem;
+    color: var(--text-secondary);
+    max-width: 68ch;
+    margin-bottom: 22px;
+  }
+
+  .st-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .st-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .st-filter-btn {
+    min-height: 36px;
+    padding: 6px 13px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .st-filter-btn:hover {
+    border-color: var(--accent);
+    color: var(--text-primary);
+  }
+
+  .st-filter-btn[aria-pressed='true'] {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .st-search-wrap {
+    flex: 1;
+    min-width: 240px;
+    max-width: 360px;
+  }
+
+  .st-search-input {
+    width: 100%;
+    min-height: 38px;
+    padding: 8px 13px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 0.86rem;
+  }
+
+  .st-search-input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .st-disclosure-banner {
+    padding: 13px 16px;
+    border-radius: 10px;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+    margin-bottom: 20px;
+    line-height: 1.55;
+  }
+
+  .st-disclosure-banner strong {
+    color: var(--text-primary);
+  }
+
+  .st-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  @media (min-width: 780px) {
+    .st-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1060px) {
+    .st-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .st-card {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .st-card[hidden] {
+    display: none;
+  }
+
+  .st-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .st-name {
+    font-family: var(--font-serif);
+    font-size: 1.38rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.15;
+  }
+
+  .st-summary {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+  }
+
+  .st-verdict-box {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+  }
+
+  .st-v-label {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--emerald);
+    margin-bottom: 2px;
+  }
+
+  .st-v-warn {
+    color: var(--amber);
+  }
+
+  .st-verdict-box p {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    line-height: 1.48;
+  }
+
+  .st-foot {
+    margin-top: auto;
+    padding-top: 6px;
+  }
+
+  .st-empty {
+    text-align: center;
+    padding: 36px 20px;
+    border-radius: var(--radius-card);
+    border: 1px dashed var(--border-strong);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+  }
+
+  .st-comparisons {
+    margin-top: 38px;
+    padding: 26px;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .st-comparisons h2 {
+    font-family: var(--font-serif);
+    font-size: 1.55rem;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+  }
+
+  .st-comp-sub {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    max-width: 68ch;
+    margin-bottom: 18px;
+  }
+
+  .st-comp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+  }
+
+  .st-comp-card {
+    padding: 16px;
+    border-radius: 11px;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .st-comp-card h3 {
+    font-family: var(--font-serif);
+    font-size: 1.12rem;
+    color: var(--text-primary);
+  }
+
+  .st-comp-card p {
+    font-size: 0.83rem;
+    color: var(--text-secondary);
+  }
+</style>

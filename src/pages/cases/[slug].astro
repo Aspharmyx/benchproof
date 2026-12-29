@@ -1,0 +1,444 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import KitSubscribeCard from '../../components/KitSubscribeCard.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const allCases = await getCollection('cases');
+  return allCases.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry, allCases },
+  }));
+}
+
+const { entry, allCases } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+
+const relatedCases = allCases
+  .filter((c) => c.id !== entry.id)
+  .sort((a, b) => b.data.publishDate.localeCompare(a.data.publishDate))
+  .slice(0, 3);
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: d.title,
+  description: d.subtitle,
+  datePublished: d.publishDate,
+  dateModified: d.publishDate,
+  author: {
+    '@type': 'Organization',
+    name: 'Benchproof',
+    url: 'https://benchproof.org',
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: 'Benchproof',
+    logo: {
+      '@type': 'ImageObject',
+      url: 'https://benchproof.org/logo.svg',
+    },
+  },
+  mainEntityOfPage: {
+    '@type': 'WebPage',
+    '@id': `https://benchproof.org/cases/${entry.id}/`,
+  },
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://benchproof.org/' },
+    { '@type': 'ListItem', position: 2, name: 'Forensic Case Archive', item: 'https://benchproof.org/cases/' },
+    { '@type': 'ListItem', position: 3, name: d.shortTitle, item: `https://benchproof.org/cases/${entry.id}/` },
+  ],
+};
+---
+
+<BaseLayout
+  title={`${d.shortTitle} | Forensic Case Audit | Benchproof`}
+  description={d.subtitle}
+  canonicalPath={`/cases/${entry.id}/`}
+  ogType="article"
+  activeNav="cases"
+  jsonLd={[articleSchema, breadcrumbSchema]}
+>
+  <article class="bp-tool-shell">
+    <div class="bp-container-narrow">
+      <div class="bp-breadcrumb">
+        <a href="/">Home</a>
+        <span>/</span>
+        <a href="/cases/">Cases</a>
+        <span>/</span>
+        <span>{d.videoNumber}</span>
+      </div>
+
+      <header class="dossier-header">
+        <div class="dossier-badges">
+          <span class="bp-pill bp-pill-danger">{d.defectType}</span>
+          <span class="bp-pill bp-pill-cyan">{d.category}</span>
+          <span class="bp-pill bp-pill-muted">{d.journal} ({d.year})</span>
+        </div>
+
+        <h1 class="dossier-title">{d.title}</h1>
+        <p class="dossier-subtitle">{d.subtitle}</p>
+      </header>
+
+      <!-- Forensic Metadata Dossier Grid -->
+      <section class="dossier-table" aria-label="Case verification metadata">
+        <div class="dossier-cell">
+          <span class="dossier-k">Journal &amp; Year</span>
+          <strong class="dossier-v">{d.journal} ({d.year})</strong>
+        </div>
+        <div class="dossier-cell">
+          <span class="dossier-k">Retraction Date</span>
+          <strong class="dossier-v">{d.retractionDate}</strong>
+        </div>
+        <div class="dossier-cell">
+          <span class="dossier-k">Accumulated Citations</span>
+          <strong class="dossier-v font-mono">{d.citations}</strong>
+        </div>
+        <div class="dossier-cell">
+          <span class="dossier-k">Key Forensic Signal</span>
+          <strong class="dossier-v font-mono">{d.keyMetric}</strong>
+        </div>
+        <div class="dossier-cell dossier-span-2">
+          <span class="dossier-k">Original Paper DOI</span>
+          <a
+            href={`https://doi.org/${d.doi}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="dossier-link font-mono"
+          >
+            {d.doi} &nearr;
+          </a>
+        </div>
+        {d.retractionDoi && (
+          <div class="dossier-cell dossier-span-2">
+            <span class="dossier-k">Official Retraction Notice DOI</span>
+            <a
+              href={`https://doi.org/${d.retractionDoi}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="dossier-link font-mono"
+            >
+              {d.retractionDoi} &nearr;
+            </a>
+          </div>
+        )}
+      </section>
+
+      <!-- Interactive Tool Callout -->
+      <section class="tool-banner" aria-label="Interactive verification tool">
+        <div>
+          <span class="bp-pill bp-pill-emerald">Verify Locally in Browser</span>
+          <h2>Test this exact audit workflow on your own manuscript</h2>
+          <p>
+            Zero uploads and zero accounts. Open our browser-side verification utility directly to inspect live data or run the same check on your draft.
+          </p>
+        </div>
+        <a
+          href={d.toolSlug}
+          class="bp-btn bp-btn-primary"
+          data-umami-event={`case-detail-tool-${entry.id}`}
+        >
+          {d.toolLabel} &rarr;
+        </a>
+      </section>
+
+      <!-- Rendered Case Markdown Body -->
+      <div class="case-prose">
+        <Content />
+      </div>
+
+      <!-- Related Cases -->
+      <section class="related-section" aria-labelledby="related-heading">
+        <div class="related-head">
+          <h2 id="related-heading">More Audited Cases</h2>
+          <a href="/cases/" class="font-mono related-all">All cases &rarr;</a>
+        </div>
+        <div class="related-grid">
+          {relatedCases.map((rel) => (
+            <a href={`/cases/${rel.id}/`} class="bp-card related-card">
+              <div class="related-meta">
+                <span class="bp-pill bp-pill-danger">{rel.data.defectType}</span>
+                <span class="font-mono related-j">{rel.data.journal}</span>
+              </div>
+              <h3>{rel.data.shortTitle}</h3>
+              <span class="font-mono related-stat">{rel.data.citations} &middot; {rel.data.keyMetric}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <div style="margin-top: 32px;">
+        <KitSubscribeCard
+          eyebrow="Pre-Submission Defense"
+          heading="Don't Let a Retracted Paper Slip Into Your Reference List"
+          description="Get our 1-page printable Pre-Submission Integrity SOP plus alerts whenever Benchproof ships a new free local audit tool or forensic case study."
+          umamiEvent={`newsletter-case-${entry.id}`}
+        />
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .dossier-header {
+    margin-bottom: 22px;
+  }
+
+  .dossier-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+
+  .dossier-title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.85rem, 3.6vw, 2.55rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.12;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+  }
+
+  .dossier-subtitle {
+    font-size: 1.03rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  .dossier-table {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    padding: 16px;
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-xs);
+    margin-bottom: 20px;
+  }
+
+  @media (min-width: 680px) {
+    .dossier-table {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .dossier-span-2 {
+      grid-column: span 2;
+    }
+  }
+
+  .dossier-cell {
+    padding: 10px 12px;
+    border-radius: 9px;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .dossier-k {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+
+  .dossier-v {
+    font-size: 0.88rem;
+    color: var(--text-primary);
+  }
+
+  .dossier-link {
+    font-size: 0.8rem;
+    color: var(--accent);
+    text-decoration: none;
+    word-break: break-all;
+    font-weight: 600;
+  }
+
+  .dossier-link:hover {
+    text-decoration: underline;
+  }
+
+  .tool-banner {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px 22px;
+    border-radius: var(--radius-card);
+    background: var(--surface-featured);
+    border: 1px solid var(--accent-border);
+    margin-bottom: 28px;
+  }
+
+  @media (min-width: 680px) {
+    .tool-banner {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  .tool-banner h2 {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 8px 0 4px;
+  }
+
+  .tool-banner p {
+    font-size: 0.87rem;
+    color: var(--text-secondary);
+    max-width: 52ch;
+  }
+
+  /* Markdown Prose Styling */
+  .case-prose {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    padding: 26px 28px;
+    box-shadow: var(--shadow-xs);
+  }
+
+  .case-prose :global(h2) {
+    font-family: var(--font-serif);
+    font-size: 1.45rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 26px 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .case-prose :global(h2:first-child) {
+    margin-top: 0;
+  }
+
+  .case-prose :global(p) {
+    font-size: 0.97rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    margin-bottom: 14px;
+  }
+
+  .case-prose :global(strong) {
+    color: var(--text-primary);
+  }
+
+  .case-prose :global(blockquote) {
+    margin: 16px 0;
+    padding: 14px 18px;
+    border-left: 3px solid var(--accent);
+    background: var(--surface-elevated);
+    border-radius: 0 10px 10px 0;
+    font-style: italic;
+    color: var(--text-primary);
+  }
+
+  .case-prose :global(blockquote p) {
+    margin-bottom: 0;
+    color: var(--text-primary);
+  }
+
+  .case-prose :global(ol),
+  .case-prose :global(ul) {
+    padding-left: 22px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.65;
+  }
+
+  .case-prose :global(a) {
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .case-prose :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+    padding: 2px 6px;
+    border-radius: 5px;
+    color: var(--text-primary);
+  }
+
+  .related-section {
+    margin-top: 34px;
+  }
+
+  .related-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .related-head h2 {
+    font-family: var(--font-serif);
+    font-size: 1.35rem;
+    color: var(--text-primary);
+  }
+
+  .related-all {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+
+  .related-card {
+    display: flex !important;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .related-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .related-j {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+  }
+
+  .related-card h3 {
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+    line-height: 1.25;
+    color: var(--text-primary);
+  }
+
+  .related-stat {
+    margin-top: auto;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
+</style>

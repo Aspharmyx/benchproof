@@ -1,0 +1,432 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NextAuditStrip from '../components/NextAuditStrip.astro';
+import KitSubscribeCard from '../components/KitSubscribeCard.astro';
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'Benchproof PubMed MeSH + Boolean Query Builder',
+  applicationCategory: 'EducationalApplication',
+  operatingSystem: 'Web Browser',
+  url: 'https://benchproof.org/pubmed-query/',
+  description:
+    'Free client-side PubMed Boolean query builder pairing official [MeSH Terms] with [tiab] synonyms, date filters, NOT exclusions, and PRISMA search logging.',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  publisher: { '@type': 'Organization', name: 'Benchproof', url: 'https://benchproof.org/' },
+};
+
+const nextItems = [
+  {
+    title: 'Bulk Retraction Checker',
+    desc: 'Scan your retrieved DOIs live for retractions before citing them.',
+    href: '/retraction-check/',
+    event: 'pubmed-next-retraction',
+  },
+  {
+    title: 'Anti-Hallucination PDF Audit',
+    desc: 'Extract verified metrics with page citations in Claude or NotebookLM.',
+    href: '/audit-prompt/',
+    event: 'pubmed-next-audit',
+  },
+  {
+    title: '5-Min Integrity Checklist',
+    desc: 'Interactive 9-point pre-submission audit SOP + printable PDF.',
+    href: '/checklist/',
+    event: 'pubmed-next-checklist',
+  },
+];
+---
+
+<BaseLayout
+  title="PubMed MeSH + Boolean Query Builder | Benchproof"
+  description="Free client-side PubMed Boolean query builder. Combine MeSH terms with Title/Abstract [tiab] synonyms, date filters, and NOT exclusions, then launch straight into PubMed."
+  canonicalPath="/pubmed-query/"
+  ogImage="https://benchproof.org/pubmed-query/og-pubmed-query.png"
+  jsonLd={schema}
+  activeNav="tools"
+>
+  <div class="bp-tool-shell page-pubmed">
+    <div class="bp-container">
+      <div class="bp-breadcrumb">
+        <a href="/">benchproof.org</a>
+        <span>/</span>
+        <span>pubmed-query</span>
+      </div>
+
+      <header class="bp-page-header">
+        <span class="bp-eyebrow"><span class="bp-eyebrow-dot"></span>PRISMA-Ready &middot; 100% Client-Side</span>
+        <h1>PubMed MeSH + Boolean Query Builder</h1>
+        <p>
+          Plain keyword searches miss synonyms, and MeSH-only searches miss newly published papers waiting for indexing. Pair <code>[MeSH Terms]</code> with <code>[tiab]</code> synonyms in one clean query and launch straight into PubMed.
+        </p>
+      </header>
+
+      <section class="pm-workspace" aria-label="PubMed Boolean Query Builder">
+        <div class="bp-card pm-panel">
+          <div class="pm-block">
+            <div class="pm-step-label"><span>1. Quick Example Presets</span><span class="pm-hint">Click to load or start blank</span></div>
+            <div class="pm-preset-row" id="preset-row">
+              <button type="button" class="pm-pill active" data-preset="lnp">mRNA Lipid Nanoparticles</button>
+              <button type="button" class="pm-pill" data-preset="crispr">CRISPR Off-Target</button>
+              <button type="button" class="pm-pill" data-preset="cart">CAR-T Solid Tumors</button>
+              <button type="button" class="pm-pill" data-preset="blank">Blank Template</button>
+            </div>
+          </div>
+
+          <div class="pm-block">
+            <div class="pm-step-label"><span>2. Concept Blocks (Joined with AND)</span><span class="pm-hint">Pair MeSH with Title/Abstract synonyms</span></div>
+            <div class="pm-concept-list" id="concept-list"></div>
+            <button type="button" class="bp-btn pm-add-btn" id="add-concept-btn">+ Add Concept Block (AND)</button>
+          </div>
+
+          <div class="pm-block">
+            <div class="pm-step-label"><span>3. Study Design &amp; Date Window</span><span class="pm-hint">Optional PubMed field filters</span></div>
+            <div class="pm-preset-row" id="date-row">
+              <button type="button" class="pm-pill" data-date="any">Any Year</button>
+              <button type="button" class="pm-pill" data-date="2y">Last 2 Years</button>
+              <button type="button" class="pm-pill active" data-date="5y">Last 5 Years</button>
+              <button type="button" class="pm-pill" data-date="10y">Last 10 Years</button>
+            </div>
+            <div class="pm-preset-row" id="design-row">
+              <button type="button" class="pm-pill active" data-design="all">All Studies</button>
+              <button type="button" class="pm-pill" data-design="rct">RCT / Clinical Trial</button>
+              <button type="button" class="pm-pill" data-design="meta">Systematic Review / Meta</button>
+              <button type="button" class="pm-pill" data-design="human">Humans Only</button>
+            </div>
+          </div>
+
+          <div class="pm-block">
+            <div class="pm-step-label"><span>4. Noise Exclusions (NOT)</span><span class="pm-hint">Strip low-signal article types</span></div>
+            <div class="pm-chip-grid">
+              <label class="pm-chip danger-checked" id="lbl-not-reviews"><input type="checkbox" id="not-reviews" checked /><span>Exclude Reviews</span></label>
+              <label class="pm-chip danger-checked" id="lbl-not-editorials"><input type="checkbox" id="not-editorials" checked /><span>Exclude Editorials / Letters</span></label>
+              <label class="pm-chip" id="lbl-not-cases"><input type="checkbox" id="not-cases" /><span>Exclude Case Reports</span></label>
+              <label class="pm-chip checked" id="lbl-english"><input type="checkbox" id="only-english" checked /><span>English Only</span></label>
+            </div>
+            <div>
+              <label class="pm-field-lbl" for="custom-not-input">Custom NOT terms (comma-separated, optional)</label>
+              <input type="text" id="custom-not-input" class="pm-input" placeholder="e.g. COVID-19, vaccine, SARS-CoV-2" value="COVID-19, SARS-CoV-2" />
+            </div>
+          </div>
+        </div>
+
+        <div class="bp-card pm-panel pm-output">
+          <div class="pm-out-head">
+            <span class="pm-out-title">Live PubMed Boolean Query</span>
+            <span class="bp-pill bp-pill-cyan" id="query-badge">3 Concepts &middot; MeSH + [tiab]</span>
+          </div>
+
+          <pre class="pm-preview" id="query-output"></pre>
+
+          <div class="pm-stats">
+            <span>Blocks: <strong id="stat-blocks">3</strong></span>
+            <span>MeSH: <strong id="stat-mesh">3</strong></span>
+            <span>[tiab] terms: <strong id="stat-tiab">10</strong></span>
+          </div>
+
+          <div class="pm-actions">
+            <a class="bp-btn bp-btn-primary" style="width:100%;" id="open-pubmed-btn" href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener noreferrer" data-umami-event="pubmed-builder-open-pubmed">
+              Run Query in Live PubMed &rarr;
+            </a>
+            <div class="pm-action-sub">
+              <button type="button" class="bp-btn bp-btn-soft" id="copy-query-btn" data-umami-event="pubmed-builder-copy">Copy PubMed Query</button>
+              <button type="button" class="bp-btn" id="copy-prisma-btn" data-umami-event="pubmed-builder-prisma">Copy PRISMA Log</button>
+            </div>
+          </div>
+
+          <div class="pm-post-copy" id="post-copy-bar">
+            <span>Query copied. Want our free n8n Daily PubMed Radar too?</span>
+            <a href="/workflows/">Download free ZIP &rarr;</a>
+          </div>
+
+          <p class="pm-meta-note">
+            Tip: Multi-word phrases are wrapped in quotes automatically. Use <code>*</code> truncation on single words (like <code>hepatocyte*</code>) to stay compatible with PubMed's phrase index.
+          </p>
+        </div>
+      </section>
+
+      <details class="bp-card pm-proof">
+        <summary>Why Plain Keyword Searches Miss Key Papers (2 PubMed Traps)</summary>
+        <div class="pm-proof-body">
+          <div class="pm-compare bad">
+            <strong>Trap 1 &amp; 2: Plain Keywords or MeSH-Only</strong>
+            <p>Typing plain words misses papers using abbreviations like <strong>LNP</strong> or <strong>hepatic</strong> while flooding results with reviews. Using <strong>[MeSH Terms]</strong> alone misses newly published papers waiting months for NLM indexing.</p>
+          </div>
+          <div class="pm-compare good">
+            <strong>The PRISMA Fix: Paired MeSH + [tiab] Blocks</strong>
+            <p>Each concept pairs its official MeSH heading with Title/Abstract synonyms (<code>[tiab]</code>), captures recent unindexed papers, and strips reviews with <code>NOT</code>.</p>
+          </div>
+        </div>
+      </details>
+
+      <div style="margin: 20px 0;">
+        <NextAuditStrip heading="Next Steps in Your Literature & Pre-Submission Workflow" items={nextItems} />
+      </div>
+
+      <KitSubscribeCard
+        heading="Get New Free Research Tools & n8n PubMed Templates"
+        description="Receive new browser-side literature tools, automated PubMed radar updates, and pre-submission integrity guides from Benchproof."
+        umamiEvent="newsletter-subscribe-pubmed-query"
+      />
+    </div>
+  </div>
+
+  <div class="sr-only" id="copy-status" aria-live="polite"></div>
+
+  <script is:inline>
+    (function () {
+      var PRESETS = {
+        lnp: {
+          concepts: [
+            { label: 'Carrier / System', mesh: 'Nanoparticles', tiab: 'lipid nanoparticles, lipid nanoparticle, LNP, LNPs, ionizable lipid' },
+            { label: 'Payload', mesh: 'RNA, Messenger', tiab: 'mRNA, messenger RNA' },
+            { label: 'Target Organ', mesh: 'Liver', tiab: 'liver, hepatic, hepatocyte*' }
+          ],
+          date: '5y', design: 'all', notReviews: true, notEditorials: true, notCases: false, onlyEnglish: true, customNot: 'COVID-19, SARS-CoV-2'
+        },
+        crispr: {
+          concepts: [
+            { label: 'Editing Tool', mesh: 'CRISPR-Cas Systems', tiab: 'CRISPR, Cas9, base editing, prime editing' },
+            { label: 'Safety / Specificity', mesh: 'Off-Target Effects', tiab: 'off-target, off-targets, unintended editing, specificity' },
+            { label: 'Detection Method', mesh: 'High-Throughput Nucleotide Sequencing', tiab: 'GUIDE-seq, CIRCLE-seq, CHANGE-seq, Digenome-seq' }
+          ],
+          date: '5y', design: 'all', notReviews: true, notEditorials: true, notCases: false, onlyEnglish: true, customNot: ''
+        },
+        cart: {
+          concepts: [
+            { label: 'Therapy', mesh: 'Immunotherapy, Adoptive', tiab: 'CAR-T, CAR T-cell, chimeric antigen receptor' },
+            { label: 'Disease', mesh: 'Neoplasms', tiab: 'solid tumors, solid tumor, glioblastoma, pancreatic cancer' },
+            { label: 'Barrier / Mechanism', mesh: 'Tumor Microenvironment', tiab: 'tumor microenvironment, T-cell exhaustion, infiltration' }
+          ],
+          date: '5y', design: 'all', notReviews: true, notEditorials: true, notCases: true, onlyEnglish: true, customNot: 'leukemia, lymphoma'
+        },
+        blank: {
+          concepts: [
+            { label: 'Concept 1 (Population / System)', mesh: '', tiab: '' },
+            { label: 'Concept 2 (Intervention / Target)', mesh: '', tiab: '' }
+          ],
+          date: '5y', design: 'all', notReviews: true, notEditorials: false, notCases: false, onlyEnglish: true, customNot: ''
+        }
+      };
+
+      var state = { concepts: [], date: '5y', design: 'all', notReviews: true, notEditorials: true, notCases: false, onlyEnglish: true, customNot: '' };
+      var conceptListEl = document.getElementById('concept-list');
+      var addConceptBtn = document.getElementById('add-concept-btn');
+      var presetBtns = Array.prototype.slice.call(document.querySelectorAll('#preset-row .pm-pill'));
+      var dateBtns = Array.prototype.slice.call(document.querySelectorAll('#date-row .pm-pill'));
+      var designBtns = Array.prototype.slice.call(document.querySelectorAll('#design-row .pm-pill'));
+      var notReviewsEl = document.getElementById('not-reviews');
+      var notEditorialsEl = document.getElementById('not-editorials');
+      var notCasesEl = document.getElementById('not-cases');
+      var onlyEnglishEl = document.getElementById('only-english');
+      var customNotEl = document.getElementById('custom-not-input');
+      var outputEl = document.getElementById('query-output');
+      var badgeEl = document.getElementById('query-badge');
+      var statBlocksEl = document.getElementById('stat-blocks');
+      var statMeshEl = document.getElementById('stat-mesh');
+      var statTiabEl = document.getElementById('stat-tiab');
+      var openPubmedBtn = document.getElementById('open-pubmed-btn');
+      var copyQueryBtn = document.getElementById('copy-query-btn');
+      var copyPrismaBtn = document.getElementById('copy-prisma-btn');
+      var postCopyBar = document.getElementById('post-copy-bar');
+      var copyStatus = document.getElementById('copy-status');
+
+      function splitTerms(str, sep) { return (str || '').split(sep || ',').map(function (s) { return s.trim(); }).filter(Boolean); }
+      function formatTerm(term, tag) {
+        var clean = term.replace(/^"+|"+$/g, '').trim();
+        if (!clean) return '';
+        var needsQuotes = /\s/.test(clean) || /,/.test(clean) || /-/.test(clean);
+        return (needsQuotes ? '"' + clean + '"' : clean) + '[' + tag + ']';
+      }
+      function escapeHtml(str) { return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+      function buildQuery() {
+        var blocks = [], meshCount = 0, tiabCount = 0;
+        state.concepts.forEach(function (c) {
+          var parts = [];
+          splitTerms(c.mesh, ';').forEach(function (m) { var f = formatTerm(m, 'MeSH Terms'); if (f) { parts.push(f); meshCount++; } });
+          splitTerms(c.tiab, ',').forEach(function (t) { var f = formatTerm(t, 'tiab'); if (f) { parts.push(f); tiabCount++; } });
+          if (parts.length > 0) blocks.push('(' + parts.join(' OR ') + ')');
+        });
+        var yr = new Date().getFullYear(), filters = [];
+        if (state.date === '2y') filters.push('("' + (yr - 2) + '"[dp] : "' + yr + '"[dp])');
+        else if (state.date === '5y') filters.push('("' + (yr - 5) + '"[dp] : "' + yr + '"[dp])');
+        else if (state.date === '10y') filters.push('("' + (yr - 10) + '"[dp] : "' + yr + '"[dp])');
+        if (state.design === 'rct') filters.push('(randomized controlled trial[pt] OR clinical trial[pt])');
+        else if (state.design === 'meta') filters.push('(systematic review[pt] OR meta-analysis[pt])');
+        else if (state.design === 'human') filters.push('("Humans"[MeSH Terms])');
+        if (state.onlyEnglish) filters.push('English[la]');
+
+        var notParts = [];
+        if (state.notReviews) notParts.push('review[pt]');
+        if (state.notEditorials) { notParts.push('editorial[pt]'); notParts.push('letter[pt]'); notParts.push('comment[pt]'); }
+        if (state.notCases) notParts.push('"case reports"[pt]');
+        splitTerms(state.customNot, ',').forEach(function (term) { var f = formatTerm(term, 'tiab'); if (f) notParts.push(f); });
+
+        var mainBody = blocks.join('\nAND ');
+        if (!mainBody) return { raw: '', blocks: 0, mesh: 0, tiab: 0 };
+        var full = mainBody + (filters.length ? '\nAND ' + filters.join('\nAND ') : '') + (notParts.length ? '\nNOT (' + notParts.join(' OR ') + ')' : '');
+        return { raw: full, blocks: blocks.length, mesh: meshCount, tiab: tiabCount };
+      }
+
+      function highlightQuery(raw) {
+        if (!raw) return '<span style="color:var(--text-muted);">Add at least one MeSH heading or [tiab] synonym to generate your query...</span>';
+        return escapeHtml(raw)
+          .replace(/\[(MeSH Terms|tiab|pt|dp|la)\]/g, '<span class="tok-tag">[$1]</span>')
+          .replace(/\b(AND|OR)\b/g, '<span class="tok-op">$1</span>')
+          .replace(/\b(NOT)\b/g, '<span class="tok-not">$1</span>');
+      }
+
+      function renderOutput() {
+        var res = buildQuery();
+        outputEl.innerHTML = highlightQuery(res.raw);
+        statBlocksEl.textContent = String(res.blocks);
+        statMeshEl.textContent = String(res.mesh);
+        statTiabEl.textContent = String(res.tiab);
+        if (res.blocks === 0) {
+          badgeEl.textContent = 'Waiting for terms';
+          openPubmedBtn.href = 'https://pubmed.ncbi.nlm.nih.gov/';
+        } else {
+          var mode = (res.mesh > 0 && res.tiab > 0) ? 'MeSH + [tiab]' : (res.mesh > 0 ? 'MeSH Only' : '[tiab] Only');
+          badgeEl.textContent = res.blocks + ' Concept' + (res.blocks > 1 ? 's' : '') + ' · ' + mode;
+          openPubmedBtn.href = 'https://pubmed.ncbi.nlm.nih.gov/?term=' + encodeURIComponent(res.raw.replace(/\s+/g, ' ').trim());
+        }
+        document.getElementById('lbl-not-reviews').classList.toggle('danger-checked', state.notReviews);
+        document.getElementById('lbl-not-editorials').classList.toggle('danger-checked', state.notEditorials);
+        document.getElementById('lbl-not-cases').classList.toggle('danger-checked', state.notCases);
+        document.getElementById('lbl-english').classList.toggle('checked', state.onlyEnglish);
+      }
+
+      function renderConcepts() {
+        conceptListEl.innerHTML = '';
+        state.concepts.forEach(function (c, idx) {
+          var card = document.createElement('div');
+          card.className = 'pm-concept-card';
+          var header = document.createElement('div');
+          header.className = 'pm-concept-head';
+          var badge = document.createElement('div');
+          badge.className = 'pm-concept-badge';
+          badge.innerHTML = (idx > 0 ? '<span class="pm-and-pill">AND</span> ' : '') + 'Concept ' + (idx + 1) + (c.label ? ': ' + escapeHtml(c.label) : '');
+          header.appendChild(badge);
+          if (state.concepts.length > 1) {
+            var rm = document.createElement('button');
+            rm.type = 'button'; rm.className = 'pm-rm-btn'; rm.textContent = 'Remove';
+            rm.addEventListener('click', function () { state.concepts.splice(idx, 1); renderConcepts(); renderOutput(); });
+            header.appendChild(rm);
+          }
+          card.appendChild(header);
+
+          var grid = document.createElement('div');
+          grid.className = 'pm-field-grid';
+          var mWrap = document.createElement('div');
+          mWrap.innerHTML = '<label class="pm-field-lbl">MeSH Heading (; for multiple)</label>';
+          var mInp = document.createElement('input');
+          mInp.type = 'text'; mInp.className = 'pm-input'; mInp.placeholder = 'e.g. Nanoparticles'; mInp.value = c.mesh;
+          mInp.addEventListener('input', function () { state.concepts[idx].mesh = mInp.value; renderOutput(); });
+          mWrap.appendChild(mInp);
+
+          var tWrap = document.createElement('div');
+          tWrap.innerHTML = '<label class="pm-field-lbl">Title/Abstract [tiab] Synonyms</label>';
+          var tInp = document.createElement('input');
+          tInp.type = 'text'; tInp.className = 'pm-input'; tInp.placeholder = 'e.g. lipid nanoparticles, LNP'; tInp.value = c.tiab;
+          tInp.addEventListener('input', function () { state.concepts[idx].tiab = tInp.value; renderOutput(); });
+          tWrap.appendChild(tInp);
+
+          grid.appendChild(mWrap); grid.appendChild(tWrap);
+          card.appendChild(grid); conceptListEl.appendChild(card);
+        });
+      }
+
+      function applyPreset(key) {
+        var p = PRESETS[key]; if (!p) return;
+        state.concepts = p.concepts.map(function (c) { return { label: c.label, mesh: c.mesh, tiab: c.tiab }; });
+        state.date = p.date; state.design = p.design; state.notReviews = p.notReviews; state.notEditorials = p.notEditorials; state.notCases = p.notCases; state.onlyEnglish = p.onlyEnglish; state.customNot = p.customNot;
+        notReviewsEl.checked = state.notReviews; notEditorialsEl.checked = state.notEditorials; notCasesEl.checked = state.notCases; onlyEnglishEl.checked = state.onlyEnglish; customNotEl.value = state.customNot;
+        presetBtns.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-preset') === key); });
+        dateBtns.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-date') === state.date); });
+        designBtns.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-design') === state.design); });
+        renderConcepts(); renderOutput();
+      }
+
+      presetBtns.forEach(function (b) { b.addEventListener('click', function () { applyPreset(b.getAttribute('data-preset')); }); });
+      dateBtns.forEach(function (b) { b.addEventListener('click', function () { state.date = b.getAttribute('data-date'); dateBtns.forEach(function (x) { x.classList.toggle('active', x === b); }); renderOutput(); }); });
+      designBtns.forEach(function (b) { b.addEventListener('click', function () { state.design = b.getAttribute('data-design'); designBtns.forEach(function (x) { x.classList.toggle('active', x === b); }); renderOutput(); }); });
+      addConceptBtn.addEventListener('click', function () { if (state.concepts.length < 6) { state.concepts.push({ label: 'Extra Concept', mesh: '', tiab: '' }); renderConcepts(); renderOutput(); } });
+      notReviewsEl.addEventListener('change', function () { state.notReviews = notReviewsEl.checked; renderOutput(); });
+      notEditorialsEl.addEventListener('change', function () { state.notEditorials = notEditorialsEl.checked; renderOutput(); });
+      notCasesEl.addEventListener('change', function () { state.notCases = notCasesEl.checked; renderOutput(); });
+      onlyEnglishEl.addEventListener('change', function () { state.onlyEnglish = onlyEnglishEl.checked; renderOutput(); });
+      customNotEl.addEventListener('input', function () { state.customNot = customNotEl.value; renderOutput(); });
+
+      function copyText(text, btn, defLbl, okLbl) {
+        if (!text) return;
+        var done = function () {
+          btn.textContent = okLbl; postCopyBar.classList.add('visible'); copyStatus.textContent = okLbl;
+          setTimeout(function () { btn.textContent = defLbl; }, 2200);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(done);
+        else done();
+      }
+
+      copyQueryBtn.addEventListener('click', function () { copyText(buildQuery().raw.replace(/\s+/g, ' ').trim(), copyQueryBtn, 'Copy PubMed Query', 'Copied!'); });
+      copyPrismaBtn.addEventListener('click', function () {
+        var q = buildQuery().raw.replace(/\s+/g, ' ').trim(); if (!q) return;
+        copyText('Database: PubMed (MEDLINE)\nDate searched: ' + new Date().toISOString().slice(0, 10) + '\nSearch string:\n' + q, copyPrismaBtn, 'Copy PRISMA Log', 'PRISMA Log Copied!');
+      });
+
+      applyPreset('lnp');
+    })();
+  </script>
+</BaseLayout>
+
+<style is:global>
+  .page-pubmed .pm-workspace { display: grid; grid-template-columns: 1fr; gap: 18px; margin-bottom: 18px; align-items: start; }
+  @media (min-width: 920px) { .page-pubmed .pm-workspace { grid-template-columns: 1.15fr 0.85fr; } .page-pubmed .pm-output { position: sticky; top: 82px; } }
+  .page-pubmed .pm-panel { display: flex; flex-direction: column; gap: 18px; }
+  .page-pubmed .pm-block { display: flex; flex-direction: column; gap: 10px; }
+  .page-pubmed .pm-step-label { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; font-size: 0.86rem; font-weight: 700; color: var(--text-primary); }
+  .page-pubmed .pm-hint { font-size: 0.76rem; font-weight: 400; color: var(--text-muted); }
+  .page-pubmed .pm-preset-row { display: flex; flex-wrap: wrap; gap: 7px; }
+  .page-pubmed .pm-pill { font-family: var(--font-sans); font-size: 0.8rem; font-weight: 500; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-secondary); cursor: pointer; }
+  .page-pubmed .pm-pill.active, .page-pubmed .pm-pill:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .page-pubmed .pm-concept-list { display: flex; flex-direction: column; gap: 10px; }
+  .page-pubmed .pm-concept-card { background: var(--surface-elevated); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 9px; }
+  .page-pubmed .pm-concept-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .page-pubmed .pm-concept-badge { font-size: 0.82rem; font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 6px; }
+  .page-pubmed .pm-and-pill { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700; padding: 2px 6px; border-radius: 5px; background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); }
+  .page-pubmed .pm-rm-btn { border: none; background: transparent; color: var(--danger); font-size: 0.76rem; font-weight: 600; cursor: pointer; }
+  .page-pubmed .pm-field-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  @media (min-width: 580px) { .page-pubmed .pm-field-grid { grid-template-columns: 1fr 1.25fr; } }
+  .page-pubmed .pm-field-lbl { display: block; font-size: 0.74rem; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+  .page-pubmed .pm-input { width: 100%; min-height: 38px; padding: 7px 11px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-primary); font-family: var(--font-sans); font-size: 0.84rem; outline: none; }
+  .page-pubmed .pm-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .page-pubmed .pm-add-btn { align-self: flex-start; min-height: 36px; font-size: 0.8rem; }
+  .page-pubmed .pm-chip-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .page-pubmed .pm-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 500; padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-secondary); cursor: pointer; }
+  .page-pubmed .pm-chip.checked { border-color: var(--emerald-border); background: var(--emerald-soft); color: var(--emerald); }
+  .page-pubmed .pm-chip.danger-checked { border-color: var(--danger-border); background: var(--danger-soft); color: var(--danger); }
+  .page-pubmed .pm-out-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .page-pubmed .pm-out-title { font-family: var(--font-mono); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-secondary); }
+  .page-pubmed .pm-preview { background: var(--code-bg); border: 1px solid var(--border-strong); border-radius: 10px; padding: 14px; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.65; white-space: pre-wrap; word-break: break-word; min-height: 150px; }
+  .page-pubmed .tok-tag { color: var(--accent); font-weight: 600; }
+  .page-pubmed .tok-op { color: var(--emerald); font-weight: 700; }
+  .page-pubmed .tok-not { color: var(--danger); font-weight: 700; }
+  .page-pubmed .pm-stats { display: flex; gap: 16px; font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-muted); }
+  .page-pubmed .pm-stats strong { color: var(--text-primary); }
+  .page-pubmed .pm-actions { display: flex; flex-direction: column; gap: 8px; }
+  .page-pubmed .pm-action-sub { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .page-pubmed .pm-post-copy { display: none; padding: 10px 12px; border-radius: 8px; background: var(--emerald-soft); border: 1px solid var(--emerald-border); font-size: 0.82rem; color: var(--emerald); justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .page-pubmed .pm-post-copy.visible { display: flex; }
+  .page-pubmed .pm-post-copy a { color: var(--accent); font-weight: 700; }
+  .page-pubmed .pm-meta-note { font-size: 0.78rem; color: var(--text-muted); }
+  .page-pubmed .pm-proof { margin-bottom: 18px; }
+  .page-pubmed .pm-proof summary { cursor: pointer; font-weight: 600; font-size: 0.92rem; color: var(--text-primary); }
+  .page-pubmed .pm-proof-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 12px; }
+  .page-pubmed .pm-compare { padding: 12px 14px; border-radius: 10px; font-size: 0.84rem; color: var(--text-secondary); }
+  .page-pubmed .pm-compare strong { display: block; margin-bottom: 5px; }
+  .page-pubmed .pm-compare.bad { background: var(--danger-soft); border: 1px solid var(--danger-border); }
+  .page-pubmed .pm-compare.bad strong { color: var(--danger); }
+  .page-pubmed .pm-compare.good { background: var(--emerald-soft); border: 1px solid var(--emerald-border); }
+  .page-pubmed .pm-compare.good strong { color: var(--emerald); }
+</style>

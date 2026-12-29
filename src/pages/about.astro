@@ -1,0 +1,222 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import KitSubscribeCard from '../components/KitSubscribeCard.astro';
+
+const aboutSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: 'About Benchproof & Verification Methodology',
+  url: 'https://benchproof.org/about/',
+  description:
+    'How Benchproof builds zero-upload browser-side scientific integrity checkers, audits retractions with primary DOIs, and stress-tests research AI tools.',
+};
+---
+
+<BaseLayout
+  title="About & Verification Methodology | Benchproof"
+  description="How Benchproof audits scientific retractions, designs zero-upload browser integrity tools, and tests AI workflows on real peer-reviewed literature."
+  canonicalPath="/about/"
+  jsonLd={aboutSchema}
+>
+  <section class="ab-hero lab-grid-bg">
+    <div class="bp-container-narrow">
+      <div class="bp-breadcrumb">
+        <a href="/">Home</a>
+        <span>/</span>
+        <span>About &amp; Methodology</span>
+      </div>
+
+      <span class="bp-eyebrow">
+        <span class="bp-eyebrow-dot"></span>
+        Editorial &amp; Technical Standard
+      </span>
+
+      <h1 class="ab-title">Built for Scientists Who Verify Before They Cite or Submit</h1>
+      <p class="ab-lead">
+        Benchproof exists to bridge a widening gap in modern research: publishing volume and AI-generated tools are accelerating faster than pre-submission verification habits. We build free, browser-side integrity utilities and empirical workflow audits grounded strictly in verifiable scientific records.
+      </p>
+    </div>
+  </section>
+
+  <section class="bp-tool-shell">
+    <div class="bp-container-narrow">
+      <div class="ab-stack">
+        <section class="bp-card ab-panel">
+          <span class="bp-section-index">01 / Architecture</span>
+          <h2>The Zero-Upload Browser Standard</h2>
+          <p>
+            Researchers cannot upload unpublished Western blots, clinical tables, or embargoed manuscript bibliographies to random SaaS startups. Every interactive utility on <strong>benchproof.org</strong> is built as static HTML, CSS, and client-side JavaScript:
+          </p>
+          <ul>
+            <li><strong>Figure &amp; Gel Inspector:</strong> All contrast levels, Sobel edge filters, flips, rotations, and Pearson correlation calculations execute strictly inside your local browser HTML5 Canvas. Your images never leave your machine.</li>
+            <li><strong>Bulk Retraction Checker:</strong> Text parsing and DOI extraction happen locally in your browser; only extracted DOI strings are queried directly from your browser to public Crossref and OpenAlex REST APIs.</li>
+            <li><strong>Checklist, PubMed Query Builder &amp; Prompt Builder:</strong> 100% client-side with optional <code>localStorage</code> persistence on your own device and zero user accounts required.</li>
+          </ul>
+        </section>
+
+        <section class="bp-card ab-panel">
+          <span class="bp-section-index">02 / Forensic Evidence Protocol</span>
+          <h2>Four Non-Negotiable Editorial Rules</h2>
+          <ol>
+            <li><strong>Primary DOIs and official notices only:</strong> Every case study in our <a href="/cases/">Forensic Case Archive</a> cites both the original article DOI and the official publisher retraction or expression-of-concern notice DOI.</li>
+            <li><strong>Real peer-reviewed inputs:</strong> We never fabricate synthetic mockups or demo spreadsheets. Every video and tool guide runs on real published papers and open-licensed figures (such as CC BY 4.0) with transparent provenance.</li>
+            <li><strong>Documented limitations alongside strengths:</strong> No AI tool is magic. Our <a href="/stack/">Audited Tool Stack</a> explicitly lists where manual verification remains required so researchers avoid false confidence.</li>
+            <li><strong>Clear commercial boundaries:</strong> Affiliate links and sponsorships are always disclosed explicitly, never hidden inside "neutral" rankings, and never override empirical test outcomes.</li>
+          </ol>
+        </section>
+
+        <section class="bp-card ab-panel">
+          <span class="bp-section-index">03 / Open Data Sources</span>
+          <h2>Public Scientific APIs &amp; Indexes We Rely On</h2>
+          <div class="ab-sources">
+            <div class="ab-src">
+              <strong>Crossref REST API + Retraction Watch</strong>
+              <span>Primary source for publisher update notices, retraction cross-links, and metadata verification.</span>
+            </div>
+            <div class="ab-src">
+              <strong>OpenAlex Open Catalog</strong>
+              <span>Open scholarly graph providing live citation counts, open-access status, and independent retraction flags.</span>
+            </div>
+            <div class="ab-src">
+              <strong>NCBI PubMed &amp; MeSH</strong>
+              <span>Authoritative biomedical controlled vocabulary used in our MeSH + Boolean Query Builder and n8n Radar.</span>
+            </div>
+            <div class="ab-src">
+              <strong>Open-Science Community Standards</strong>
+              <span>We actively recommend complementary free tools including Zotero, PubPeer, and Statcheck.</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="bp-card ab-panel">
+          <span class="bp-section-index">04 / Corrections &amp; Contact</span>
+          <h2>Report an Error or Suggest a Case / Tool</h2>
+          <p>
+            Scientific credibility depends on prompt, transparent correction. If you spot a broken DOI, an outdated journal retraction notice, or a bug in any browser tool, reach out via our official channels and we will verify and patch it promptly:
+          </p>
+          <div class="ab-links">
+            <a href="https://www.linkedin.com/company/benchproof" target="_blank" rel="noopener noreferrer" class="bp-btn bp-btn-primary">LinkedIn Company Page &nearr;</a>
+            <a href="https://www.instagram.com/benchprooflab/" target="_blank" rel="noopener noreferrer" class="bp-btn">Instagram @benchprooflab &nearr;</a>
+            <a href="https://www.youtube.com/channel/UCsPkCnKocFht9CRAq0sJLEw" target="_blank" rel="noopener noreferrer" class="bp-btn">YouTube Channel &nearr;</a>
+            <a href="/sponsor/" class="bp-btn">Sponsor / Media Kit &rarr;</a>
+          </div>
+        </section>
+      </div>
+
+      <div style="margin-top: 28px;">
+        <KitSubscribeCard umamiEvent="newsletter-subscribe-about" />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .ab-hero {
+    padding: 36px 0 34px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ab-title {
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    margin: 12px 0 12px;
+    color: var(--text-primary);
+  }
+
+  .ab-lead {
+    font-size: 1rem;
+    color: var(--text-secondary);
+    max-width: 68ch;
+  }
+
+  .ab-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .ab-panel {
+    padding: 24px 26px;
+  }
+
+  .ab-panel h2 {
+    font-family: var(--font-serif);
+    font-size: 1.48rem;
+    color: var(--text-primary);
+    margin-bottom: 10px;
+  }
+
+  .ab-panel p {
+    font-size: 0.94rem;
+    color: var(--text-secondary);
+    line-height: 1.65;
+    margin-bottom: 12px;
+  }
+
+  .ab-panel ul,
+  .ab-panel ol {
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  .ab-panel strong {
+    color: var(--text-primary);
+  }
+
+  .ab-panel a:not(.bp-btn) {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .ab-panel code {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+  }
+
+  .ab-sources {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .ab-src {
+    padding: 14px;
+    border-radius: 10px;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .ab-src strong {
+    font-size: 0.88rem;
+  }
+
+  .ab-src span {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    line-height: 1.48;
+  }
+
+  .ab-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 8px;
+  }
+</style>

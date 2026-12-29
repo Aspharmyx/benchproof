@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="404 Not Found | Benchproof"
+  description="The requested page could not be found on benchproof.org. Jump straight to our free browser-side research integrity tools or forensic case archive."
+  canonicalPath="/404/"
+>
+  <section class="nf-wrap lab-grid-bg">
+    <div class="bp-container-narrow">
+      <div class="bp-card nf-card">
+        <span class="bp-pill bp-pill-danger">HTTP 404 &middot; RECORD NOT FOUND</span>
+        <h1 class="nf-title">This page is missing or moved.</h1>
+        <p class="nf-lead">
+          Like an unverified citation, this URL did not resolve. Jump directly into one of Benchproof's free browser-side research verification utilities below:
+        </p>
+
+        <div class="nf-links">
+          <a href="/" class="bp-btn bp-btn-primary">Return to Homepage &rarr;</a>
+          <a href="/retraction-check/" class="bp-btn">Bulk Retraction Checker</a>
+          <a href="/figure-check/" class="bp-btn">Figure &amp; Gel Inspector</a>
+          <a href="/checklist/" class="bp-btn">5-Min Pre-Submission Checklist</a>
+          <a href="/cases/" class="bp-btn">Forensic Case Archive</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf-wrap {
+    padding: 68px 0 88px;
+  }
+
+  .nf-card {
+    padding: 36px 32px;
+    text-align: left;
+    box-shadow: var(--shadow-md);
+  }
+
+  .nf-title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.8rem, 3.6vw, 2.5rem);
+    color: var(--text-primary);
+    margin: 14px 0 10px;
+    line-height: 1.12;
+  }
+
+  .nf-lead {
+    font-size: 0.98rem;
+    color: var(--text-secondary);
+    max-width: 58ch;
+    margin-bottom: 22px;
+  }
+
+  .nf-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+</style>

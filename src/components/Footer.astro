@@ -1,0 +1,177 @@
+<footer class="bp-footer">
+  <div class="bp-container">
+    <div class="bp-footer-grid">
+      <div class="bp-footer-brand">
+        <a href="/" class="bp-footer-logo">
+          <img src="/logo.svg" alt="Benchproof" width="32" height="32" />
+          <strong>Benchproof</strong>
+        </a>
+        <p class="bp-footer-tagline">
+          Tools, pre-submission integrity checkers, and AI workflows that survive contact with real scientific and technical work.
+        </p>
+        <div class="bp-footer-socials">
+          <a href="https://www.instagram.com/benchprooflab/" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a href="https://www.youtube.com/channel/UCsPkCnKocFht9CRAq0sJLEw" target="_blank" rel="noopener noreferrer">YouTube</a>
+          <a href="https://www.linkedin.com/company/benchproof" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        </div>
+      </div>
+
+      <div class="bp-footer-col">
+        <h3>Free Browser Tools</h3>
+        <ul>
+          <li><a href="/retraction-check/">Bulk Retraction Checker</a></li>
+          <li><a href="/figure-check/">Figure &amp; Gel Inspector</a></li>
+          <li><a href="/checklist/">5-Min Integrity Checklist</a></li>
+          <li><a href="/pubmed-query/">PubMed Boolean Builder</a></li>
+          <li><a href="/audit-prompt/">PDF Audit Prompt Builder</a></li>
+        </ul>
+      </div>
+
+      <div class="bp-footer-col">
+        <h3>Library &amp; Stacks</h3>
+        <ul>
+          <li><a href="/cases/">Forensic Case Archive</a></li>
+          <li><a href="/workflows/">Free n8n Workflows</a></li>
+          <li><a href="/stack/">Audited Tool Stack</a></li>
+          <li><a href="/kit/">Research &amp; R&amp;D Kit</a></li>
+        </ul>
+      </div>
+
+      <div class="bp-footer-col">
+        <h3>Organization</h3>
+        <ul>
+          <li><a href="/about/">Verification Methodology</a></li>
+          <li><a href="/sponsor/">Sponsor / Media Kit</a></li>
+          <li><a href="/privacy/">Privacy &amp; Zero-Upload Policy</a></li>
+          <li><a href="/llms.txt">llms.txt Index</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="bp-footer-bottom">
+      <p class="bp-disclosure">
+        Editorial Disclosure: All Benchproof browser tools run 100% locally with zero uploads. Some external tool links (such as Paperpal) are affiliate links at no extra cost to you. We only list tools verified on real peer-reviewed literature.
+      </p>
+      <p class="bp-copyright">&copy; 2026 Benchproof (benchproof.org)</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .bp-footer {
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    padding: 44px 0 32px;
+    margin-top: auto;
+  }
+
+  .bp-footer-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 28px;
+    margin-bottom: 32px;
+  }
+
+  @media (min-width: 780px) {
+    .bp-footer-grid {
+      grid-template-columns: 1.6fr 1fr 1fr 1fr;
+      gap: 32px;
+    }
+  }
+
+  .bp-footer-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    margin-bottom: 10px;
+  }
+
+  .bp-footer-logo img {
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+  }
+
+  .bp-footer-logo strong {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .bp-footer-tagline {
+    font-size: 0.87rem;
+    color: var(--text-secondary);
+    max-width: 34ch;
+    margin-bottom: 14px;
+  }
+
+  .bp-footer-socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .bp-footer-socials a {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-decoration: none;
+    padding: 5px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-elevated);
+  }
+
+  .bp-footer-socials a:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .bp-footer-col h3 {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  .bp-footer-col ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .bp-footer-col a {
+    font-size: 0.87rem;
+    color: var(--text-secondary);
+    text-decoration: none;
+  }
+
+  .bp-footer-col a:hover {
+    color: var(--accent);
+  }
+
+  .bp-footer-bottom {
+    border-top: 1px solid var(--border);
+    padding-top: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .bp-disclosure {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    line-height: 1.55;
+  }
+
+  .bp-copyright {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+</style>

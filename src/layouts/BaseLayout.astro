@@ -1,0 +1,142 @@
+---
+import '../styles/global.css';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  activeNav?: string;
+}
+
+const {
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  ogImage = 'https://benchproof.org/og-benchproof.png',
+  ogType = 'website',
+  jsonLd,
+  activeNav = '',
+} = Astro.props;
+
+const canonicalUrl = new URL(canonicalPath, 'https://benchproof.org').toString();
+const orgSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Benchproof',
+  url: 'https://benchproof.org',
+  logo: 'https://benchproof.org/logo.svg',
+  description:
+    'Verified scientific research stacks, free browser-side pre-submission integrity checkers, forensic case studies, and AI workflows for scientists.',
+  sameAs: [
+    'https://www.instagram.com/benchprooflab/',
+    'https://www.youtube.com/channel/UCsPkCnKocFht9CRAq0sJLEw',
+    'https://www.linkedin.com/company/benchproof',
+  ],
+};
+
+const schemas = jsonLd
+  ? Array.isArray(jsonLd)
+    ? [orgSchema, ...jsonLd]
+    : [orgSchema, jsonLd]
+  : [orgSchema];
+---
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  <meta name="theme-color" content="#FAFBFC">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href={canonicalUrl}>
+
+  <!-- OpenGraph & Twitter -->
+  <meta property="og:type" content={ogType}>
+  <meta property="og:site_name" content="Benchproof">
+  <meta property="og:url" content={canonicalUrl}>
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:image" content={ogImage}>
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content={title}>
+  <meta name="twitter:description" content={description}>
+  <meta name="twitter:image" content={ogImage}>
+
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet">
+
+  <!-- Zero-flash theme initialization -->
+  <script is:inline>
+    (function () {
+      try {
+        if (localStorage.getItem('benchproof-theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute('content', '#0B0E17');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Umami Privacy-First Analytics -->
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="37686191-b77c-4d38-b3b5-a428474d34ad"></script>
+
+  {schemas.map((s) => (
+    <script type="application/ld+json" set:html={JSON.stringify(s)} />
+  ))}
+</head>
+<body>
+  <Navbar activeNav={activeNav} />
+  <main class="bp-main">
+    <slot />
+  </main>
+  <Footer />
+
+  <script is:inline>
+    (function () {
+      var toggleBtns = document.querySelectorAll('[data-theme-toggle]');
+      var themeMeta = document.querySelector('meta[name="theme-color"]');
+      function syncLabels() {
+        var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        toggleBtns.forEach(function (btn) {
+          btn.textContent = isDark ? 'Light' : 'Dark';
+          btn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+        });
+        if (themeMeta) themeMeta.setAttribute('content', isDark ? '#0B0E17' : '#FAFBFC');
+      }
+      syncLabels();
+      toggleBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+          if (isDark) {
+            document.documentElement.removeAttribute('data-theme');
+            try { localStorage.setItem('benchproof-theme', 'light'); } catch (e) {}
+          } else {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            try { localStorage.setItem('benchproof-theme', 'dark'); } catch (e) {}
+          }
+          syncLabels();
+        });
+      });
+
+      var menuBtn = document.getElementById('bp-mobile-menu-btn');
+      var mobileNav = document.getElementById('bp-mobile-nav');
+      if (menuBtn && mobileNav) {
+        menuBtn.addEventListener('click', function () {
+          var open = mobileNav.classList.toggle('open');
+          menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,540 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NextAuditStrip from '../components/NextAuditStrip.astro';
+import KitSubscribeCard from '../components/KitSubscribeCard.astro';
+
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Benchproof Bulk Reference Retraction Checker',
+    applicationCategory: 'EducationalApplication',
+    operatingSystem: 'Web Browser',
+    url: 'https://benchproof.org/retraction-check/',
+    description:
+      'Free 100% browser-side bulk DOI and manuscript bibliography scanner that flags retracted papers and expressions of concern live via Crossref, Retraction Watch, and OpenAlex.',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    publisher: { '@type': 'Organization', name: 'Benchproof', url: 'https://benchproof.org/' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'Are my references or manuscript files uploaded to Benchproof servers?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'No. Extraction and filtering run 100% locally in your browser. Only extracted DOI strings are queried directly from your browser against public Crossref and OpenAlex REST APIs.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Which reference managers and document formats work?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Paste raw bibliographies, BibTeX blocks, or DOI lists copied from Microsoft Word, Overleaf/LaTeX, Zotero, Mendeley, or EndNote. The parser automatically extracts up to 50 unique DOIs per run.',
+        },
+      },
+    ],
+  },
+];
+
+const nextItems = [
+  {
+    title: 'Figure & Gel Inspector',
+    desc: 'Sweep live contrast levels and check panel overlaps locally in browser.',
+    href: '/figure-check/',
+    event: 'retraction-next-figure',
+  },
+  {
+    title: '5-Min Audit Checklist',
+    desc: 'Full 9-point pre-submission SOP with printable 1-page lab PDF.',
+    href: '/checklist/',
+    event: 'retraction-next-checklist',
+  },
+  {
+    title: 'Citation Context (Scite)',
+    desc: 'Verify whether citing papers support or contradict your key references.',
+    href: '/scite',
+    external: true,
+    event: 'retraction-next-scite',
+  },
+  {
+    title: 'Journal Checks (Paperpal)',
+    desc: 'Run 30+ pre-submission academic writing checks in Word or Overleaf.',
+    href: '/paperpal',
+    external: true,
+    event: 'retraction-next-paperpal',
+  },
+];
+---
+
+<BaseLayout
+  title="Free Bulk Reference Retraction Checker | Benchproof"
+  description="Paste any DOI or your entire manuscript reference list (up to 50 DOIs) to flag retracted papers and expressions of concern live via Crossref, Retraction Watch, and OpenAlex. 100% browser-side, zero signup."
+  canonicalPath="/retraction-check/"
+  jsonLd={schemas}
+  activeNav="tools"
+>
+  <div class="bp-tool-shell page-retraction">
+    <div class="bp-container-narrow">
+      <div class="bp-breadcrumb">
+        <a href="/">benchproof.org</a>
+        <span>/</span>
+        <span>retraction-check</span>
+      </div>
+
+      <header class="bp-page-header">
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <span class="bp-eyebrow"><span class="bp-eyebrow-dot"></span>Crossref + Retraction Watch + OpenAlex</span>
+          <span class="bp-eyebrow bp-eyebrow-emerald">100% Browser-Side &middot; Zero Uploads</span>
+        </div>
+        <h1>Bulk Reference Retraction Checker</h1>
+        <p>
+          Paste any DOI, BibTeX block, or your entire manuscript reference list (up to 50 unique DOIs). Benchproof queries Crossref, Retraction Watch, and OpenAlex live in your browser, puts flagged papers first, and exports a clean CSV audit log.
+        </p>
+      </header>
+
+      <section class="bp-card rc-panel" aria-label="DOI bibliography input">
+        <div class="rc-input-head">
+          <label class="rc-input-label" for="doi-input">Paste DOIs or raw bibliography text</label>
+          <span class="rc-doi-counter" id="doi-counter">0 DOIs detected</span>
+        </div>
+
+        <textarea
+          id="doi-input"
+          class="rc-textarea"
+          placeholder={"Paste DOIs, URLs, BibTeX, or your entire reference list here...\nExample:\n10.1371/journal.pone.0019771\n10.1038/nature04533\n10.1038/s41586-021-03819-2"}
+          spellcheck="false"
+        ></textarea>
+
+        <div class="rc-action-row">
+          <div class="rc-btn-group">
+            <button type="button" class="bp-btn bp-btn-primary" id="audit-btn" data-umami-event="run-retraction-audit">
+              Audit References
+            </button>
+            <button type="button" class="bp-btn bp-btn-soft" id="demo-btn" data-umami-event="load-retraction-demo">
+              Load 2026 Demo List
+            </button>
+            <button type="button" class="bp-btn" id="clear-btn">Clear</button>
+          </div>
+          <span class="rc-privacy-note">Works with Word, Overleaf, Zotero, Mendeley &amp; EndNote.</span>
+        </div>
+
+        <div class="rc-progress-wrap" id="progress-wrap">
+          <div class="rc-progress-text">
+            <span id="progress-label">Querying Crossref, Retraction Watch &amp; OpenAlex...</span>
+            <span id="progress-pct" class="font-mono">0 / 0</span>
+          </div>
+          <div class="rc-progress-track">
+            <div class="rc-progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="rc-summary-section" id="summary-section" aria-live="polite">
+        <div class="rc-summary-grid">
+          <div class="rc-stat-card">
+            <div class="rc-stat-label">Checked</div>
+            <div class="rc-stat-val" id="stat-total">0</div>
+          </div>
+          <div class="rc-stat-card rc-stat-danger">
+            <div class="rc-stat-label">Retracted</div>
+            <div class="rc-stat-val" id="stat-retracted">0</div>
+          </div>
+          <div class="rc-stat-card rc-stat-amber">
+            <div class="rc-stat-label">Concerns</div>
+            <div class="rc-stat-val" id="stat-concern">0</div>
+          </div>
+          <div class="rc-stat-card rc-stat-clean">
+            <div class="rc-stat-label">Clean</div>
+            <div class="rc-stat-val" id="stat-clean">0</div>
+          </div>
+        </div>
+
+        <div class="rc-results-toolbar">
+          <span class="rc-results-title">Audit Results (Flagged Papers First)</span>
+          <button type="button" class="bp-btn" id="export-csv-btn" data-umami-event="export-retraction-csv">
+            Export CSV Audit Log
+          </button>
+        </div>
+
+        <div class="rc-results-list" id="results-list"></div>
+      </section>
+
+      <details class="bp-card rc-faq">
+        <summary>Methodology &amp; Data Sources (How This Checker Works)</summary>
+        <div class="rc-faq-body">
+          <p>Benchproof extracts unique DOIs locally in your browser using regex parsing, performs a single bulk lookup against the <strong>OpenAlex API</strong> (<code>is_retracted</code> metadata), and cross-verifies each DOI against the <strong>Crossref REST API</strong> including integrated <strong>Retraction Watch</strong> update notices and publisher expressions of concern.</p>
+          <p>Every flagged entry links directly to the official publisher retraction notice DOI and a 1-click PubPeer search so you can confirm post-publication commentary before revising your draft.</p>
+        </div>
+      </details>
+
+      <div style="margin: 20px 0;">
+        <NextAuditStrip heading="Next Steps Before Submitting Your Manuscript" items={nextItems} />
+      </div>
+
+      <KitSubscribeCard
+        heading="Get New Paper-Audit Tools & Research Stacks"
+        description="Free browser integrity checkers, anti-hallucination prompts, and verified scientific AI workflows from Benchproof."
+        umamiEvent="newsletter-subscribe-retraction-check"
+      />
+    </div>
+  </div>
+
+  <script is:inline>
+    (function () {
+      var inputEl = document.getElementById('doi-input');
+      var counterEl = document.getElementById('doi-counter');
+      var auditBtn = document.getElementById('audit-btn');
+      var demoBtn = document.getElementById('demo-btn');
+      var clearBtn = document.getElementById('clear-btn');
+      var progressWrap = document.getElementById('progress-wrap');
+      var progressLabel = document.getElementById('progress-label');
+      var progressPct = document.getElementById('progress-pct');
+      var progressFill = document.getElementById('progress-fill');
+      var summarySection = document.getElementById('summary-section');
+      var resultsList = document.getElementById('results-list');
+      var exportCsvBtn = document.getElementById('export-csv-btn');
+
+      var statTotal = document.getElementById('stat-total');
+      var statRetracted = document.getElementById('stat-retracted');
+      var statConcern = document.getElementById('stat-concern');
+      var statClean = document.getElementById('stat-clean');
+
+      var lastResults = [];
+
+      var DEMO_TEXT = [
+        'Fassan M et al. (2011) PLOS ONE. https://doi.org/10.1371/journal.pone.0019771',
+        'Lesne S et al. (2006) Nature. https://doi.org/10.1038/nature04533',
+        'Jumper J et al. (2021) Nature. https://doi.org/10.1038/s41586-021-03819-2',
+        'Nuijten MB et al. (2016) Behavior Research Methods. 10.3758/s13428-015-0664-2'
+      ].join('\n');
+
+      function extractDOIs(raw) {
+        var regex = /10\.\d{4,9}\/[-._;()/:A-Za-z0-9]+/g;
+        var matches = raw.match(regex) || [];
+        var seen = Object.create(null);
+        var unique = [];
+        for (var i = 0; i < matches.length; i++) {
+          var clean = matches[i].replace(/[.,;:\]\)}>]+$/g, '');
+          var key = clean.toLowerCase();
+          if (!seen[key]) {
+            seen[key] = true;
+            unique.push(clean);
+          }
+          if (unique.length >= 50) break;
+        }
+        return unique;
+      }
+
+      function updateCounter() {
+        var dois = extractDOIs(inputEl.value);
+        counterEl.textContent = dois.length + (dois.length === 1 ? ' DOI detected' : ' DOIs detected') + (dois.length >= 50 ? ' (max 50)' : '');
+      }
+
+      function formatDateParts(dp) {
+        if (!dp || !dp[0] || !dp[0].length) return '';
+        var p = dp[0];
+        var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        if (p.length >= 3) return months[(p[1] || 1) - 1] + ' ' + p[2] + ', ' + p[0];
+        if (p.length === 2) return months[(p[1] || 1) - 1] + ' ' + p[0];
+        return String(p[0]);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function sleep(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
+
+      async function fetchCrossrefWithRetry(crUrl) {
+        for (var attempt = 0; attempt < 2; attempt++) {
+          try {
+            var r = await fetch(crUrl);
+            if (r.ok) {
+              var j = await r.json();
+              return j && j.message ? j.message : null;
+            }
+          } catch (e) {}
+          if (attempt === 0) await sleep(350);
+        }
+        return null;
+      }
+
+      async function checkSingleDOI(doi, oaMap) {
+        var encoded = encodeURIComponent(doi);
+        var crUrl = 'https://api.crossref.org/works/' + encoded + '?mailto=hello@benchproof.org';
+        var oaData = oaMap[doi.toLowerCase()] || null;
+        var crData = await fetchCrossrefWithRetry(crUrl);
+
+        if (!oaData) {
+          try {
+            var oaUrl = 'https://api.openalex.org/works/https://doi.org/' + encoded + '?select=id,doi,title,publication_year,cited_by_count,is_retracted,primary_location';
+            var oaResp = await fetch(oaUrl);
+            if (oaResp.ok) oaData = await oaResp.json();
+          } catch (e) {}
+        }
+
+        if (!crData && !oaData) {
+          return { doi: doi, status: 'unknown', title: 'DOI not found in Crossref or OpenAlex', journal: '', year: '', citations: null, noticeDoi: '', noticeDate: '', noticeSource: '' };
+        }
+
+        var title = (crData && crData.title && crData.title[0]) || (oaData && oaData.title) || 'Untitled work';
+        var journal = (crData && crData['container-title'] && crData['container-title'][0]) ||
+          (oaData && oaData.primary_location && oaData.primary_location.source && oaData.primary_location.source.display_name) || '';
+        var year = (oaData && oaData.publication_year) ||
+          (crData && crData.issued && crData.issued['date-parts'] && crData.issued['date-parts'][0] && crData.issued['date-parts'][0][0]) || '';
+        var citations = (crData && typeof crData['is-referenced-by-count'] === 'number')
+          ? crData['is-referenced-by-count']
+          : (oaData && typeof oaData.cited_by_count === 'number' ? oaData.cited_by_count : null);
+
+        var status = 'clean';
+        var noticeDoi = '';
+        var noticeDate = '';
+        var noticeSource = '';
+
+        var updates = (crData && Array.isArray(crData['updated-by'])) ? crData['updated-by'] : [];
+        for (var i = 0; i < updates.length; i++) {
+          var u = updates[i];
+          var utype = String(u.type || u.label || '').toLowerCase();
+          if (utype.indexOf('retract') !== -1) {
+            status = 'retracted';
+            noticeDoi = u.DOI || noticeDoi;
+            noticeDate = (u.updated && u.updated['date-parts']) ? formatDateParts(u.updated['date-parts']) : noticeDate;
+            if (u.source === 'retraction-watch') noticeSource = 'Crossref + Retraction Watch';
+            else if (noticeSource !== 'Crossref + Retraction Watch') noticeSource = 'Publisher Retraction Notice';
+          } else if (status !== 'retracted' && utype.indexOf('concern') !== -1) {
+            status = 'concern';
+            noticeDoi = u.DOI || noticeDoi;
+            noticeDate = (u.updated && u.updated['date-parts']) ? formatDateParts(u.updated['date-parts']) : noticeDate;
+            noticeSource = 'Expression of Concern';
+          }
+        }
+
+        if (oaData && oaData.is_retracted) {
+          status = 'retracted';
+          if (!noticeSource) noticeSource = 'OpenAlex Retraction Flag';
+        }
+        if (/^retracted\s*:/i.test(title)) {
+          status = 'retracted';
+          if (!noticeSource) noticeSource = 'Publisher Title Notice';
+        }
+
+        return { doi: doi, status: status, title: title, journal: journal, year: year, citations: citations, noticeDoi: noticeDoi, noticeDate: noticeDate, noticeSource: noticeSource };
+      }
+
+      function renderResults(results) {
+        var order = { retracted: 0, concern: 1, clean: 2, unknown: 3 };
+        results.sort(function (a, b) { return order[a.status] - order[b.status]; });
+
+        var nRetracted = 0, nConcern = 0, nClean = 0;
+        for (var i = 0; i < results.length; i++) {
+          if (results[i].status === 'retracted') nRetracted++;
+          else if (results[i].status === 'concern') nConcern++;
+          else if (results[i].status === 'clean') nClean++;
+        }
+
+        statTotal.textContent = String(results.length);
+        statRetracted.textContent = String(nRetracted);
+        statConcern.textContent = String(nConcern);
+        statClean.textContent = String(nClean);
+        summarySection.classList.add('visible');
+
+        var html = '';
+        for (var j = 0; j < results.length; j++) {
+          var r = results[j];
+          var cardCls = 'rc-result-card status-' + r.status;
+          var pillCls = 'rc-status-pill pill-' + r.status;
+          var pillText = r.status === 'retracted' ? 'RETRACTED'
+            : r.status === 'concern' ? 'EXPRESSION OF CONCERN'
+            : r.status === 'clean' ? 'NO RETRACTION FOUND'
+            : 'NOT FOUND';
+
+          var metaParts = [];
+          if (r.journal) metaParts.push(r.journal);
+          if (r.year) metaParts.push(String(r.year));
+          if (r.citations !== null) metaParts.push(r.citations.toLocaleString() + ' citations');
+
+          var alertHtml = '';
+          if (r.status === 'retracted' || r.status === 'concern') {
+            var pieces = [];
+            if (r.noticeDate) pieces.push('Flagged ' + r.noticeDate);
+            if (r.noticeSource) pieces.push('Source: ' + r.noticeSource);
+            alertHtml = '<div class="rc-alert">' + escapeHtml(pieces.join(' | ')) + '</div>';
+          }
+
+          var noticeBtn = r.noticeDoi
+            ? '<a class="rc-chip-link chip-danger" href="https://doi.org/' + encodeURIComponent(r.noticeDoi) + '" target="_blank" rel="noopener noreferrer">Official Notice &rarr;</a>'
+            : '';
+
+          html += '<article class="' + cardCls + '">' +
+            '<div class="rc-res-top">' +
+              '<span class="' + pillCls + '">' + pillText + '</span>' +
+              '<span class="rc-res-doi">DOI: ' + escapeHtml(r.doi) + '</span>' +
+            '</div>' +
+            '<h3 class="rc-res-title">' + escapeHtml(r.title) + '</h3>' +
+            (metaParts.length ? '<div class="rc-res-meta">' + escapeHtml(metaParts.join(' · ')) + '</div>' : '') +
+            alertHtml +
+            '<div class="rc-res-links">' +
+              noticeBtn +
+              '<a class="rc-chip-link" href="https://pubpeer.com/search?q=' + encodeURIComponent(r.doi) + '" target="_blank" rel="noopener noreferrer">Check PubPeer &rarr;</a>' +
+              '<a class="rc-chip-link" href="https://doi.org/' + encodeURIComponent(r.doi) + '" target="_blank" rel="noopener noreferrer">Open Paper &rarr;</a>' +
+            '</div>' +
+          '</article>';
+        }
+        resultsList.innerHTML = html;
+      }
+
+      async function runAudit() {
+        var dois = extractDOIs(inputEl.value);
+        if (!dois.length) {
+          counterEl.textContent = 'Paste at least 1 valid DOI (e.g. 10.1371/journal.pone.0019771)';
+          inputEl.focus();
+          return;
+        }
+        auditBtn.disabled = true;
+        auditBtn.textContent = 'Auditing...';
+        progressWrap.classList.add('visible');
+        progressFill.style.width = '8%';
+        progressPct.textContent = '0 / ' + dois.length;
+        progressLabel.textContent = 'Querying Crossref, Retraction Watch & OpenAlex...';
+
+        var oaMap = Object.create(null);
+        try {
+          var filterVal = dois.map(function (d) { return 'https://doi.org/' + d; }).join('|');
+          var bulkUrl = 'https://api.openalex.org/works?filter=doi:' + encodeURIComponent(filterVal) + '&per-page=50&select=id,doi,title,publication_year,cited_by_count,is_retracted,primary_location';
+          var bulkResp = await fetch(bulkUrl);
+          if (bulkResp.ok) {
+            var bulkJson = await bulkResp.json();
+            var items = bulkJson && Array.isArray(bulkJson.results) ? bulkJson.results : [];
+            for (var m = 0; m < items.length; m++) {
+              if (items[m].doi) {
+                oaMap[items[m].doi.replace(/^https?:\/\/doi\.org\//i, '').toLowerCase()] = items[m];
+              }
+            }
+          }
+        } catch (e) {}
+
+        var results = [];
+        var done = 0;
+        var batchSize = 2;
+        for (var i = 0; i < dois.length; i += batchSize) {
+          var chunk = dois.slice(i, i + batchSize);
+          var chunkRes = await Promise.all(chunk.map(function (d) { return checkSingleDOI(d, oaMap); }));
+          for (var k = 0; k < chunkRes.length; k++) results.push(chunkRes[k]);
+          done += chunk.length;
+          progressPct.textContent = done + ' / ' + dois.length;
+          progressFill.style.width = Math.round((done / dois.length) * 100) + '%';
+          if (i + batchSize < dois.length) await sleep(180);
+        }
+
+        lastResults = results;
+        renderResults(results);
+        progressLabel.textContent = 'Audit complete.';
+        auditBtn.disabled = false;
+        auditBtn.textContent = 'Audit References';
+      }
+
+      function exportCsv() {
+        if (!lastResults.length) return;
+        var rows = [['DOI', 'Status', 'Title', 'Journal', 'Year', 'Citations', 'Notice Date', 'Notice DOI', 'Source']];
+        for (var i = 0; i < lastResults.length; i++) {
+          var r = lastResults[i];
+          rows.push([r.doi, r.status.toUpperCase(), r.title, r.journal, r.year, r.citations === null ? '' : r.citations, r.noticeDate, r.noticeDoi, r.noticeSource]);
+        }
+        var csv = rows.map(function (row) {
+          return row.map(function (cell) { return '"' + String(cell || '').replace(/"/g, '""') + '"'; }).join(',');
+        }).join('\n');
+        var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'benchproof-retraction-audit.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      inputEl.addEventListener('input', updateCounter);
+      auditBtn.addEventListener('click', runAudit);
+      demoBtn.addEventListener('click', function () { inputEl.value = DEMO_TEXT; updateCounter(); runAudit(); });
+      clearBtn.addEventListener('click', function () {
+        inputEl.value = '';
+        updateCounter();
+        summarySection.classList.remove('visible');
+        progressWrap.classList.remove('visible');
+        resultsList.innerHTML = '';
+        lastResults = [];
+      });
+      exportCsvBtn.addEventListener('click', exportCsv);
+
+      if (window.location.search.indexOf('demo=1') !== -1) {
+        inputEl.value = DEMO_TEXT;
+        updateCounter();
+        runAudit();
+      }
+    })();
+  </script>
+</BaseLayout>
+
+<style is:global>
+  .page-retraction .rc-panel { margin-bottom: 18px; }
+  .page-retraction .rc-input-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .page-retraction .rc-input-label { font-size: 0.88rem; font-weight: 600; color: var(--text-primary); }
+  .page-retraction .rc-doi-counter { font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-muted); background: var(--surface-elevated); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+  .page-retraction .rc-textarea { width: 100%; min-height: 140px; padding: 13px 14px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text-primary); font-family: var(--font-mono); font-size: 0.82rem; line-height: 1.55; resize: vertical; outline: none; }
+  .page-retraction .rc-textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .page-retraction .rc-action-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+  .page-retraction .rc-btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .page-retraction .rc-privacy-note { font-size: 0.78rem; color: var(--text-muted); }
+
+  .page-retraction .rc-progress-wrap { display: none; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+  .page-retraction .rc-progress-wrap.visible { display: block; }
+  .page-retraction .rc-progress-text { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 6px; }
+  .page-retraction .rc-progress-track { height: 7px; border-radius: 999px; background: var(--surface-elevated); overflow: hidden; }
+  .page-retraction .rc-progress-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 999px; transition: width 180ms ease; }
+
+  .page-retraction .rc-summary-section { display: none; margin-bottom: 18px; }
+  .page-retraction .rc-summary-section.visible { display: block; }
+  .page-retraction .rc-summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+  @media (max-width: 560px) { .page-retraction .rc-summary-grid { grid-template-columns: repeat(2, 1fr); } }
+  .page-retraction .rc-stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+  .page-retraction .rc-stat-label { font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+  .page-retraction .rc-stat-val { font-family: var(--font-mono); font-size: 1.55rem; font-weight: 700; color: var(--text-primary); margin-top: 2px; }
+  .page-retraction .rc-stat-danger { background: var(--danger-soft); border-color: var(--danger-border); }
+  .page-retraction .rc-stat-danger .rc-stat-val { color: var(--danger); }
+  .page-retraction .rc-stat-amber { background: var(--amber-soft); border-color: var(--amber-border); }
+  .page-retraction .rc-stat-amber .rc-stat-val { color: var(--amber); }
+  .page-retraction .rc-stat-clean { background: var(--emerald-soft); border-color: var(--emerald-border); }
+  .page-retraction .rc-stat-clean .rc-stat-val { color: var(--emerald); }
+
+  .page-retraction .rc-results-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .page-retraction .rc-results-title { font-size: 0.9rem; font-weight: 700; color: var(--text-primary); }
+  .page-retraction .rc-results-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .page-retraction .rc-result-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 15px 16px; display: flex; flex-direction: column; gap: 7px; }
+  .page-retraction .rc-result-card.status-retracted { border-left: 4px solid var(--danger-strong); background: var(--danger-soft); border-color: var(--danger-border); }
+  .page-retraction .rc-result-card.status-concern { border-left: 4px solid var(--amber); background: var(--amber-soft); border-color: var(--amber-border); }
+  .page-retraction .rc-result-card.status-clean { border-left: 4px solid var(--emerald); }
+  .page-retraction .rc-res-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .page-retraction .rc-status-pill { font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+  .page-retraction .pill-retracted { background: var(--danger-strong); color: #FFFFFF; }
+  .page-retraction .pill-concern { background: var(--amber); color: #FFFFFF; }
+  .page-retraction .pill-clean { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border); }
+  .page-retraction .pill-unknown { background: var(--surface-elevated); color: var(--text-muted); border: 1px solid var(--border-strong); }
+  .page-retraction .rc-res-doi { font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-muted); }
+  .page-retraction .rc-res-title { font-size: 0.96rem; font-weight: 600; color: var(--text-primary); line-height: 1.35; }
+  .page-retraction .rc-res-meta { font-size: 0.82rem; color: var(--text-secondary); }
+  .page-retraction .rc-alert { font-family: var(--font-mono); font-size: 0.76rem; font-weight: 600; color: var(--danger); }
+  .page-retraction .rc-res-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+  .page-retraction .rc-chip-link { font-family: var(--font-mono); font-size: 0.74rem; font-weight: 600; text-decoration: none; padding: 5px 10px; border-radius: 7px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-secondary); }
+  .page-retraction .rc-chip-link:hover { border-color: var(--accent); color: var(--accent); }
+  .page-retraction .rc-chip-link.chip-danger { background: var(--danger-strong); border-color: var(--danger-strong); color: #FFFFFF; }
+
+  .page-retraction .rc-faq { margin-bottom: 18px; }
+  .page-retraction .rc-faq summary { cursor: pointer; font-weight: 600; font-size: 0.92rem; color: var(--text-primary); }
+  .page-retraction .rc-faq-body { margin-top: 10px; font-size: 0.87rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 8px; }
+</style>
