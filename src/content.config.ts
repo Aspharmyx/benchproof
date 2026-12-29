@@ -22,6 +22,8 @@ const cases = defineCollection({
     summary: z.string(),
     featured: z.boolean().default(true),
     publishDate: z.string(),
+    inlineWidget: z.enum(['blot-splice-scanner']).optional(),
+    ogImage: z.string().optional(),
   }),
 });
 

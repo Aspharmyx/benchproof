@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import KitSubscribeCard from '../components/KitSubscribeCard.astro';
+import ContextualKitBanner from '../components/ContextualKitBanner.astro';
 
 const howToSchema = {
   '@context': 'https://schema.org',
@@ -17,6 +18,7 @@ const howToSchema = {
   title="5-Minute Pre-Submission Manuscript Integrity Checklist | Benchproof"
   description="Interactive 9-point scientific pre-submission audit checklist: catch retracted citations, impossible p-values, duplicated figures, delisted journals, and AI hallucinations before Reviewer 2 does. Printable 1-page lab PDF."
   canonicalPath="/checklist/"
+  ogImage="https://benchproof.org/og/og-checklist.png"
   jsonLd={howToSchema}
   activeNav="checklist"
 >
@@ -36,9 +38,14 @@ const howToSchema = {
             Run these 9 verification checks before submitting a manuscript, thesis, or R&amp;D dossier. Progress saves locally in your browser, and you can print a clean 1-page PDF for your lab notebook.
           </p>
         </div>
-        <button type="button" class="bp-btn bp-btn-primary no-print" id="print-sop-btn" data-umami-event="checklist-print-pdf">
-          Print / Save Lab PDF
-        </button>
+        <div class="cl-head-actions no-print">
+          <button type="button" class="bp-btn bp-btn-soft" id="copy-signoff-btn-top" data-copy-signoff data-umami-event="copy-lab-summary-checklist">
+            Copy Lab Sign-Off Summary
+          </button>
+          <button type="button" class="bp-btn bp-btn-primary" id="print-sop-btn" data-print-sop data-umami-event="checklist-print-pdf">
+            Print / Save Lab PDF
+          </button>
+        </div>
       </header>
 
       <section class="bp-card cl-progress" aria-live="polite">
@@ -153,11 +160,36 @@ const howToSchema = {
         </label>
       </div>
 
-      <KitSubscribeCard
-        heading="Get New Pre-Submission Tools & Lab Automation Templates"
-        description="Subscribe free for new browser-side audit tools, n8n literature workflows, and early access to the Benchproof Research & R&D Workflow Kit."
-        umamiEvent="newsletter-subscribe-checklist"
+      <div class="bp-card cl-signoff-bar no-print">
+        <div class="cl-signoff-meta">
+          <span class="font-mono cl-signoff-pill" id="signoff-status-pill">0 / 9 checks completed</span>
+          <span class="cl-signoff-hint">Copy clean plain-text sign-off for Slack, Teams, lab notebook, or PI email.</span>
+        </div>
+        <div class="cl-signoff-btns">
+          <button type="button" class="bp-btn bp-btn-soft" id="copy-signoff-btn-bottom" data-copy-signoff data-umami-event="copy-lab-summary-checklist">
+            Copy Lab Sign-Off Summary
+          </button>
+          <button type="button" class="bp-btn bp-btn-primary" id="print-sop-btn-bottom" data-print-sop data-umami-event="checklist-print-pdf">
+            Print / Save Lab PDF
+          </button>
+        </div>
+      </div>
+
+      <ContextualKitBanner
+        id="post-checklist-kit"
+        eyebrow="Lab Audit In Progress"
+        message="Audit underway (5/9 verified). Want our 1-page printable Lab SOP and alerts when we ship Browser Statcheck?"
+        buttonLabel="Get Lab SOP"
+        umamiEvent="newsletter-subscribe-post-checklist"
       />
+
+      <div id="checklist-default-kit">
+        <KitSubscribeCard
+          heading="Get New Pre-Submission Tools & Lab Automation Templates"
+          description="Subscribe free for new browser-side audit tools, n8n literature workflows, and early access to the Benchproof Research & R&D Workflow Kit."
+          umamiEvent="newsletter-subscribe-checklist"
+        />
+      </div>
     </div>
   </div>
 
@@ -168,10 +200,35 @@ const howToSchema = {
       var countEl = document.getElementById('progress-count');
       var fillEl = document.getElementById('progress-fill');
       var resetBtn = document.getElementById('reset-btn');
-      var printBtn = document.getElementById('print-sop-btn');
+      var printBtns = Array.prototype.slice.call(document.querySelectorAll('[data-print-sop]'));
+      var copyBtns = Array.prototype.slice.call(document.querySelectorAll('[data-copy-signoff]'));
+      var signoffPill = document.getElementById('signoff-status-pill');
+      var postChecklistKit = document.getElementById('post-checklist-kit');
+      var defaultChecklistKit = document.getElementById('checklist-default-kit');
 
       function loadState() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
       function saveState(st) { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+
+      function syncContextualKit(done) {
+        if (!postChecklistKit) return;
+        var dismissed = postChecklistKit.getAttribute('data-dismissed') === 'true';
+        if (done >= 5 && !dismissed) {
+          var msgEl = postChecklistKit.querySelector('.bp-ctx-kit-msg');
+          if (msgEl) {
+            msgEl.textContent = (done === inputs.length
+              ? 'All ' + done + '/' + inputs.length + ' checks verified.'
+              : done + '/' + inputs.length + ' checks verified.') +
+              ' Want our 1-page printable Lab SOP and alerts when we ship Browser Statcheck?';
+          }
+          postChecklistKit.hidden = false;
+          postChecklistKit.classList.add('visible');
+          if (defaultChecklistKit) defaultChecklistKit.hidden = true;
+        } else {
+          postChecklistKit.hidden = true;
+          postChecklistKit.classList.remove('visible');
+          if (defaultChecklistKit) defaultChecklistKit.hidden = false;
+        }
+      }
 
       function renderProgress() {
         var done = 0;
@@ -181,8 +238,75 @@ const howToSchema = {
           else { item.classList.remove('checked'); }
         });
         countEl.textContent = done + ' / ' + inputs.length + ' verified';
+        if (signoffPill) signoffPill.textContent = done + ' / ' + inputs.length + ' checks completed';
         fillEl.style.width = Math.round((done / inputs.length) * 100) + '%';
         fillEl.classList.toggle('done', done === inputs.length);
+        syncContextualKit(done);
+      }
+
+      function buildSignOffText() {
+        var done = 0;
+        var completed = [];
+        var remaining = [];
+        inputs.forEach(function (inp) {
+          var item = inp.closest('.cl-item');
+          var numEl = item ? item.querySelector('.cl-num') : null;
+          var titleEl = item ? item.querySelector('.cl-title') : null;
+          var label = (numEl ? numEl.textContent.trim() + '. ' : '') + (titleEl ? titleEl.textContent.trim() : '');
+          if (inp.checked) { done++; completed.push('[x] ' + label); }
+          else { remaining.push('[ ] ' + label); }
+        });
+        var today = new Date().toISOString().slice(0, 10);
+        var lines = [
+          'Benchproof Pre-Submission Integrity Sign-Off (' + today + ')',
+          done + '/' + inputs.length + ' Pre-Submission Integrity Checks completed'
+        ];
+        if (completed.length > 0) {
+          lines.push('', 'Completed checks:');
+          completed.forEach(function (line) { lines.push(line); });
+        }
+        if (remaining.length > 0) {
+          lines.push('', 'Remaining checks:');
+          remaining.forEach(function (line) { lines.push(line); });
+        }
+        lines.push('', 'Checklist SOP: https://benchproof.org/checklist/');
+        return lines.join('\n');
+      }
+
+      function copyTextToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).catch(function () {
+            return fallbackCopy(text);
+          });
+        }
+        return Promise.resolve(fallbackCopy(text));
+      }
+
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      var copyTimers = new WeakMap();
+      function handleCopySignOff(btn) {
+        var summary = buildSignOffText();
+        copyTextToClipboard(summary).then(function () {
+          btn.textContent = 'Copied Sign-Off Summary!';
+          btn.classList.add('bp-btn-copied');
+          var prev = copyTimers.get(btn);
+          if (prev) clearTimeout(prev);
+          copyTimers.set(btn, setTimeout(function () {
+            btn.textContent = 'Copy Lab Sign-Off Summary';
+            btn.classList.remove('bp-btn-copied');
+          }, 2200));
+        });
       }
 
       var state = loadState();
@@ -192,7 +316,13 @@ const howToSchema = {
         inp.addEventListener('change', function () { state[id] = inp.checked; saveState(state); renderProgress(); });
       });
       resetBtn.addEventListener('click', function () { state = {}; saveState(state); inputs.forEach(function (i) { i.checked = false; }); renderProgress(); });
-      printBtn.addEventListener('click', function () { window.print(); });
+      printBtns.forEach(function (btn) { btn.addEventListener('click', function () { window.print(); }); });
+      copyBtns.forEach(function (btn) { btn.addEventListener('click', function () { handleCopySignOff(btn); }); });
+      if (postChecklistKit) {
+        postChecklistKit.addEventListener('bp-ctx-dismissed', function () {
+          if (defaultChecklistKit) defaultChecklistKit.hidden = false;
+        });
+      }
       renderProgress();
     })();
   </script>
@@ -200,6 +330,12 @@ const howToSchema = {
 
 <style is:global>
   .page-checklist .cl-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; }
+  .page-checklist .cl-head-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .page-checklist .cl-signoff-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 18px; margin-bottom: 18px; }
+  .page-checklist .cl-signoff-meta { display: flex; flex-direction: column; gap: 4px; }
+  .page-checklist .cl-signoff-pill { font-size: 0.84rem; font-weight: 700; color: var(--accent); }
+  .page-checklist .cl-signoff-hint { font-size: 0.8rem; color: var(--text-muted); }
+  .page-checklist .cl-signoff-btns { display: flex; flex-wrap: wrap; gap: 8px; }
   .page-checklist .cl-progress { margin-bottom: 18px; padding: 15px 18px; }
   .page-checklist .cl-prog-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
   .page-checklist .cl-prog-lbl { font-size: 0.88rem; font-weight: 600; color: var(--text-primary); }

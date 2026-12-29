@@ -17,6 +17,7 @@ toolLabel: "Slide the Live Contrast Beam on This Blot"
 summary: "At default brightness Figure 2B looked clean, yet stretching levels 205 to 230 exposed a sharp rectangular splice box around CA IX lane 2 over the matching CA II membrane."
 featured: true
 publishDate: "2026-12-28"
+inlineWidget: "blot-splice-scanner"
 ---
 
 ## What Happened

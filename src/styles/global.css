@@ -505,6 +505,138 @@ html[data-theme="dark"] .bp-kit-submit {
   font-weight: 500;
 }
 
+/* Contextual Post-Action Kit Band (Zero Gatekeeping) */
+.bp-ctx-kit {
+  position: relative;
+  border-radius: var(--radius-card);
+  background: var(--surface-featured);
+  border: 1px solid var(--accent-border);
+  border-left: 3px solid var(--accent);
+  padding: 16px 38px 16px 18px;
+  box-shadow: var(--shadow-xs);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  align-items: center;
+  margin: 14px 0 18px;
+}
+
+.bp-ctx-kit[hidden] {
+  display: none;
+}
+
+.bp-ctx-kit.visible {
+  animation: bpCtxReveal 220ms ease-out;
+}
+
+@keyframes bpCtxReveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (min-width: 760px) {
+  .bp-ctx-kit {
+    grid-template-columns: 1.15fr 1fr;
+    gap: 20px;
+    padding: 16px 40px 16px 20px;
+  }
+}
+
+.bp-ctx-kit-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+
+.bp-ctx-kit-close:hover {
+  color: var(--text-primary);
+  background: var(--surface);
+  border-color: var(--border-strong);
+}
+
+.bp-ctx-kit-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--emerald);
+  margin-bottom: 5px;
+}
+
+.bp-ctx-kit-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--emerald);
+  flex-shrink: 0;
+}
+
+.bp-ctx-kit-msg {
+  font-size: 0.89rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.45;
+}
+
+.bp-ctx-kit-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (min-width: 460px) {
+  .bp-ctx-kit-row {
+    flex-direction: row;
+  }
+}
+
+.bp-ctx-kit-input {
+  min-height: 38px;
+  padding: 7px 12px;
+  font-size: 0.86rem;
+}
+
+.bp-ctx-kit-submit {
+  min-height: 38px;
+  padding: 7px 15px;
+  font-size: 0.84rem;
+}
+
+.bp-ctx-kit-note {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+
+.bp-btn-copied {
+  border-color: var(--emerald-border) !important;
+  background: var(--emerald-soft) !important;
+  color: var(--emerald) !important;
+}
+
 /* Shared Next-Step Audit Strip */
 .bp-next-strip {
   background: var(--surface);

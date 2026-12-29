@@ -1,0 +1,99 @@
+---
+interface Props {
+  id: string;
+  eyebrow?: string;
+  message: string;
+  subnote?: string;
+  buttonLabel?: string;
+  umamiEvent: string;
+}
+
+const {
+  id,
+  eyebrow = 'Free Lab Dispatch',
+  message,
+  subnote = 'Double opt-in · 100% free tools · Unsubscribe in 1 click.',
+  buttonLabel = 'Send Me the SOP',
+  umamiEvent,
+} = Astro.props;
+---
+
+<aside
+  id={id}
+  class="bp-ctx-kit no-print"
+  aria-label="Optional Lab SOP newsletter signup"
+  hidden
+>
+  <button
+    type="button"
+    class="bp-ctx-kit-close"
+    aria-label="Dismiss signup notice"
+    data-ctx-dismiss={id}
+  >
+    &times;
+  </button>
+
+  <div class="bp-ctx-kit-copy">
+    <span class="bp-ctx-kit-tag">
+      <span class="bp-ctx-kit-dot"></span>
+      {eyebrow}
+    </span>
+    <p class="bp-ctx-kit-msg">{message}</p>
+  </div>
+
+  <div class="bp-ctx-kit-action">
+    <form
+      action="https://app.kit.com/forms/10338399/subscriptions"
+      class="seva-form formkit-form bp-kit-form bp-ctx-kit-form"
+      method="post"
+      data-sv-form="10338399"
+      data-uid="b3654ef6fe"
+      data-format="inline"
+      data-version="5"
+      data-options='{"settings":{"after_subscribe":{"action":"message","success_message":"Success! Check your inbox to confirm your subscription.","redirect_url":""},"analytics":{"google":null,"fathom":null,"facebook":null,"segment":null,"pinterest":null,"sparkloop":null,"googletagmanager":null},"modal":{"trigger":"timer","scroll_percentage":null,"timer":5,"devices":"all","show_once_every":15},"powered_by":{"show":false,"url":"https://kit.com/features/forms"},"recaptcha":{"enabled":true},"return_visitor":{"action":"show","custom_content":""},"slide_in":{"display_in":"bottom_right","trigger":"timer","scroll_percentage":null,"timer":5,"devices":"all","show_once_every":15},"sticky_bar":{"display_in":"top","trigger":"timer","scroll_percentage":null,"timer":5,"devices":"all","show_once_every":15}},"version":"5"}'
+    >
+      <div data-style="clean">
+        <ul class="formkit-alert formkit-alert-error" data-element="errors" data-group="alert"></ul>
+        <div data-element="fields" data-stacked="false" class="seva-fields formkit-fields bp-ctx-kit-row">
+          <input
+            class="formkit-input bp-kit-input bp-ctx-kit-input"
+            name="email_address"
+            aria-label="Email address"
+            placeholder="you@lab.edu"
+            required
+            type="email"
+            autocomplete="email"
+          />
+          <button
+            type="submit"
+            data-element="submit"
+            class="formkit-submit bp-kit-submit bp-ctx-kit-submit"
+            data-umami-event={umamiEvent}
+          >
+            <span>{buttonLabel}</span>
+          </button>
+        </div>
+      </div>
+    </form>
+    <p class="bp-ctx-kit-note">{subnote}</p>
+  </div>
+</aside>
+
+<script is:inline>
+  (function () {
+    if (window.__bpCtxKitDismissBound) return;
+    window.__bpCtxKitDismissBound = true;
+    document.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('[data-ctx-dismiss]') : null;
+      if (!btn) return;
+      var targetId = btn.getAttribute('data-ctx-dismiss');
+      var el = targetId ? document.getElementById(targetId) : null;
+      if (el) {
+        el.setAttribute('data-dismissed', 'true');
+        el.classList.remove('visible');
+        el.hidden = true;
+        el.dispatchEvent(new CustomEvent('bp-ctx-dismissed', { bubbles: true }));
+      }
+    });
+  })();
+</script>

@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import NextAuditStrip from '../components/NextAuditStrip.astro';
 import KitSubscribeCard from '../components/KitSubscribeCard.astro';
+import ContextualKitBanner from '../components/ContextualKitBanner.astro';
 
 const schemas = [
   {
@@ -74,6 +75,7 @@ const nextItems = [
   title="Free Bulk Reference Retraction Checker | Benchproof"
   description="Paste any DOI or your entire manuscript reference list (up to 50 DOIs) to flag retracted papers and expressions of concern live via Crossref, Retraction Watch, and OpenAlex. 100% browser-side, zero signup."
   canonicalPath="/retraction-check/"
+  ogImage="https://benchproof.org/og/og-retraction-check.png"
   jsonLd={schemas}
   activeNav="tools"
 >
@@ -153,11 +155,24 @@ const nextItems = [
           </div>
         </div>
 
+        <ContextualKitBanner
+          id="post-retraction-kit"
+          eyebrow="Audit Complete"
+          message="Audit complete. Want our 1-page printable Lab SOP and alerts when we ship Browser Statcheck?"
+          buttonLabel="Get Lab SOP"
+          umamiEvent="newsletter-subscribe-post-retraction"
+        />
+
         <div class="rc-results-toolbar">
           <span class="rc-results-title">Audit Results (Flagged Papers First)</span>
-          <button type="button" class="bp-btn" id="export-csv-btn" data-umami-event="export-retraction-csv">
-            Export CSV Audit Log
-          </button>
+          <div class="rc-toolbar-actions">
+            <button type="button" class="bp-btn bp-btn-soft" id="copy-summary-btn" data-umami-event="copy-lab-summary-retraction">
+              Copy Lab Summary
+            </button>
+            <button type="button" class="bp-btn" id="export-csv-btn" data-umami-event="export-retraction-csv">
+              Export CSV Audit Log
+            </button>
+          </div>
         </div>
 
         <div class="rc-results-list" id="results-list"></div>
@@ -196,7 +211,9 @@ const nextItems = [
       var progressFill = document.getElementById('progress-fill');
       var summarySection = document.getElementById('summary-section');
       var resultsList = document.getElementById('results-list');
+      var copySummaryBtn = document.getElementById('copy-summary-btn');
       var exportCsvBtn = document.getElementById('export-csv-btn');
+      var postKitBanner = document.getElementById('post-retraction-kit');
 
       var statTotal = document.getElementById('stat-total');
       var statRetracted = document.getElementById('stat-retracted');
@@ -432,9 +449,90 @@ const nextItems = [
 
         lastResults = results;
         renderResults(results);
+        if (postKitBanner && postKitBanner.getAttribute('data-dismissed') !== 'true') {
+          postKitBanner.hidden = false;
+          postKitBanner.classList.add('visible');
+        }
         progressLabel.textContent = 'Audit complete.';
         auditBtn.disabled = false;
         auditBtn.textContent = 'Audit References';
+      }
+
+      function buildLabSummaryText(results) {
+        var nRetracted = 0, nConcern = 0, nClean = 0, nUnknown = 0;
+        var flagged = [];
+        for (var i = 0; i < results.length; i++) {
+          var r = results[i];
+          if (r.status === 'retracted') { nRetracted++; flagged.push(r); }
+          else if (r.status === 'concern') { nConcern++; flagged.push(r); }
+          else if (r.status === 'clean') nClean++;
+          else nUnknown++;
+        }
+        var today = new Date().toISOString().slice(0, 10);
+        var counts = 'Checked: ' + results.length + (results.length === 1 ? ' DOI' : ' DOIs') +
+          ' | Retracted: ' + nRetracted +
+          ' | Expressions of Concern: ' + nConcern +
+          ' | Clean: ' + nClean +
+          (nUnknown > 0 ? ' | Not Found: ' + nUnknown : '');
+
+        var lines = [
+          'Benchproof Reference Audit Summary (' + today + ')',
+          counts
+        ];
+
+        if (flagged.length > 0) {
+          lines.push('Flagged DOIs:');
+          var limit = Math.min(flagged.length, 10);
+          for (var j = 0; j < limit; j++) {
+            var item = flagged[j];
+            var tag = item.status === 'retracted' ? 'RETRACTED' : 'CONCERN';
+            var refMeta = [item.journal, item.year].filter(Boolean).join(', ');
+            lines.push('- [' + tag + '] ' + item.doi + (refMeta ? ' (' + refMeta + ')' : ''));
+          }
+          if (flagged.length > limit) {
+            lines.push('- ... and ' + (flagged.length - limit) + ' more flagged entries (see CSV export)');
+          }
+        } else {
+          lines.push('Flagged DOIs: None (all checked DOIs clear)');
+        }
+        lines.push('Verified via https://benchproof.org/retraction-check/');
+        return lines.join('\n');
+      }
+
+      function copyTextToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).catch(function () {
+            return fallbackCopy(text);
+          });
+        }
+        return Promise.resolve(fallbackCopy(text));
+      }
+
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      var copyResetTimer = null;
+      function copyLabSummary() {
+        if (!lastResults.length) return;
+        var summary = buildLabSummaryText(lastResults);
+        copyTextToClipboard(summary).then(function () {
+          copySummaryBtn.textContent = 'Copied Lab Summary!';
+          copySummaryBtn.classList.add('bp-btn-copied');
+          if (copyResetTimer) clearTimeout(copyResetTimer);
+          copyResetTimer = setTimeout(function () {
+            copySummaryBtn.textContent = 'Copy Lab Summary';
+            copySummaryBtn.classList.remove('bp-btn-copied');
+          }, 2200);
+        });
       }
 
       function exportCsv() {
@@ -466,9 +564,14 @@ const nextItems = [
         updateCounter();
         summarySection.classList.remove('visible');
         progressWrap.classList.remove('visible');
+        if (postKitBanner) {
+          postKitBanner.hidden = true;
+          postKitBanner.classList.remove('visible');
+        }
         resultsList.innerHTML = '';
         lastResults = [];
       });
+      copySummaryBtn.addEventListener('click', copyLabSummary);
       exportCsvBtn.addEventListener('click', exportCsv);
 
       if (window.location.search.indexOf('demo=1') !== -1) {
@@ -512,6 +615,7 @@ const nextItems = [
   .page-retraction .rc-stat-clean .rc-stat-val { color: var(--emerald); }
 
   .page-retraction .rc-results-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .page-retraction .rc-toolbar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
   .page-retraction .rc-results-title { font-size: 0.9rem; font-weight: 700; color: var(--text-primary); }
   .page-retraction .rc-results-list { display: flex; flex-direction: column; gap: 10px; }
 

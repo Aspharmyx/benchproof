@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import NextAuditStrip from '../components/NextAuditStrip.astro';
 import KitSubscribeCard from '../components/KitSubscribeCard.astro';
+import ContextualKitBanner from '../components/ContextualKitBanner.astro';
 
 const schemas = [
   {
@@ -59,6 +60,7 @@ const nextItems = [
   title="Free Figure & Gel Pre-Submission Inspector | Benchproof"
   description="Inspect Western blots, gels, microscopy panels, and multi-panel figures before journal AI screening does. Live contrast/levels scanner and flip/rotate panel overlap check. 100% browser-side, zero upload."
   canonicalPath="/figure-check/"
+  ogImage="https://benchproof.org/og/og-figure-check.png"
   jsonLd={schemas}
   activeNav="figure"
 >
@@ -222,6 +224,14 @@ const nextItems = [
         </div>
       </section>
 
+      <ContextualKitBanner
+        id="post-figure-kit"
+        eyebrow="Figure Audit Active"
+        message="Audit underway. Want our 1-page printable Lab SOP and alerts when we ship Browser Statcheck?"
+        buttonLabel="Get Lab SOP"
+        umamiEvent="newsletter-subscribe-post-figure"
+      />
+
       <details class="bp-card fg-faq">
         <summary>Why run a local contrast and overlap check before submitting a paper?</summary>
         <div class="fg-faq-body">
@@ -248,7 +258,16 @@ const nextItems = [
       var tabOverlap = document.getElementById('tab-btn-overlap');
       var paneScan = document.getElementById('pane-scan');
       var paneOverlap = document.getElementById('pane-overlap');
+      var postFigureKit = document.getElementById('post-figure-kit');
+      var figureKitRevealed = false;
       var overlapInitialized = false;
+
+      function revealFigureKit() {
+        if (figureKitRevealed || !postFigureKit || postFigureKit.getAttribute('data-dismissed') === 'true') return;
+        figureKitRevealed = true;
+        postFigureKit.hidden = false;
+        postFigureKit.classList.add('visible');
+      }
 
       function switchTab(which) {
         var isScan = which === 'scan';
@@ -437,6 +456,7 @@ const nextItems = [
 
       presetChips.forEach(function (chip) {
         chip.addEventListener('click', function () {
+          revealFigureKit();
           var p = chip.getAttribute('data-preset');
           setActivePreset(p);
           if (p === 'blot-bg') { lowSlider.value = 205; highSlider.value = 230; }
@@ -450,6 +470,7 @@ const nextItems = [
       });
 
       lowSlider.addEventListener('input', function () {
+        revealFigureKit();
         if (parseInt(lowSlider.value, 10) >= parseInt(highSlider.value, 10)) {
           highSlider.value = Math.min(255, parseInt(lowSlider.value, 10) + 2);
           highValEl.textContent = highSlider.value;
@@ -457,14 +478,15 @@ const nextItems = [
         lowValEl.textContent = lowSlider.value; setActivePreset(''); computeProcessedScan();
       });
       highSlider.addEventListener('input', function () {
+        revealFigureKit();
         if (parseInt(highSlider.value, 10) <= parseInt(lowSlider.value, 10)) {
           lowSlider.value = Math.max(0, parseInt(highSlider.value, 10) - 2);
           lowValEl.textContent = lowSlider.value;
         }
         highValEl.textContent = highSlider.value; setActivePreset(''); computeProcessedScan();
       });
-      scanModeEl.addEventListener('change', computeProcessedScan);
-      beamSlider.addEventListener('input', function () { beamPos = parseInt(beamSlider.value, 10) / 100; beamValEl.textContent = beamSlider.value + '%'; renderScanFrame(); });
+      scanModeEl.addEventListener('change', function () { revealFigureKit(); computeProcessedScan(); });
+      beamSlider.addEventListener('input', function () { revealFigureKit(); beamPos = parseInt(beamSlider.value, 10) / 100; beamValEl.textContent = beamSlider.value + '%'; renderScanFrame(); });
 
       var isDraggingScan = false;
       function updateScanBeamFromEvent(e) {
@@ -476,6 +498,7 @@ const nextItems = [
         renderScanFrame();
       }
       scanStage.addEventListener('pointerdown', function (e) {
+        revealFigureKit();
         if (sweepAnimId) { cancelAnimationFrame(sweepAnimId); sweepAnimId = null; }
         isDraggingScan = true; scanStage.setPointerCapture(e.pointerId); updateScanBeamFromEvent(e);
       });
@@ -483,6 +506,7 @@ const nextItems = [
       scanStage.addEventListener('pointerup', function () { isDraggingScan = false; });
 
       scanSweepBtn.addEventListener('click', function () {
+        revealFigureKit();
         if (sweepAnimId) { cancelAnimationFrame(sweepAnimId); sweepAnimId = null; }
         var start = performance.now(), dur = 2400;
         function tick(now) {
@@ -502,16 +526,16 @@ const nextItems = [
         reader.onload = function (ev) { var img = new Image(); img.onload = function () { cb(img); }; img.src = ev.target.result; };
         reader.readAsDataURL(file);
       }
-      scanFileInput.addEventListener('change', function (e) { if (e.target.files && e.target.files[0]) readFileAsImage(e.target.files[0], function (img) { loadImageIntoScanner(img, false); }); });
+      scanFileInput.addEventListener('change', function (e) { if (e.target.files && e.target.files[0]) readFileAsImage(e.target.files[0], function (img) { loadImageIntoScanner(img, false); revealFigureKit(); }); });
       scanStage.addEventListener('dragover', function (e) { e.preventDefault(); scanStage.classList.add('drag-over'); });
       scanStage.addEventListener('dragleave', function () { scanStage.classList.remove('drag-over'); });
-      scanStage.addEventListener('drop', function (e) { e.preventDefault(); scanStage.classList.remove('drag-over'); if (e.dataTransfer.files && e.dataTransfer.files[0]) readFileAsImage(e.dataTransfer.files[0], function (img) { loadImageIntoScanner(img, false); }); });
+      scanStage.addEventListener('drop', function (e) { e.preventDefault(); scanStage.classList.remove('drag-over'); if (e.dataTransfer.files && e.dataTransfer.files[0]) readFileAsImage(e.dataTransfer.files[0], function (img) { loadImageIntoScanner(img, false); revealFigureKit(); }); });
       document.addEventListener('paste', function (e) {
         if (!paneScan.classList.contains('active')) return;
         var items = e.clipboardData && e.clipboardData.items;
         if (!items) return;
         for (var i = 0; i < items.length; i++) {
-          if (items[i].type.indexOf('image') !== -1) { readFileAsImage(items[i].getAsFile(), function (img) { loadImageIntoScanner(img, false); }); break; }
+          if (items[i].type.indexOf('image') !== -1) { readFileAsImage(items[i].getAsFile(), function (img) { loadImageIntoScanner(img, false); revealFigureKit(); }); break; }
         }
       });
       scanDemoBtn.addEventListener('click', loadScanDemo);
@@ -663,18 +687,19 @@ const nextItems = [
         nudgeYEl.value = xform.dy; nudgeYVal.textContent = String(xform.dy);
       }
 
-      btnFlipH.addEventListener('click', function () { xform.flipH = !xform.flipH; syncXformUI(); renderOverlap(); });
-      btnFlipV.addEventListener('click', function () { xform.flipV = !xform.flipV; syncXformUI(); renderOverlap(); });
-      btnRotate90.addEventListener('click', function () { xform.rot = (xform.rot + 90) % 360; syncXformUI(); renderOverlap(); });
+      btnFlipH.addEventListener('click', function () { revealFigureKit(); xform.flipH = !xform.flipH; syncXformUI(); renderOverlap(); });
+      btnFlipV.addEventListener('click', function () { revealFigureKit(); xform.flipV = !xform.flipV; syncXformUI(); renderOverlap(); });
+      btnRotate90.addEventListener('click', function () { revealFigureKit(); xform.rot = (xform.rot + 90) % 360; syncXformUI(); renderOverlap(); });
       btnResetXform.addEventListener('click', function () { xform = { flipH: false, flipV: false, rot: 0, dx: 0, dy: 0 }; syncXformUI(); renderOverlap(); });
-      overlapModeEl.addEventListener('change', renderOverlap);
-      overlapBlendEl.addEventListener('input', function () { overlapBlendVal.textContent = overlapBlendEl.value + '%'; renderOverlap(); });
-      nudgeXEl.addEventListener('input', function () { xform.dx = parseInt(nudgeXEl.value, 10); nudgeXVal.textContent = nudgeXEl.value; renderOverlap(); });
-      nudgeYEl.addEventListener('input', function () { xform.dy = parseInt(nudgeYEl.value, 10); nudgeYVal.textContent = nudgeYEl.value; renderOverlap(); });
+      overlapModeEl.addEventListener('change', function () { revealFigureKit(); renderOverlap(); });
+      overlapBlendEl.addEventListener('input', function () { revealFigureKit(); overlapBlendVal.textContent = overlapBlendEl.value + '%'; renderOverlap(); });
+      nudgeXEl.addEventListener('input', function () { revealFigureKit(); xform.dx = parseInt(nudgeXEl.value, 10); nudgeXVal.textContent = nudgeXEl.value; renderOverlap(); });
+      nudgeYEl.addEventListener('input', function () { revealFigureKit(); xform.dy = parseInt(nudgeYEl.value, 10); nudgeYVal.textContent = nudgeYEl.value; renderOverlap(); });
 
       var isDraggingOverlap = false;
       overlapStage.addEventListener('pointerdown', function (e) {
         if (overlapModeEl.value !== 'wipe') return;
+        revealFigureKit();
         isDraggingOverlap = true; overlapStage.setPointerCapture(e.pointerId);
         var rect = overlapCanvas.getBoundingClientRect();
         overlapBlendEl.value = Math.round(Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * 100);
@@ -690,12 +715,12 @@ const nextItems = [
 
       panelAInput.addEventListener('change', function (e) {
         if (e.target.files && e.target.files[0]) readFileAsImage(e.target.files[0], function (img) {
-          imgA = img; overlapCaption.innerHTML = '<strong>Custom Panel Loaded:</strong> Processed strictly in browser memory.'; renderOverlap();
+          imgA = img; overlapCaption.innerHTML = '<strong>Custom Panel Loaded:</strong> Processed strictly in browser memory.'; renderOverlap(); revealFigureKit();
         });
       });
       panelBInput.addEventListener('change', function (e) {
         if (e.target.files && e.target.files[0]) readFileAsImage(e.target.files[0], function (img) {
-          imgB = img; overlapCaption.innerHTML = '<strong>Custom Panel Loaded:</strong> Processed strictly in browser memory.'; renderOverlap();
+          imgB = img; overlapCaption.innerHTML = '<strong>Custom Panel Loaded:</strong> Processed strictly in browser memory.'; renderOverlap(); revealFigureKit();
         });
       });
       overlapDemoBtn.addEventListener('click', loadOverlapDemo);

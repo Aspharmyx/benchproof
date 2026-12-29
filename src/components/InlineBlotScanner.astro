@@ -1,0 +1,466 @@
+---
+interface Props {
+  imageSrc?: string;
+  figureLabel?: string;
+}
+
+const {
+  imageSrc = '/figure-check/demo/demo-blot-splice.png',
+  figureLabel = 'CC BY 4.0 Fig 2B (Mboge et al., PLOS ONE, 2018)',
+} = Astro.props;
+---
+
+<section class="bp-card ibs-card" aria-label="Interactive Western blot contrast scanner">
+  <div class="ibs-head">
+    <div>
+      <span class="bp-pill bp-pill-cyan">Interactive Forensic Evidence</span>
+      <h2 class="ibs-title">Live Contrast Scanner: {figureLabel}</h2>
+      <p class="ibs-sub">
+        Drag the cyan scanner beam across <strong>CA IX lane 2</strong> to stretch faint background levels (<code>205 to 230</code>) directly in your browser.
+      </p>
+    </div>
+    <div class="ibs-head-actions">
+      <button
+        type="button"
+        class="bp-btn bp-btn-soft"
+        id="ibs-sweep-btn"
+        data-umami-event="case-inline-blot-scan"
+      >
+        Auto-Sweep Beam
+      </button>
+      <a href="/figure-check/" class="bp-btn bp-btn-primary">
+        Inspect Your Own Blot &rarr;
+      </a>
+    </div>
+  </div>
+
+  <div
+    class="ibs-stage"
+    id="ibs-stage"
+    title="Drag horizontally to sweep the LEVELS 205-230 contrast beam"
+    data-umami-event="case-inline-blot-scan"
+    data-src={imageSrc}
+  >
+    <canvas id="ibs-canvas" class="ibs-canvas" width="810" height="745"></canvas>
+    <span class="ibs-badge left" id="ibs-badge-left">LEVELS: 205-230</span>
+    <span class="ibs-badge right">ORIGINAL</span>
+  </div>
+
+  <div class="ibs-controls">
+    <div class="ibs-slider-wrap">
+      <div class="ibs-slider-head">
+        <label for="ibs-beam-slider">Scanner Beam Position</label>
+        <span class="font-mono ibs-beam-val" id="ibs-beam-val">54%</span>
+      </div>
+      <input
+        type="range"
+        id="ibs-beam-slider"
+        min="0"
+        max="100"
+        value="54"
+        aria-label="Drag contrast scanner beam across Figure 2B"
+        data-umami-event="case-inline-blot-scan"
+      />
+    </div>
+
+    <div class="ibs-mode-group" role="group" aria-label="Enhancement mode">
+      <button
+        type="button"
+        class="ibs-chip active"
+        data-ibs-mode="levels"
+        aria-pressed="true"
+        data-umami-event="case-inline-blot-scan"
+      >
+        Levels 205-230
+      </button>
+      <button
+        type="button"
+        class="ibs-chip"
+        data-ibs-mode="inverted"
+        aria-pressed="false"
+        data-umami-event="case-inline-blot-scan"
+      >
+        Inverted Dark-Field
+      </button>
+    </div>
+  </div>
+
+  <p class="ibs-footnote">
+    100% browser-side HTML5 Canvas stretch (<code>low = 205, high = 230</code> mapped to <code>0-255</code>). Notice the crisp rectangular splice seam around the CA IX lane 2 band sitting over the CA II membrane background.
+  </p>
+</section>
+
+<script is:inline>
+  (function () {
+    var stage = document.getElementById('ibs-stage');
+    var canvas = document.getElementById('ibs-canvas');
+    if (!stage || !canvas) return;
+    var ctx = canvas.getContext('2d', { willReadFrequently: true });
+    var slider = document.getElementById('ibs-beam-slider');
+    var beamVal = document.getElementById('ibs-beam-val');
+    var badgeLeft = document.getElementById('ibs-badge-left');
+    var sweepBtn = document.getElementById('ibs-sweep-btn');
+    var modeBtns = Array.prototype.slice.call(document.querySelectorAll('[data-ibs-mode]'));
+
+    var origCanvas = document.createElement('canvas');
+    var origCtx = origCanvas.getContext('2d', { willReadFrequently: true });
+    var procCanvas = document.createElement('canvas');
+    var procCtx = procCanvas.getContext('2d', { willReadFrequently: true });
+
+    var origData = null;
+    var beamPos = 0.54;
+    var mode = 'levels';
+    var animId = null;
+    var isDragging = false;
+    var LOW = 205;
+    var HIGH = 230;
+
+    function computeProcessed() {
+      if (!origData) return;
+      var w = origCanvas.width;
+      var h = origCanvas.height;
+      procCanvas.width = w;
+      procCanvas.height = h;
+      var src = origData.data;
+      var out = procCtx.createImageData(w, h);
+      var dst = out.data;
+      var span = HIGH - LOW;
+
+      for (var i = 0; i < src.length; i += 4) {
+        var r = Math.max(0, Math.min(255, ((src[i] - LOW) / span) * 255));
+        var g = Math.max(0, Math.min(255, ((src[i + 1] - LOW) / span) * 255));
+        var b = Math.max(0, Math.min(255, ((src[i + 2] - LOW) / span) * 255));
+        if (mode === 'inverted') {
+          dst[i] = 255 - r;
+          dst[i + 1] = 255 - g;
+          dst[i + 2] = 255 - b;
+        } else {
+          dst[i] = r;
+          dst[i + 1] = g;
+          dst[i + 2] = b;
+        }
+        dst[i + 3] = 255;
+      }
+      procCtx.putImageData(out, 0, 0);
+      renderFrame();
+    }
+
+    function renderFrame() {
+      if (!origData) return;
+      var w = origCanvas.width;
+      var h = origCanvas.height;
+      canvas.width = w;
+      canvas.height = h;
+      var splitX = Math.round(w * beamPos);
+
+      ctx.drawImage(origCanvas, 0, 0);
+      if (splitX > 0) {
+        ctx.drawImage(procCanvas, 0, 0, splitX, h, 0, 0, splitX, h);
+      }
+
+      if (splitX > 1 && splitX < w - 1) {
+        var grad = ctx.createLinearGradient(splitX - 24, 0, splitX + 12, 0);
+        grad.addColorStop(0, 'rgba(6, 182, 212, 0)');
+        grad.addColorStop(0.66, 'rgba(6, 182, 212, 0.34)');
+        grad.addColorStop(1, 'rgba(6, 182, 212, 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(splitX - 24, 0, 36, h);
+
+        ctx.strokeStyle = '#06B6D4';
+        ctx.lineWidth = Math.max(2.5, w * 0.004);
+        ctx.beginPath();
+        ctx.moveTo(splitX, 0);
+        ctx.lineTo(splitX, h);
+        ctx.stroke();
+
+        var cy = Math.round(h * 0.5);
+        ctx.fillStyle = '#0F172A';
+        ctx.strokeStyle = '#20D4F8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(splitX - 14, cy - 22, 28, 44, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#E0F2FE';
+        ctx.font = '700 13px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('<>', splitX, cy);
+      }
+
+      if (badgeLeft) {
+        badgeLeft.textContent = mode === 'inverted' ? 'INVERTED: 205-230' : 'LEVELS: 205-230';
+      }
+    }
+
+    function setBeamFromClientX(clientX) {
+      var rect = canvas.getBoundingClientRect();
+      if (!rect.width) return;
+      beamPos = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      var pct = Math.round(beamPos * 100);
+      if (slider) slider.value = String(pct);
+      if (beamVal) beamVal.textContent = pct + '%';
+      renderFrame();
+    }
+
+    stage.addEventListener('pointerdown', function (e) {
+      if (animId) { cancelAnimationFrame(animId); animId = null; }
+      isDragging = true;
+      stage.setPointerCapture(e.pointerId);
+      setBeamFromClientX(e.clientX);
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (isDragging) setBeamFromClientX(e.clientX);
+    });
+    stage.addEventListener('pointerup', function () {
+      isDragging = false;
+    });
+
+    if (slider) {
+      slider.addEventListener('input', function () {
+        if (animId) { cancelAnimationFrame(animId); animId = null; }
+        beamPos = parseInt(slider.value, 10) / 100;
+        if (beamVal) beamVal.textContent = slider.value + '%';
+        renderFrame();
+      });
+    }
+
+    modeBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        mode = btn.getAttribute('data-ibs-mode') || 'levels';
+        modeBtns.forEach(function (b) {
+          var active = b === btn;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        computeProcessed();
+      });
+    });
+
+    if (sweepBtn) {
+      sweepBtn.addEventListener('click', function () {
+        if (animId) { cancelAnimationFrame(animId); animId = null; }
+        var start = performance.now();
+        var dur = 2200;
+        function tick(now) {
+          var p = Math.min(1, (now - start) / dur);
+          var ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+          beamPos = 0.08 + 0.86 * ease;
+          var pct = Math.round(beamPos * 100);
+          if (slider) slider.value = String(pct);
+          if (beamVal) beamVal.textContent = pct + '%';
+          renderFrame();
+          if (p < 1) animId = requestAnimationFrame(tick);
+          else animId = null;
+        }
+        animId = requestAnimationFrame(tick);
+      });
+    }
+
+    var img = new Image();
+    img.onload = function () {
+      var w = img.naturalWidth || img.width;
+      var h = img.naturalHeight || img.height;
+      origCanvas.width = w;
+      origCanvas.height = h;
+      origCtx.fillStyle = '#FFFFFF';
+      origCtx.fillRect(0, 0, w, h);
+      origCtx.drawImage(img, 0, 0, w, h);
+      origData = origCtx.getImageData(0, 0, w, h);
+      computeProcessed();
+    };
+    img.src = stage.getAttribute('data-src') || '/figure-check/demo/demo-blot-splice.png';
+  })();
+</script>
+
+<style>
+  .ibs-card {
+    margin-bottom: 24px;
+    border-color: var(--accent-border);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .ibs-head {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  @media (min-width: 700px) {
+    .ibs-head {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+  }
+
+  .ibs-title {
+    font-family: var(--font-serif);
+    font-size: 1.32rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 8px 0 4px;
+    line-height: 1.2;
+  }
+
+  .ibs-sub {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    max-width: 56ch;
+  }
+
+  .ibs-sub code {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+    padding: 1px 5px;
+    border-radius: 5px;
+    color: var(--text-primary);
+  }
+
+  .ibs-head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .ibs-stage {
+    position: relative;
+    width: 100%;
+    background: #FFFFFF;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    overflow: hidden;
+    min-height: 240px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: none;
+    user-select: none;
+    cursor: ew-resize;
+  }
+
+  .ibs-canvas {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    max-height: 460px;
+  }
+
+  .ibs-badge {
+    position: absolute;
+    top: 10px;
+    padding: 4px 9px;
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    pointer-events: none;
+  }
+
+  .ibs-badge.left {
+    left: 10px;
+    background: rgba(11, 14, 23, 0.88);
+    color: #20D4F8;
+    border: 1px solid rgba(32, 212, 248, 0.5);
+  }
+
+  .ibs-badge.right {
+    right: 10px;
+    background: rgba(11, 14, 23, 0.74);
+    color: #F8FAFC;
+  }
+
+  .ibs-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  @media (min-width: 640px) {
+    .ibs-controls {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  .ibs-slider-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 12px;
+  }
+
+  .ibs-slider-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.79rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .ibs-beam-val {
+    font-size: 0.76rem;
+    color: var(--accent);
+  }
+
+  .ibs-slider-wrap input[type='range'] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .ibs-mode-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .ibs-chip {
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
+    padding: 7px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+
+  .ibs-chip:hover,
+  .ibs-chip.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .ibs-footnote {
+    margin-top: 11px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    background: var(--amber-soft);
+    border: 1px solid var(--amber-border);
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  .ibs-footnote code {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--text-primary);
+  }
+</style>

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import KitSubscribeCard from '../../components/KitSubscribeCard.astro';
+import InlineBlotScanner from '../../components/InlineBlotScanner.astro';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -20,11 +21,14 @@ const relatedCases = allCases
   .sort((a, b) => b.data.publishDate.localeCompare(a.data.publishDate))
   .slice(0, 3);
 
+const caseOgImage = d.ogImage || 'https://benchproof.org/og/og-cases.png';
+
 const articleSchema = {
   '@context': 'https://schema.org',
   '@type': 'Article',
   headline: d.title,
   description: d.subtitle,
+  image: caseOgImage,
   datePublished: d.publishDate,
   dateModified: d.publishDate,
   author: {
@@ -61,6 +65,7 @@ const breadcrumbSchema = {
   title={`${d.shortTitle} | Forensic Case Audit | Benchproof`}
   description={d.subtitle}
   canonicalPath={`/cases/${entry.id}/`}
+  ogImage={caseOgImage}
   ogType="article"
   activeNav="cases"
   jsonLd={[articleSchema, breadcrumbSchema]}
@@ -130,28 +135,50 @@ const breadcrumbSchema = {
         )}
       </section>
 
-      <!-- Interactive Tool Callout -->
-      <section class="tool-banner" aria-label="Interactive verification tool">
-        <div>
-          <span class="bp-pill bp-pill-emerald">Verify Locally in Browser</span>
-          <h2>Test this exact audit workflow on your own manuscript</h2>
-          <p>
-            Zero uploads and zero accounts. Open our browser-side verification utility directly to inspect live data or run the same check on your draft.
-          </p>
-        </div>
-        <a
-          href={d.toolSlug}
-          class="bp-btn bp-btn-primary"
-          data-umami-event={`case-detail-tool-${entry.id}`}
-        >
-          {d.toolLabel} &rarr;
-        </a>
-      </section>
+      {d.inlineWidget === 'blot-splice-scanner' ? (
+        <InlineBlotScanner />
+      ) : (
+        <section class="tool-banner" aria-label="Interactive verification tool">
+          <div>
+            <span class="bp-pill bp-pill-emerald">Verify Locally in Browser</span>
+            <h2>Test this exact audit workflow on your own manuscript</h2>
+            <p>
+              Zero uploads and zero accounts. Open our browser-side verification utility directly to inspect live data or run the same check on your draft.
+            </p>
+          </div>
+          <a
+            href={d.toolSlug}
+            class="bp-btn bp-btn-primary"
+            data-umami-event={`case-detail-tool-${entry.id}`}
+          >
+            {d.toolLabel} &rarr;
+          </a>
+        </section>
+      )}
 
       <!-- Rendered Case Markdown Body -->
       <div class="case-prose">
         <Content />
       </div>
+
+      {d.inlineWidget === 'blot-splice-scanner' && (
+        <section class="tool-banner" style="margin-top: 24px; margin-bottom: 0;" aria-label="Interactive verification tool">
+          <div>
+            <span class="bp-pill bp-pill-emerald">Verify Locally in Browser</span>
+            <h2>Audit your own blots and gels before submission</h2>
+            <p>
+              Zero uploads and zero accounts. Open the full Benchproof Figure &amp; Gel Pre-Submission Inspector to upload your own images, run thermal or Sobel edge filters, and compare flipped panels.
+            </p>
+          </div>
+          <a
+            href={d.toolSlug}
+            class="bp-btn bp-btn-primary"
+            data-umami-event={`case-detail-tool-${entry.id}`}
+          >
+            Open Full Figure Inspector &rarr;
+          </a>
+        </section>
+      )}
 
       <!-- Related Cases -->
       <section class="related-section" aria-labelledby="related-heading">
