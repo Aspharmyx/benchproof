@@ -32,7 +32,7 @@ This document is the living source of truth for everything deployed on `https://
   - Same-site links (same tab): right arrow `→` (`&rarr;`).
   - External links opening in a new tab (`target="_blank" rel="noopener noreferrer"`): diagonal up-right arrow `↗` (`&nearr;`). Applied consistently across `checklist.astro`, `retraction-check.astro`, `figure-check.astro`, `pubmed-query.astro`, `audit-prompt.astro`, `index.astro`, `workflows.astro`, `stack.astro`, `sponsor.astro`, `about.astro`, `privacy.astro`, `cases/[slug].astro`, `NextAuditStrip.astro`, and `Footer.astro`.
 - **Print PDF Hygiene (`@media print` in `src/styles/global.css`):** Hides `.bp-nav`, `.bp-footer`, `.bp-kit-card`, `.bp-ctx-kit`, `.bp-next-strip`, `.no-print`, and Google's dynamically injected `.grecaptcha-badge` / `.grecaptcha-logo` / `iframe[src*="recaptcha"]` (including `box-shadow: none !important`) so printing the 1-page Lab SOP from `/checklist/` never renders a ghost reCAPTCHA shadow in the bottom-right corner.
-- **Strict Writing Rule:** Zero em dashes (`—` or `&mdash;`) anywhere in site copy, comments, metadata, docs, or emails.
+- **Strict Writing Rule:** Zero em dashes (Unicode U+2014 or HTML `mdash` entity) anywhere in site copy, comments, metadata, docs, or emails.
 
 ---
 
