@@ -13,7 +13,7 @@ const cases = defineCollection({
     citations: z.string(),
     doi: z.string(),
     retractionDoi: z.string().optional(),
-    category: z.enum(['Figure Forensics', 'Citation Integrity', 'Statistical Audit']),
+    category: z.enum(['Figure Forensics', 'Citation Integrity', 'Statistical Audit', 'AI & Peer Review']),
     defectType: z.string(),
     keyMetric: z.string(),
     videoNumber: z.string(),

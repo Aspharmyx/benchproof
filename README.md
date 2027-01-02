@@ -19,6 +19,8 @@ npm run preview  # Preview built ./dist locally
 - **Zero-Upload Browser Tools:**
   - `/retraction-check/` (Bulk Reference Retraction Checker via Crossref + Retraction Watch + OpenAlex + 1-click Copy Lab Summary)
   - `/figure-check/` (HTML5 Canvas Western Blot & Gel Contrast Scanner + Flip/Rotate Comparator)
+  - `/stat-check/` (100% Local Browser Statcheck recalculating exact APA p-values from `t`, `F`, `r`, `chi2`, `z`, and `Q` tests with rounding-interval tolerance + CSV export + Copy Lab Summary)
+  - `/journal-check/` (Live OpenAlex + DOAJ Target Journal Indexing, APC, Volume Cliff, and Hijacked Clone Domain Checker)
   - `/checklist/` (9-Point Pre-Submission Integrity SOP + Printable 1-Page Lab PDF + 1-click Copy Lab Sign-Off Summary)
   - `/pubmed-query/` (PubMed MeSH + Boolean Query Builder & PRISMA Logger)
   - `/audit-prompt/` (Anti-Hallucination PDF Audit Prompt Builder)

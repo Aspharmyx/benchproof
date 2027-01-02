@@ -8,7 +8,7 @@ const allCases = (await getCollection('cases')).sort((a, b) =>
   b.data.publishDate.localeCompare(a.data.publishDate)
 );
 
-const categories = ['All', 'Figure Forensics', 'Citation Integrity', 'Statistical Audit'];
+const categories = ['All', 'Figure Forensics', 'Citation Integrity', 'Statistical Audit', 'AI & Peer Review'];
 
 const collectionSchema = {
   '@context': 'https://schema.org',

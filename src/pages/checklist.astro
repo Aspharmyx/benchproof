@@ -112,8 +112,11 @@ const howToSchema = {
           <input type="checkbox" class="cl-input" data-id="step-5" />
           <div class="cl-body">
             <div class="cl-item-head"><span class="cl-num">05</span><span class="cl-title">Recalculate every reported p-value and test statistic</span><span class="cl-time">~15 sec</span></div>
-            <p class="cl-desc">Upload your draft PDF or Word manuscript to Statcheck to catch mistyped degrees of freedom, rounding slips, and Decision Inconsistencies crossing alpha = 0.05.</p>
-            <div class="cl-actions"><a href="https://michelenuijten.shinyapps.io/statcheck-web/" target="_blank" rel="noopener noreferrer" class="cl-link sec">Open Statcheck Web (Free) &nearr;</a></div>
+            <p class="cl-desc">Recalculate reported APA test statistics (t, F, r, chi-square, z) locally in our Browser Statcheck to catch mistyped degrees of freedom, rounding slips, and Decision Inconsistencies crossing alpha = 0.05.</p>
+            <div class="cl-actions">
+              <a href="/stat-check/" class="cl-link" data-umami-event="checklist-open-statcheck">Open Browser Statcheck &rarr;</a>
+              <a href="https://michelenuijten.shinyapps.io/statcheck-web/" target="_blank" rel="noopener noreferrer" class="cl-link sec">Statcheck Web (PDF/DOCX) &nearr;</a>
+            </div>
           </div>
         </label>
 
@@ -142,9 +145,9 @@ const howToSchema = {
           <input type="checkbox" class="cl-input" data-id="step-8" />
           <div class="cl-body">
             <div class="cl-item-head"><span class="cl-num">08</span><span class="cl-title">Verify target journal indexing before paying an APC</span><span class="cl-time">~30 sec</span></div>
-            <p class="cl-desc">Confirm current DOAJ / OpenAlex status and verify the journal domain is not on the Retraction Watch Hijacked Journal Checker before submitting.</p>
+            <p class="cl-desc">Confirm live DOAJ indexing, APC transparency, annual publication volume cliffs, and verify the submission domain against hijacked journal clones before submitting.</p>
             <div class="cl-actions">
-              <a href="https://openalex.org/sources" target="_blank" rel="noopener noreferrer" class="cl-link sec">OpenAlex Sources &nearr;</a>
+              <a href="/journal-check/" class="cl-link" data-umami-event="checklist-open-journalcheck">Open Target Journal Checker &rarr;</a>
               <a href="https://retractionwatch.com/the-retraction-watch-hijacked-journal-checker/" target="_blank" rel="noopener noreferrer" class="cl-link sec">Hijacked Journal Checker &nearr;</a>
             </div>
           </div>

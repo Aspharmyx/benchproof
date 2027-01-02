@@ -1,0 +1,1170 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NextAuditStrip from '../components/NextAuditStrip.astro';
+import KitSubscribeCard from '../components/KitSubscribeCard.astro';
+import ContextualKitBanner from '../components/ContextualKitBanner.astro';
+
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Benchproof Browser Statcheck (APA P-Value & Consistency Checker)',
+    applicationCategory: 'EducationalApplication',
+    operatingSystem: 'Web Browser',
+    url: 'https://benchproof.org/stat-check/',
+    description:
+      'Free 100% browser-side APA statistical consistency checker. Recalculates exact p-values from t, F, r, chi-square, z, and Q test statistics with rounding-interval tolerance and zero file uploads.',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    publisher: { '@type': 'Organization', name: 'Benchproof', url: 'https://benchproof.org/' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'Is my manuscript text uploaded to any server?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'No. All APA parsing and exact statistical distribution math (Student t, F, Pearson r, chi-square, and standard normal z) run 100% locally in your browser with zero network transmission.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Does Browser Statcheck account for rounding of test statistics?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Yes. Just like Nuijten and Epskamp statcheck methodology, every reported statistic is evaluated across its rounding interval (plus or minus 0.5 in the last reported decimal place) so legitimately rounded values are never falsely flagged.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'What is a Decision Inconsistency?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'A Decision Inconsistency (gross error) occurs when the reported p-value and the mathematically recalculated p-value fall on opposite sides of your chosen significance threshold (default alpha = 0.05), even after accounting for rounding.',
+        },
+      },
+    ],
+  },
+];
+
+const nextItems = [
+  {
+    title: 'Bulk Retraction Checker',
+    desc: 'Scan up to 50 DOIs live against Crossref, Retraction Watch, and OpenAlex.',
+    href: '/retraction-check/',
+    event: 'statcheck-next-retraction',
+  },
+  {
+    title: 'Figure & Gel Inspector',
+    desc: 'Sweep live contrast beams and check panel overlaps locally in HTML5 Canvas.',
+    href: '/figure-check/',
+    event: 'statcheck-next-figure',
+  },
+  {
+    title: 'Target Journal Checker',
+    desc: 'Verify DOAJ indexing, APCs, volume cliffs, and hijacked clone domains live.',
+    href: '/journal-check/',
+    event: 'statcheck-next-journal',
+  },
+  {
+    title: '5-Min Integrity Checklist',
+    desc: 'Interactive 9-point pre-submission SOP with printable 1-page lab PDF.',
+    href: '/checklist/',
+    event: 'statcheck-next-checklist',
+  },
+];
+---
+
+<BaseLayout
+  title="Free Browser Statcheck: APA P-Value & Consistency Checker | Benchproof"
+  description="Recalculate exact p-values from APA-formatted t, F, r, chi-square, z, and Q statistics directly in your browser. Flags gross Decision Inconsistencies crossing alpha = 0.05 with rounding-range precision and zero uploads."
+  canonicalPath="/stat-check/"
+  ogImage="https://benchproof.org/og/og-stat-check.png"
+  jsonLd={schemas}
+  activeNav="tools"
+>
+  <div class="bp-tool-shell page-statcheck">
+    <div class="bp-container-narrow">
+      <div class="bp-breadcrumb">
+        <a href="/">benchproof.org</a>
+        <span>/</span>
+        <span>stat-check</span>
+      </div>
+
+      <header class="bp-page-header">
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <span class="bp-eyebrow"><span class="bp-eyebrow-dot"></span>APA Statistical Audit (t, F, r, &chi;&sup2;, z, Q)</span>
+          <span class="bp-eyebrow bp-eyebrow-emerald">100% Local Math &middot; Zero Uploads</span>
+        </div>
+        <h1>Browser Statcheck: APA P-Value Auditor</h1>
+        <p>
+          Paste your Results section or load a local text/HTML/LaTeX file. Benchproof extracts APA-formatted test statistics, recalculates exact p-values across rounding intervals inside your browser, and flags decision-changing mismatches before Reviewer 2 does.
+        </p>
+      </header>
+
+      <section class="bp-card sc-panel" aria-label="Manuscript results input">
+        <div class="sc-input-head">
+          <label class="sc-input-label" for="stat-input">Paste manuscript Results text or load a local file</label>
+          <span class="sc-counter" id="stat-counter">0 APA stats detected</span>
+        </div>
+
+        <textarea
+          id="stat-input"
+          class="sc-textarea"
+          placeholder={"Paste Results text containing APA statistics, e.g.:\nF(1, 26) = 2.19, p < .01\nt(18) = -2.3, p = 0.057\nr(28) = .50, p = .005\nchi2(2, N = 120) = 6.42, p = 0.040\nZ = 1.96, p = .050"}
+          spellcheck="false"
+        ></textarea>
+
+        <div class="sc-options-bar">
+          <div class="sc-opt-group">
+            <label class="sc-opt-label" for="alpha-select">Significance (&alpha;):</label>
+            <select id="alpha-select" class="sc-select">
+              <option value="0.05" selected>0.05 (Standard)</option>
+              <option value="0.01">0.01 (Strict)</option>
+              <option value="0.10">0.10 (Exploratory)</option>
+            </select>
+          </div>
+
+          <label class="sc-checkbox-lbl">
+            <input type="checkbox" id="onetailed-toggle" />
+            <span>Assume one-tailed tests (halves two-tailed p)</span>
+          </label>
+
+          <label class="bp-btn bp-btn-soft sc-file-btn">
+            <input type="file" id="stat-file-input" accept=".txt,.md,.html,.htm,.tex,.csv" hidden />
+            Load Local File (.txt / .tex / .html)
+          </label>
+        </div>
+
+        <div class="sc-action-row">
+          <div class="sc-btn-group">
+            <button type="button" class="bp-btn bp-btn-primary" id="run-stat-btn" data-umami-event="run-statcheck-audit">
+              Audit P-Values
+            </button>
+            <button type="button" class="bp-btn bp-btn-soft" id="demo-frontiers-btn" data-umami-event="load-statcheck-frontiers-demo">
+              Load Frontiers (2019) Real Excerpt
+            </button>
+            <button type="button" class="bp-btn bp-btn-soft" id="demo-mixed-btn" data-umami-event="load-statcheck-mixed-demo">
+              Load Mixed APA Demo
+            </button>
+            <button type="button" class="bp-btn" id="clear-stat-btn">Clear</button>
+          </div>
+          <span class="sc-privacy-note">Runs offline in your browser. Zero text ever leaves your device.</span>
+        </div>
+      </section>
+
+      <section class="sc-summary-section" id="sc-summary-section" aria-live="polite">
+        <div class="sc-summary-grid">
+          <div class="sc-stat-card">
+            <div class="sc-stat-label">Extracted</div>
+            <div class="sc-stat-val" id="sc-total">0</div>
+          </div>
+          <div class="sc-stat-card sc-stat-danger">
+            <div class="sc-stat-label">Decision Errors</div>
+            <div class="sc-stat-val" id="sc-decision">0</div>
+          </div>
+          <div class="sc-stat-card sc-stat-amber">
+            <div class="sc-stat-label">Inconsistent</div>
+            <div class="sc-stat-val" id="sc-inconsistent">0</div>
+          </div>
+          <div class="sc-stat-card sc-stat-clean">
+            <div class="sc-stat-label">Consistent</div>
+            <div class="sc-stat-val" id="sc-clean">0</div>
+          </div>
+        </div>
+
+        <ContextualKitBanner
+          id="post-statcheck-kit"
+          eyebrow="Statistical Audit Complete"
+          message="Statistical check complete. Want our 1-page printable Lab SOP and free pre-submission integrity updates?"
+          buttonLabel="Get Lab SOP"
+          umamiEvent="newsletter-subscribe-post-statcheck"
+        />
+
+        <div class="sc-results-toolbar">
+          <span class="sc-results-title">Audit Breakdown (Decision Errors First)</span>
+          <div class="sc-toolbar-actions">
+            <button type="button" class="bp-btn bp-btn-soft" id="sc-copy-summary-btn" data-umami-event="copy-lab-summary-statcheck">
+              Copy Lab Summary
+            </button>
+            <button type="button" class="bp-btn" id="sc-export-csv-btn" data-umami-event="export-statcheck-csv">
+              Export CSV Log
+            </button>
+          </div>
+        </div>
+
+        <div class="sc-results-list" id="sc-results-list"></div>
+      </section>
+
+      <details class="bp-card sc-faq">
+        <summary>Methodology, Rounding Rules &amp; Limitations</summary>
+        <div class="sc-faq-body">
+          <p><strong>Exact Probability Math:</strong> Student's <em>t</em> and Fisher's <em>F</em> p-values are computed via the regularized incomplete beta function (Lanczos log-gamma + modified Lentz continued fraction). Pearson <em>r</em> converts to <em>t</em> via <code>t = r &middot; sqrt(df / (1 - r&sup2;))</code>. Chi-square (&chi;&sup2;), Cochran's <em>Q</em>, and standard normal <em>Z</em> use the regularized upper incomplete gamma function.</p>
+          <p><strong>Rounding-Interval Protection:</strong> Following Nuijten &amp; Epskamp's <code>statcheck</code> algorithm, each reported test statistic is evaluated over its rounding interval (for example, <code>t(18) = -2.3</code> spans <code>[-2.35, -2.25]</code>). A result is only flagged when the entire computed p-value interval disagrees with the reported p-value or inequality.</p>
+          <p><strong>Important Caveat:</strong> Most flagged mismatches in published papers come from copy-paste typos, mistyped degrees of freedom, one-tailed tests, or post-hoc multiple-comparison adjustments (such as Bonferroni-corrected p-values), not fraud. Always check original analysis output before assuming an error. For full PDF or Word binary parsing, you can also run the open-source <a href="https://michelenuijten.shinyapps.io/statcheck-web/" target="_blank" rel="noopener noreferrer">official Statcheck web app &nearr;</a>.</p>
+        </div>
+      </details>
+
+      <div style="margin: 20px 0;">
+        <NextAuditStrip heading="Continue Your Pre-Submission Audit" items={nextItems} />
+      </div>
+
+      <KitSubscribeCard
+        heading="Get New Browser Audit Tools & Forensic Case Studies"
+        description="100% local scientific verification utilities, DOI-grounded retraction dossiers, and verified AI workflows from Benchproof."
+        umamiEvent="newsletter-subscribe-statcheck"
+      />
+    </div>
+  </div>
+
+  <script is:inline>
+    (function () {
+      // =====================================================
+      // 1. HIGH-PRECISION STATISTICAL DISTRIBUTION FUNCTIONS
+      // =====================================================
+      function logGamma(z) {
+        var g = 7;
+        var p = [
+          0.99999999999980993,
+          676.5203681218851,
+          -1259.1392167224028,
+          771.32342877765313,
+          -176.61502916214059,
+          12.507343278686905,
+          -0.13857109526572012,
+          9.9843695780195716e-6,
+          1.5056327351493116e-7,
+        ];
+        if (z < 0.5) {
+          return Math.log(Math.PI / Math.sin(Math.PI * z)) - logGamma(1 - z);
+        }
+        z -= 1;
+        var x = p[0];
+        for (var i = 1; i < g + 2; i++) {
+          x += p[i] / (z + i);
+        }
+        var t = z + g + 0.5;
+        return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+      }
+
+      function betacf(a, b, x) {
+        var MAXIT = 300;
+        var EPS = 3e-12;
+        var FPMIN = 1e-30;
+        var qab = a + b;
+        var qap = a + 1;
+        var qam = a - 1;
+        var c = 1;
+        var d = 1 - (qab * x) / qap;
+        if (Math.abs(d) < FPMIN) d = FPMIN;
+        d = 1 / d;
+        var h = d;
+        for (var m = 1; m <= MAXIT; m++) {
+          var m2 = 2 * m;
+          var aa = (m * (b - m) * x) / ((qam + m2) * (a + m2));
+          d = 1 + aa * d;
+          if (Math.abs(d) < FPMIN) d = FPMIN;
+          c = 1 + aa / c;
+          if (Math.abs(c) < FPMIN) c = FPMIN;
+          d = 1 / d;
+          h *= d * c;
+          aa = (-(a + m) * (qab + m) * x) / ((a + m2) * (qap + m2));
+          d = 1 + aa * d;
+          if (Math.abs(d) < FPMIN) d = FPMIN;
+          c = 1 + aa / c;
+          if (Math.abs(c) < FPMIN) c = FPMIN;
+          d = 1 / d;
+          var del = d * c;
+          h *= del;
+          if (Math.abs(del - 1) < EPS) break;
+        }
+        return h;
+      }
+
+      function betaInc(x, a, b) {
+        if (x <= 0) return 0;
+        if (x >= 1) return 1;
+        var bt = Math.exp(
+          logGamma(a + b) - logGamma(a) - logGamma(b) + a * Math.log(x) + b * Math.log(1 - x)
+        );
+        if (x < (a + 1) / (a + b + 2)) {
+          return (bt * betacf(a, b, x)) / a;
+        }
+        return 1 - (bt * betacf(b, a, 1 - x)) / b;
+      }
+
+      function gammaUpper(a, x) {
+        if (x <= 0) return 1;
+        var MAXIT = 300;
+        var EPS = 3e-12;
+        var FPMIN = 1e-30;
+        var gln = logGamma(a);
+        if (x < a + 1) {
+          var ap = a;
+          var sum = 1 / a;
+          var del = sum;
+          for (var n = 1; n <= MAXIT; n++) {
+            ap += 1;
+            del *= x / ap;
+            sum += del;
+            if (Math.abs(del) < Math.abs(sum) * EPS) break;
+          }
+          var pLower = sum * Math.exp(-x + a * Math.log(x) - gln);
+          return Math.max(0, Math.min(1, 1 - pLower));
+        }
+        var b = x + 1 - a;
+        var c = 1 / FPMIN;
+        var d = 1 / b;
+        var h = d;
+        for (var i = 1; i <= MAXIT; i++) {
+          var an = -i * (i - a);
+          b += 2;
+          d = an * d + b;
+          if (Math.abs(d) < FPMIN) d = FPMIN;
+          c = b + an / c;
+          if (Math.abs(c) < FPMIN) c = FPMIN;
+          d = 1 / d;
+          var del2 = d * c;
+          h *= del2;
+          if (Math.abs(del2 - 1) < EPS) break;
+        }
+        return Math.max(0, Math.min(1, Math.exp(-x + a * Math.log(x) - gln) * h));
+      }
+
+      function computeP(type, val, df1, df2, oneTailed) {
+        var absV = Math.abs(val);
+        if (type === 't') {
+          if (df1 <= 0) return NaN;
+          var p2 = betaInc(df1 / (df1 + absV * absV), df1 / 2, 0.5);
+          return oneTailed ? p2 / 2 : p2;
+        }
+        if (type === 'F') {
+          if (df1 <= 0 || df2 <= 0) return NaN;
+          if (val <= 0) return 1;
+          var pF = betaInc(df2 / (df2 + df1 * val), df2 / 2, df1 / 2);
+          return oneTailed && Math.abs(df1 - 1) < 1e-9 ? pF / 2 : pF;
+        }
+        if (type === 'r') {
+          if (df1 <= 0) return NaN;
+          if (absV >= 1) return 0;
+          var tFromR = absV * Math.sqrt(df1 / (1 - absV * absV));
+          var pR = betaInc(df1 / (df1 + tFromR * tFromR), df1 / 2, 0.5);
+          return oneTailed ? pR / 2 : pR;
+        }
+        if (type === 'chi2' || type === 'Q') {
+          if (df1 <= 0) return NaN;
+          if (val <= 0) return 1;
+          return gammaUpper(df1 / 2, val / 2);
+        }
+        if (type === 'z') {
+          var pZ = gammaUpper(0.5, (absV * absV) / 2);
+          return oneTailed ? pZ / 2 : pZ;
+        }
+        return NaN;
+      }
+
+      function countDecimals(numStr) {
+        var clean = String(numStr || '').trim().replace(/^[-+]/, '');
+        var idx = clean.indexOf('.');
+        return idx === -1 ? 0 : clean.length - idx - 1;
+      }
+
+      function formatP(p) {
+        if (!isFinite(p)) return 'N/A';
+        if (p < 0.00001) return '< 0.00001';
+        if (p < 0.001) return p.toFixed(5);
+        return p.toFixed(4);
+      }
+
+      // =====================================================
+      // 2. APA STATISTIC EXTRACTION & ROUNDING CONSISTENCY
+      // =====================================================
+      function normalizeText(raw) {
+        return String(raw || '')
+          .replace(/[\u2212\u2013\u2014]/g, '-')
+          .replace(/\u00a0/g, ' ')
+          .replace(/χ\s*2|χ²|X\s*²|X\^2|chi\s*-?\s*square|chi\s*2/gi, 'chi2')
+          .replace(/≤/g, '<=')
+          .replace(/≥/g, '>=');
+      }
+
+      function extractStats(rawInput) {
+        var text = normalizeText(rawInput);
+        var items = [];
+        var seenSpans = [];
+
+        function overlaps(s, e) {
+          for (var i = 0; i < seenSpans.length; i++) {
+            if (s < seenSpans[i][1] && e > seenSpans[i][0]) return true;
+          }
+          return false;
+        }
+
+        // Tail pattern: ", p = 0.042" or ", p < .01" or ", ns"
+        var pTail = '[,;]\\s*(?:(?:p\\s*(<=|>=|<|>|=)\\s*([01]?\\.\\d+))|(?:p\\s*=\\s*)?(n\\.?s\\.?))\\b';
+
+        var patterns = [
+          {
+            type: 'F',
+            re: new RegExp('\\bF\\s*\\(\\s*(\\d+(?:\\.\\d+)?)\\s*,\\s*(\\d+(?:\\.\\d+)?)\\s*\\)\\s*=\\s*(-?\\d*(?:\\.\\d+)?)' + pTail, 'gi'),
+            parse: function (m) {
+              return { df1: parseFloat(m[1]), df2: parseFloat(m[2]), valStr: m[3], cmp: m[4], pStr: m[5], ns: m[6] };
+            },
+          },
+          {
+            type: 't',
+            re: new RegExp('\\bt\\s*\\(\\s*(\\d+(?:\\.\\d+)?)\\s*\\)\\s*=\\s*(-?\\d*(?:\\.\\d+)?)' + pTail, 'gi'),
+            parse: function (m) {
+              return { df1: parseFloat(m[1]), df2: null, valStr: m[2], cmp: m[3], pStr: m[4], ns: m[5] };
+            },
+          },
+          {
+            type: 'r',
+            re: new RegExp('\\br\\s*\\(\\s*(\\d+(?:\\.\\d+)?)\\s*\\)\\s*=\\s*(-?(?:0?\\.\\d+|1(?:\\.0+)?))' + pTail, 'gi'),
+            parse: function (m) {
+              return { df1: parseFloat(m[1]), df2: null, valStr: m[2], cmp: m[3], pStr: m[4], ns: m[5] };
+            },
+          },
+          {
+            type: 'chi2',
+            re: new RegExp('\\bchi2\\s*\\(\\s*(?:df\\s*=\\s*)?(\\d+(?:\\.\\d+)?)(?:\\s*,\\s*N\\s*=\\s*\\d+)?\\s*\\)\\s*=\\s*(-?\\d*(?:\\.\\d+)?)' + pTail, 'gi'),
+            parse: function (m) {
+              return { df1: parseFloat(m[1]), df2: null, valStr: m[2], cmp: m[3], pStr: m[4], ns: m[5] };
+            },
+          },
+          {
+            type: 'Q',
+            re: new RegExp('\\bQ\\s*\\(\\s*(\\d+(?:\\.\\d+)?)\\s*\\)\\s*=\\s*(-?\\d*(?:\\.\\d+)?)' + pTail, 'gi'),
+            parse: function (m) {
+              return { df1: parseFloat(m[1]), df2: null, valStr: m[2], cmp: m[3], pStr: m[4], ns: m[5] };
+            },
+          },
+          {
+            type: 'z',
+            re: new RegExp('\\b[zZ]\\s*=\\s*(-?\\d*(?:\\.\\d+)?)' + pTail, 'g'),
+            parse: function (m) {
+              return { df1: null, df2: null, valStr: m[1], cmp: m[2], pStr: m[3], ns: m[4] };
+            },
+          },
+        ];
+
+        for (var pIdx = 0; pIdx < patterns.length; pIdx++) {
+          var pat = patterns[pIdx];
+          var match;
+          while ((match = pat.re.exec(text)) !== null) {
+            var start = match.index;
+            var end = start + match[0].length;
+            if (overlaps(start, end)) continue;
+            var parsed = pat.parse(match);
+            var val = parseFloat(parsed.valStr);
+            if (!isFinite(val)) continue;
+            seenSpans.push([start, end]);
+            items.push({
+              index: start,
+              raw: match[0].trim(),
+              type: pat.type,
+              df1: parsed.df1,
+              df2: parsed.df2,
+              valStr: parsed.valStr,
+              val: val,
+              cmp: parsed.ns ? 'ns' : parsed.cmp,
+              pStr: parsed.ns ? 'ns' : parsed.pStr,
+              reportedP: parsed.ns ? null : parseFloat(parsed.pStr),
+            });
+          }
+        }
+
+        items.sort(function (a, b) {
+          return a.index - b.index;
+        });
+        return items;
+      }
+
+      function evaluateStat(item, alpha, oneTailed) {
+        var decStat = countDecimals(item.valStr);
+        var halfStep = 0.5 * Math.pow(10, -decStat);
+        var absVal = Math.abs(item.val);
+        var lowStat = Math.max(0, absVal - halfStep);
+        var highStat = absVal + halfStep;
+        if (item.type === 'r') {
+          highStat = Math.min(0.999999, highStat);
+        }
+
+        var exactP = computeP(item.type, item.val, item.df1, item.df2, oneTailed);
+        var pAtLow = computeP(item.type, lowStat, item.df1, item.df2, oneTailed);
+        var pAtHigh = computeP(item.type, highStat, item.df1, item.df2, oneTailed);
+        var pMin = Math.min(pAtLow, pAtHigh);
+        var pMax = Math.max(pAtLow, pAtHigh);
+        var eps = 1e-9;
+
+        var consistent = false;
+        var decisionError = false;
+        var reason = '';
+
+        var computedSigAll = pMax < alpha - eps;
+        var computedNonSigAll = pMin >= alpha + eps;
+
+        if (item.cmp === 'ns') {
+          consistent = pMax >= alpha - eps;
+          decisionError = computedSigAll;
+          reason = consistent
+            ? 'Computed p-range is compatible with non-significance (alpha = ' + alpha + ').'
+            : 'Reported ns, but recalculated p = ' + formatP(exactP) + ' (below alpha = ' + alpha + ').';
+        } else if (item.cmp === '<' || item.cmp === '<=') {
+          var rep = item.reportedP;
+          consistent = pMin <= rep + eps;
+          var repClaimsSig = rep <= alpha + eps;
+          decisionError = !consistent && repClaimsSig && computedNonSigAll;
+          if (decisionError) {
+            reason = 'Reported p ' + item.cmp + ' ' + item.pStr + ' (significant), but exact math yields p = ' + formatP(exactP) + ' (non-significant at alpha = ' + alpha + ').';
+          } else if (!consistent) {
+            reason = 'Computed p-range [' + formatP(pMin) + ', ' + formatP(pMax) + '] exceeds reported upper bound ' + item.cmp + ' ' + item.pStr + '.';
+          } else {
+            reason = 'Exact p = ' + formatP(exactP) + ' satisfies reported bound p ' + item.cmp + ' ' + item.pStr + '.';
+          }
+        } else if (item.cmp === '>' || item.cmp === '>=') {
+          var repGt = item.reportedP;
+          consistent = pMax >= repGt - eps;
+          var repClaimsNonSig = repGt >= alpha - eps;
+          decisionError = !consistent && repClaimsNonSig && computedSigAll;
+          if (decisionError) {
+            reason = 'Reported p ' + item.cmp + ' ' + item.pStr + ' (non-significant), but exact math yields p = ' + formatP(exactP) + ' (significant at alpha = ' + alpha + ').';
+          } else if (!consistent) {
+            reason = 'Computed p-range [' + formatP(pMin) + ', ' + formatP(pMax) + '] falls below reported lower bound ' + item.cmp + ' ' + item.pStr + '.';
+          } else {
+            reason = 'Exact p = ' + formatP(exactP) + ' satisfies reported bound p ' + item.cmp + ' ' + item.pStr + '.';
+          }
+        } else {
+          // Exact equality p = val
+          var repEq = item.reportedP;
+          var decP = countDecimals(item.pStr);
+          var pTol = 0.5 * Math.pow(10, -decP);
+          var repMin = Math.max(0, repEq - pTol);
+          var repMax = Math.min(1, repEq + pTol);
+          consistent = pMin <= repMax + eps && pMax >= repMin - eps;
+
+          var repEqSig = repEq < alpha - eps;
+          var repEqNonSig = repEq >= alpha - eps;
+          if (!consistent) {
+            if ((repEqSig && computedNonSigAll) || (repEqNonSig && computedSigAll)) {
+              decisionError = true;
+              reason = 'Reported p = ' + item.pStr + ' (' + (repEqSig ? 'significant' : 'non-significant') + '), but recalculated p = ' + formatP(exactP) + ' crosses alpha = ' + alpha + '.';
+            } else {
+              reason = 'Reported p = ' + item.pStr + ' falls outside rounding-adjusted range [' + formatP(pMin) + ', ' + formatP(pMax) + '] (same side of alpha = ' + alpha + ').';
+            }
+          } else {
+            reason = 'Matches exact distribution (p = ' + formatP(exactP) + ') within rounding tolerance.';
+          }
+        }
+
+        // Check one-tailed rescue if currently two-tailed and flagged
+        var oneTailedRescue = false;
+        if (!oneTailed && !consistent && (item.type === 't' || item.type === 'r' || item.type === 'z' || (item.type === 'F' && Math.abs(item.df1 - 1) < 1e-9))) {
+          var rescueEval = evaluateStat(item, alpha, true);
+          if (rescueEval.consistent) oneTailedRescue = true;
+        }
+
+        return {
+          raw: item.raw,
+          type: item.type,
+          df1: item.df1,
+          df2: item.df2,
+          valStr: item.valStr,
+          cmp: item.cmp,
+          pStr: item.pStr,
+          exactP: exactP,
+          pMin: pMin,
+          pMax: pMax,
+          consistent: consistent,
+          decisionError: decisionError,
+          oneTailedRescue: oneTailedRescue,
+          status: decisionError ? 'decision_error' : (!consistent ? 'inconsistent' : 'consistent'),
+          reason: reason,
+        };
+      }
+
+      // =====================================================
+      // 3. UI WIRING, DEMOS & EXPORTS
+      // =====================================================
+      var inputEl = document.getElementById('stat-input');
+      var counterEl = document.getElementById('stat-counter');
+      var alphaSel = document.getElementById('alpha-select');
+      var oneTailedEl = document.getElementById('onetailed-toggle');
+      var fileInputEl = document.getElementById('stat-file-input');
+      var runBtn = document.getElementById('run-stat-btn');
+      var demoFrontiersBtn = document.getElementById('demo-frontiers-btn');
+      var demoMixedBtn = document.getElementById('demo-mixed-btn');
+      var clearBtn = document.getElementById('clear-stat-btn');
+
+      var summarySec = document.getElementById('sc-summary-section');
+      var totalEl = document.getElementById('sc-total');
+      var decEl = document.getElementById('sc-decision');
+      var incEl = document.getElementById('sc-inconsistent');
+      var cleanEl = document.getElementById('sc-clean');
+      var listEl = document.getElementById('sc-results-list');
+      var copyBtn = document.getElementById('sc-copy-summary-btn');
+      var csvBtn = document.getElementById('sc-export-csv-btn');
+      var postKitBanner = document.getElementById('post-statcheck-kit');
+
+      var lastResults = [];
+
+      var DEMO_FRONTIERS = [
+        'Excerpts from Chaby et al. (2019), Frontiers in Behavioral Neuroscience (DOI: 10.3389/fnbeh.2019.00024):',
+        'Fear extinction testing revealed a significant main effect, F(1, 26) = 2.19, p < 0.01.',
+        'Subgroup interaction showed F(1, 15) = 1.94, p = 0.03, and latency reached F(1, 15) = 2.87, p = 0.03.',
+        'Control baseline comparisons remained consistent: F(1, 26) = 11.42, p = 0.002, and t(26) = 2.45, p = 0.021.'
+      ].join('\n\n');
+
+      var DEMO_MIXED = [
+        'Real peer-reviewed mixed APA sample:',
+        '1. Group difference in PMC7052367: t(18) = -2.3, p = 0.057.',
+        '2. ANOVA test from Chaby et al. (2019): F(1, 26) = 2.19, p < .01.',
+        '3. Correlation test (consistent): r(28) = .50, p = .005.',
+        '4. Chi-square contingency test (consistent): chi2(2, N = 120) = 6.42, p = 0.040.',
+        '5. Z-test with minor rounding error: Z = 2.40, p = 0.031.'
+      ].join('\n');
+
+      function esc(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function updateCounter() {
+        var found = extractStats(inputEl.value);
+        counterEl.textContent = found.length + (found.length === 1 ? ' APA stat detected' : ' APA stats detected');
+      }
+
+      function formatDf(r) {
+        if (r.type === 'F') return 'df = ' + r.df1 + ', ' + r.df2;
+        if (r.type === 'z') return 'normal Z';
+        return 'df = ' + r.df1;
+      }
+
+      function runAudit() {
+        var extracted = extractStats(inputEl.value);
+        var alpha = parseFloat(alphaSel.value) || 0.05;
+        var oneTailed = Boolean(oneTailedEl.checked);
+
+        if (!extracted.length) {
+          summarySec.classList.add('visible');
+          totalEl.textContent = '0';
+          decEl.textContent = '0';
+          incEl.textContent = '0';
+          cleanEl.textContent = '0';
+          listEl.innerHTML =
+            '<div class="bp-card sc-empty-card">' +
+              '<strong>No standard APA test statistics detected.</strong>' +
+              '<p>Browser Statcheck matches formats like <code>t(18) = -2.3, p = 0.057</code>, <code>F(1, 26) = 2.19, p &lt; .01</code>, <code>r(28) = .50, p = .005</code>, <code>chi2(2) = 6.42, p = .040</code>, or <code>Z = 1.96, p = .05</code>. Click a demo button above to see a live example.</p>' +
+            '</div>';
+          lastResults = [];
+          return;
+        }
+
+        var evaluated = extracted.map(function (item) {
+          return evaluateStat(item, alpha, oneTailed);
+        });
+
+        var rank = { decision_error: 0, inconsistent: 1, consistent: 2 };
+        evaluated.sort(function (a, b) {
+          return rank[a.status] - rank[b.status];
+        });
+        lastResults = evaluated;
+
+        var nDec = 0, nInc = 0, nClean = 0;
+        evaluated.forEach(function (r) {
+          if (r.status === 'decision_error') nDec++;
+          else if (r.status === 'inconsistent') nInc++;
+          else nClean++;
+        });
+
+        totalEl.textContent = String(evaluated.length);
+        decEl.textContent = String(nDec);
+        incEl.textContent = String(nInc);
+        cleanEl.textContent = String(nClean);
+        summarySec.classList.add('visible');
+
+        if (postKitBanner && postKitBanner.getAttribute('data-dismissed') !== 'true') {
+          postKitBanner.hidden = false;
+          postKitBanner.classList.add('visible');
+        }
+
+        if (window.umami && typeof window.umami.track === 'function') {
+          window.umami.track('statcheck-audit-complete', {
+            extracted: evaluated.length,
+            decisionErrors: nDec,
+            inconsistent: nInc,
+          });
+        }
+
+        listEl.innerHTML = evaluated
+          .map(function (r) {
+            var cardCls = r.status === 'decision_error' ? 'sc-card-danger' : (r.status === 'inconsistent' ? 'sc-card-amber' : 'sc-card-clean');
+            var pillCls = r.status === 'decision_error' ? 'bp-pill-danger' : (r.status === 'inconsistent' ? 'bp-pill-amber' : 'bp-pill-emerald');
+            var pillTxt = r.status === 'decision_error' ? 'DECISION ERROR' : (r.status === 'inconsistent' ? 'INCONSISTENT' : 'CONSISTENT');
+            var repStr = r.cmp === 'ns' ? 'ns' : ('p ' + r.cmp + ' ' + r.pStr);
+            var rescuePill = r.oneTailedRescue ? '<span class="bp-pill bp-pill-cyan">Consistent if 1-tailed</span>' : '';
+
+            return (
+              '<article class="bp-card sc-result-card ' + cardCls + '">' +
+                '<div class="sc-res-top">' +
+                  '<div class="sc-res-pills">' +
+                    '<span class="bp-pill ' + pillCls + '">' + pillTxt + '</span>' +
+                    '<span class="bp-pill bp-pill-muted">' + esc(r.type.toUpperCase()) + ' &middot; ' + esc(formatDf(r)) + '</span>' +
+                    rescuePill +
+                  '</div>' +
+                  '<code class="sc-raw-code">' + esc(r.raw) + '</code>' +
+                '</div>' +
+                '<div class="sc-math-grid">' +
+                  '<div><span class="sc-mk">Reported</span><strong class="sc-mv font-mono">' + esc(repStr) + '</strong></div>' +
+                  '<div><span class="sc-mk">Recalculated Exact p</span><strong class="sc-mv font-mono">' + esc(formatP(r.exactP)) + '</strong></div>' +
+                  '<div><span class="sc-mk">Rounding Interval</span><span class="sc-mv font-mono">[' + esc(formatP(r.pMin)) + ' .. ' + esc(formatP(r.pMax)) + ']</span></div>' +
+                '</div>' +
+                '<p class="sc-reason">' + esc(r.reason) + '</p>' +
+              '</article>'
+            );
+          })
+          .join('');
+      }
+
+      inputEl.addEventListener('input', updateCounter);
+      runBtn.addEventListener('click', runAudit);
+      alphaSel.addEventListener('change', function () {
+        if (lastResults.length) runAudit();
+      });
+      oneTailedEl.addEventListener('change', function () {
+        if (lastResults.length) runAudit();
+      });
+
+      demoFrontiersBtn.addEventListener('click', function () {
+        inputEl.value = DEMO_FRONTIERS;
+        updateCounter();
+        runAudit();
+      });
+
+      demoMixedBtn.addEventListener('click', function () {
+        inputEl.value = DEMO_MIXED;
+        updateCounter();
+        runAudit();
+      });
+
+      clearBtn.addEventListener('click', function () {
+        inputEl.value = '';
+        lastResults = [];
+        updateCounter();
+        summarySec.classList.remove('visible');
+        listEl.innerHTML = '';
+      });
+
+      fileInputEl.addEventListener('change', function () {
+        var file = fileInputEl.files && fileInputEl.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          var content = String(ev.target.result || '');
+          // Strip HTML tags cleanly if user loaded an HTML manuscript export
+          if (/\.html?$/i.test(file.name)) {
+            content = content.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ');
+          }
+          inputEl.value = content;
+          updateCounter();
+          runAudit();
+        };
+        reader.readAsText(file);
+        fileInputEl.value = '';
+      });
+
+      copyBtn.addEventListener('click', function () {
+        if (!lastResults.length) return;
+        var alpha = parseFloat(alphaSel.value) || 0.05;
+        var nDec = lastResults.filter(function (r) { return r.status === 'decision_error'; }).length;
+        var nInc = lastResults.filter(function (r) { return r.status === 'inconsistent'; }).length;
+        var nClean = lastResults.filter(function (r) { return r.status === 'consistent'; }).length;
+        var lines = [
+          'Benchproof Browser Statcheck Audit Summary (' + new Date().toISOString().slice(0, 10) + ')',
+          'Threshold: alpha = ' + alpha + ' (' + (oneTailedEl.checked ? 'one-tailed' : 'two-tailed') + ')',
+          'Extracted: ' + lastResults.length + ' | Decision Errors: ' + nDec + ' | Inconsistent: ' + nInc + ' | Consistent: ' + nClean,
+        ];
+        lastResults.filter(function (r) { return r.status !== 'consistent'; }).forEach(function (r) {
+          lines.push('- [' + r.status.toUpperCase() + '] ' + r.raw + ' -> exact p = ' + formatP(r.exactP));
+        });
+        lines.push('Verified locally (zero uploads) via https://benchproof.org/stat-check/');
+        navigator.clipboard.writeText(lines.join('\n')).then(function () {
+          var old = copyBtn.textContent;
+          copyBtn.textContent = 'Copied Summary';
+          setTimeout(function () { copyBtn.textContent = old; }, 2200);
+        });
+      });
+
+      csvBtn.addEventListener('click', function () {
+        if (!lastResults.length) return;
+        function q(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }
+        var rows = [['Status', 'Raw', 'TestType', 'DF1', 'DF2', 'Statistic', 'ReportedCmp', 'ReportedP', 'ComputedExactP', 'RoundingMinP', 'RoundingMaxP', 'OneTailedRescue', 'Note'].join(',')];
+        lastResults.forEach(function (r) {
+          rows.push([
+            r.status, r.raw, r.type, r.df1, r.df2, r.valStr, r.cmp, r.pStr,
+            isFinite(r.exactP) ? r.exactP.toFixed(6) : '',
+            isFinite(r.pMin) ? r.pMin.toFixed(6) : '',
+            isFinite(r.pMax) ? r.pMax.toFixed(6) : '',
+            r.oneTailedRescue ? 'yes' : 'no',
+            r.reason,
+          ].map(q).join(','));
+        });
+        var blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'benchproof-statcheck-audit-' + new Date().toISOString().slice(0, 10) + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+    })();
+  </script>
+</BaseLayout>
+
+<style>
+  .sc-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+
+  .sc-input-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .sc-input-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .sc-counter {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--accent);
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+  }
+
+  .sc-textarea {
+    width: 100%;
+    min-height: 165px;
+    padding: 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    line-height: 1.55;
+    resize: vertical;
+  }
+
+  .sc-textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .sc-options-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+  }
+
+  .sc-opt-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sc-opt-label {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .sc-select {
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+  }
+
+  .sc-checkbox-lbl {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+
+  .sc-checkbox-lbl input {
+    accent-color: var(--accent);
+    width: 15px;
+    height: 15px;
+  }
+
+  .sc-file-btn {
+    margin-left: auto;
+    min-height: 34px;
+    padding: 0 12px;
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+
+  .sc-action-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .sc-btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .sc-privacy-note {
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
+    color: var(--text-muted);
+  }
+
+  .sc-summary-section {
+    display: none;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+
+  .sc-summary-section.visible {
+    display: flex;
+  }
+
+  .sc-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  @media (min-width: 640px) {
+    .sc-summary-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .sc-stat-card {
+    padding: 14px 16px;
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .sc-stat-danger {
+    background: var(--danger-soft);
+    border-color: var(--danger-border);
+  }
+
+  .sc-stat-amber {
+    background: var(--amber-soft);
+    border-color: var(--amber-border);
+  }
+
+  .sc-stat-clean {
+    background: var(--emerald-soft);
+    border-color: var(--emerald-border);
+  }
+
+  .sc-stat-label {
+    font-family: var(--font-mono);
+    font-size: 0.69rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  .sc-stat-val {
+    font-family: var(--font-mono);
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .sc-stat-danger .sc-stat-val { color: var(--danger); }
+  .sc-stat-amber .sc-stat-val { color: var(--amber); }
+  .sc-stat-clean .sc-stat-val { color: var(--emerald); }
+
+  .sc-results-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .sc-results-title {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+  }
+
+  .sc-toolbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .sc-results-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .sc-results-list :global(.sc-result-card) {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-left: 4px solid var(--border-strong);
+  }
+
+  .sc-results-list :global(.sc-card-danger) {
+    border-left-color: var(--danger);
+  }
+
+  .sc-results-list :global(.sc-card-amber) {
+    border-left-color: var(--amber);
+  }
+
+  .sc-results-list :global(.sc-card-clean) {
+    border-left-color: var(--emerald);
+  }
+
+  .sc-results-list :global(.sc-res-top) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .sc-results-list :global(.sc-res-pills) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .sc-results-list :global(.sc-raw-code) {
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 6px;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+  }
+
+  .sc-results-list :global(.sc-math-grid) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+  }
+
+  .sc-results-list :global(.sc-mk) {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+  }
+
+  .sc-results-list :global(.sc-mv) {
+    font-size: 0.86rem;
+    color: var(--text-primary);
+  }
+
+  .sc-results-list :global(.sc-reason) {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  .sc-results-list :global(.sc-empty-card) {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+  }
+
+  .sc-faq {
+    margin-bottom: 20px;
+  }
+
+  .sc-faq summary {
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+
+  .sc-faq-body {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 0.86rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  .sc-faq-body a {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .sc-faq-body code {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    background: var(--surface-elevated);
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+</style>

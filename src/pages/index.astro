@@ -7,7 +7,7 @@ const allCases = await getCollection('cases');
 const featuredCases = allCases
   .filter((c) => c.data.featured)
   .sort((a, b) => b.data.publishDate.localeCompare(a.data.publishDate))
-  .slice(0, 5);
+  .slice(0, 6);
 
 const homeSchema = {
   '@context': 'https://schema.org',
@@ -178,7 +178,33 @@ const homeSchema = {
           </a>
         </div>
 
-        <!-- Bento Standard 3: Checklist -->
+        <!-- Bento Standard 3: Browser Statcheck -->
+        <a href="/stat-check/" class="bento-card" data-umami-event="home-bento-statcheck">
+          <div class="bento-top">
+            <span class="bp-pill bp-pill-emerald">New Local Tool</span>
+            <span class="bp-pill bp-pill-cyan">t, F, r, &chi;&sup2;, z, Q</span>
+          </div>
+          <h3>Browser Statcheck (APA P-Values)</h3>
+          <p>
+            Paste your Results section to recalculate exact p-values with rounding-interval protection and flag gross Decision Inconsistencies crossing alpha = 0.05 locally.
+          </p>
+          <span class="bento-cta">Audit APA P-Values &rarr;</span>
+        </a>
+
+        <!-- Bento Standard 4: Target Journal Checker -->
+        <a href="/journal-check/" class="bento-card" data-umami-event="home-bento-journal">
+          <div class="bento-top">
+            <span class="bp-pill bp-pill-emerald">New Live Tool</span>
+            <span class="bp-pill bp-pill-cyan">OpenAlex + DOAJ</span>
+          </div>
+          <h3>Target Journal &amp; Hijacked Checker</h3>
+          <p>
+            Check DOAJ indexing, APC costs, annual publication volume cliffs, and hijacked clone domain mismatches before paying a submission fee.
+          </p>
+          <span class="bento-cta">Audit Target Journal &rarr;</span>
+        </a>
+
+        <!-- Bento Standard 5: Checklist -->
         <a href="/checklist/" class="bento-card" data-umami-event="home-bento-checklist">
           <div class="bento-top">
             <span class="bp-pill bp-pill-emerald">Free Lab SOP</span>
@@ -191,7 +217,7 @@ const homeSchema = {
           <span class="bento-cta">Run 9-Point Audit &rarr;</span>
         </a>
 
-        <!-- Bento Standard 4: PubMed Query Builder -->
+        <!-- Bento Standard 6: PubMed Query Builder -->
         <a href="/pubmed-query/" class="bento-card" data-umami-event="home-bento-pubmed">
           <div class="bento-top">
             <span class="bp-pill bp-pill-emerald">Free Tool</span>
@@ -204,7 +230,7 @@ const homeSchema = {
           <span class="bento-cta">Build PubMed Query &rarr;</span>
         </a>
 
-        <!-- Bento Standard 5: Anti-Hallucination Prompt Builder -->
+        <!-- Bento Standard 7: Anti-Hallucination Prompt Builder -->
         <a href="/audit-prompt/" class="bento-card" data-umami-event="home-bento-audit">
           <div class="bento-top">
             <span class="bp-pill bp-pill-emerald">Free Tool</span>
@@ -217,26 +243,26 @@ const homeSchema = {
           <span class="bento-cta">Generate Audit Prompt &rarr;</span>
         </a>
 
-        <!-- Bento Interactive 6: Roadmap Vote Widget -->
+        <!-- Bento Interactive 8: Roadmap Vote Widget -->
         <div class="bento-card bento-roadmap">
           <div class="bento-top">
             <span class="bp-pill bp-pill-amber">Roadmap Vote</span>
             <span class="bp-pill bp-pill-muted">Shipping Next</span>
           </div>
           <h3>Vote What Free Tool We Ship Next</h3>
-          <p>Help prioritize Benchproof's next browser-side verification utility:</p>
+          <p>Browser Statcheck &amp; Journal Checker just shipped! Vote on what we build next:</p>
 
           <div class="vote-list" id="roadmap-vote-list">
-            <button type="button" class="vote-btn" data-vote="stat-check">
-              <span><strong>Browser Statcheck</strong> (APA p-value &amp; GRIM check)</span>
-              <span class="vote-tag">Vote</span>
-            </button>
-            <button type="button" class="vote-btn" data-vote="journal-check">
-              <span><strong>Journal Indexing Audit</strong> (OpenAlex + DOAJ + Hijacked)</span>
-              <span class="vote-tag">Vote</span>
-            </button>
             <button type="button" class="vote-btn" data-vote="preflight">
               <span><strong>Unified Pre-Flight</strong> (1-drop .DOCX/.BIB full report)</span>
+              <span class="vote-tag">Vote</span>
+            </button>
+            <button type="button" class="vote-btn" data-vote="grim-sprite">
+              <span><strong>GRIM &amp; SPRITE Checker</strong> (impossible sample means/SDs)</span>
+              <span class="vote-tag">Vote</span>
+            </button>
+            <button type="button" class="vote-btn" data-vote="rng-check">
+              <span><strong>PRNG Source-Data Check</strong> (local seed=42 Excel scan)</span>
               <span class="vote-tag">Vote</span>
             </button>
           </div>
