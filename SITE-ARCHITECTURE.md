@@ -9,11 +9,13 @@ This document is the living source of truth for everything deployed on `https://
 ## 1. Platform & Hosting Infrastructure
 
 - **Framework:** Astro 5 (`output: 'static'`, `trailingSlash: 'always'`, `@astrojs/sitemap`), source in `site/`, Git repository `github.com/Aspharmyx/benchproof` (branches `main` and `benchproof-org` kept in sync).
-- **Live Hosting:** **Cloudflare Workers Static Assets** (`benchproof-org` assets-only Worker, `serve_directly: true`).
+- **Live Hosting:** **Cloudflare Workers Static Assets** (`benchproof-org` assets-only Worker, `serve_directly: true`), connected to **Cloudflare Workers Builds** on `github.com/Aspharmyx/benchproof` (`main` branch, `npm run build`, `npx wrangler deploy`, config in `site/wrangler.jsonc`). Every push to `origin/main` automatically builds and deploys `benchproof.org`.
   - **Cloudflare Account ID:** `1aa4ef773e4d16b1632eeef909be51bf`
   - **Cloudflare Zone ID (`benchproof.org`):** `45e1a190395964c318f04af6a71919a5`
-  - **Required Worker Asset Settings (MUST preserve on every deploy):**
-    - `compatibility_date: "2026-12-29"` (or current date)
+  - **Required Worker Asset Settings (codified in `site/wrangler.jsonc`):**
+    - `compatibility_date: "2027-01-02"`
+    - `workers_dev: false`, `preview_urls: false`
+    - `routes`: Custom Domains `benchproof.org` and `www.benchproof.org`
     - `html_handling: "force-trailing-slash"`
     - `not_found_handling: "404-page"`
     - `_headers` from `site/public/_headers` (security headers + `Content-Disposition: attachment` on `/downloads/*`)
