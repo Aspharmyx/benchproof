@@ -4,7 +4,7 @@ import KitSubscribeCard from '../components/KitSubscribeCard.astro';
 
 interface StackItem {
   name: string;
-  category: 'Integrity' | 'Literature' | 'Writing' | 'Automation';
+  category: 'Integrity' | 'Literature' | 'Writing & Figures' | 'Automation';
   pricing: string;
   affiliate: boolean;
   href: string;
@@ -19,17 +19,45 @@ interface StackItem {
 const stackItems: StackItem[] = [
   {
     name: 'Paperpal',
-    category: 'Writing',
+    category: 'Writing & Figures',
     pricing: 'Freemium',
     affiliate: true,
     href: '/paperpal',
     cta: 'Try Paperpal',
     event: 'stack-click-paperpal',
     summary:
-      'Academic manuscript language editing and 30+ pre-submission journal readiness checks directly inside Microsoft Word and Overleaf.',
-    bestFor: 'Non-native English STEM researchers polishing Methods/Discussion clarity without altering technical terminology.',
+      'Academic manuscript language editing, AI phrasing/plagiarism diagnostics, and 30+ pre-submission journal readiness checks inside Word and Overleaf (code PAP20 for 20% off Prime).',
+    bestFor: 'Non-native English STEM researchers polishing Methods/Discussion clarity and pre-checking submissions without altering technical terminology.',
     caveat: 'Always verify that domain-specific acronyms, gene symbols, and statistical symbols remain untouched after batch edits.',
-    search: 'paperpal writing grammar word overleaf manuscript academic editing journal checks',
+    search: 'paperpal writing grammar word overleaf manuscript academic editing journal checks pap20 ai detector plagiarism',
+  },
+  {
+    name: 'Scientific Figure',
+    category: 'Writing & Figures',
+    pricing: 'Freemium / Credits',
+    affiliate: true,
+    href: '/scientificfigure',
+    cta: 'Try Scientific Figure',
+    event: 'stack-click-scientificfigure',
+    summary:
+      'Scientific illustration workspace that builds editable graphical abstracts, mechanism schematics, and flowcharts from sketches or text, with journal color presets and SVG/PPTX export.',
+    bestFor: 'Creating clean conceptual schematics, graphical abstracts, and methodology diagrams without spending hours in manual vector editors.',
+    caveat: 'Use strictly for conceptual illustrations and schematics, never to generate or modify experimental data, blots, or microscopy images; disclose AI-assisted graphics per journal policy.',
+    search: 'scientific figure illustration diagram graphical abstract schematic svg pptx nature science vector figures',
+  },
+  {
+    name: 'Scraiber',
+    category: 'Writing & Figures',
+    pricing: 'Freemium / Team',
+    affiliate: true,
+    href: '/scraiber',
+    cta: 'Try Scraiber',
+    event: 'stack-click-scraiber',
+    summary:
+      'Subfield-trained scientific writing workspace with integrated 200M+ paper citation search, Crossref DOI checks, LaTeX/Word equation support, and journal or grant reformatting.',
+    bestFor: 'Drafting manuscripts or R&D grant applications with inline BibTeX/RIS referencing and structured reformatting across target journals.',
+    caveat: 'Treat subfield autocompletion as drafting assistance only; manually verify every cited claim, statistical value, and funder compliance rule before submission.',
+    search: 'scraiber academic writing grant proposals latex docx citations crossref bibtex journal reformatting',
   },
   {
     name: 'Scite',
@@ -145,7 +173,7 @@ const stackItems: StackItem[] = [
   },
 ];
 
-const categories = ['All', 'Integrity', 'Literature', 'Writing', 'Automation'];
+const categories = ['All', 'Integrity', 'Literature', 'Writing & Figures', 'Automation'];
 
 const stackSchema = {
   '@context': 'https://schema.org',
@@ -159,7 +187,7 @@ const stackSchema = {
 
 <BaseLayout
   title="Audited Scientific Research Tool Stack | Field-Tested Reviews | Benchproof"
-  description="Empirical verdicts on Paperpal, Scite, Elicit, n8n, Zotero, PubPeer, Statcheck, ResearchRabbit, and NotebookLM tested on real peer-reviewed papers."
+  description="Empirical verdicts on Paperpal, Scientific Figure, Scraiber, Scite, Elicit, n8n, Zotero, PubPeer, Statcheck, ResearchRabbit, and NotebookLM tested on real peer-reviewed papers."
   canonicalPath="/stack/"
   activeNav="stack"
   jsonLd={stackSchema}
@@ -200,7 +228,7 @@ const stackSchema = {
             type="search"
             id="stack-search"
             class="st-search-input"
-            placeholder="Search tools (e.g. Zotero, Scite, Paperpal, n8n)..."
+            placeholder="Search tools (e.g. Paperpal, Scientific Figure, Scraiber, Zotero, n8n)..."
             aria-label="Search audited tools"
           />
         </div>

@@ -2,7 +2,7 @@
 
 This document is the living source of truth for everything deployed on `https://benchproof.org`. Any future agent or maintainer can read this file to understand what exists on every page, why each technical or UX decision was made, how deployment works, and what remains on the roadmap.
 
-**Last Updated:** December 29, 2026
+**Last Updated:** January 2, 2027
 
 ---
 
@@ -17,7 +17,7 @@ This document is the living source of truth for everything deployed on `https://
     - `html_handling: "force-trailing-slash"`
     - `not_found_handling: "404-page"`
     - `_headers` from `site/public/_headers` (security headers + `Content-Disposition: attachment` on `/downloads/*`)
-    - `_redirects` from `site/public/_redirects` (302 affiliate redirects `/paperpal`, `/scite`, `/elicit`, `/n8n`, `/go/*`, and 301 `/privacy.html -> /privacy/`)
+    - `_redirects` from `site/public/_redirects` (302 affiliate redirects `/paperpal`, `/scientificfigure`, `/scraiber`, `/scite`, `/elicit`, `/n8n`, `/go/*`, and 301 `/privacy.html -> /privacy/`)
     - `observability`: `enabled: true`, `logs.enabled: true`, `traces.enabled: true` (`head_sampling_rate: 1`, `persist: true`)
   - **Domain Redirects:** `www.benchproof.org` and legacy `benchproof.pages.dev` 301-redirect to `https://benchproof.org` via Cloudflare rules. Never emit `benchproof.pages.dev` or `benchprooflab.pages.dev` links anywhere in `site/`.
   - **CRITICAL DEPLOY RULE (Cache Purge):** Astro hashes generated stylesheets under `/_astro/*.css`. Whenever a new Worker version is uploaded, **always purge Cloudflare Zone cache (`POST /zones/45e1a190395964c318f04af6a71919a5/purge_cache` with `{ purge_everything: true }`)** immediately afterward so edge nodes do not serve a cached older HTML page pointing to a deleted `_astro/*.css` hash.
@@ -82,7 +82,7 @@ This document is the living source of truth for everything deployed on `https://
   - Paste-ready 4-email welcome sequence (Day 0, Day 3, Day 7, Day 12) stored in `strategy/kit-welcome-sequence.md`.
 - **Google Search Console & Bing Webmaster Tools:**
   - `benchproof.org` verified on GSC with `sitemap-index.xml`.
-  - Bing Webmaster Tools (`https://www.bing.com/webmasters/`) pending owner sign-in and 1-click GSC import + `sitemap-index.xml` submission.
+  - Bing Webmaster Tools (`https://www.bing.com/webmasters/`): verified and `sitemap-index.xml` submitted (Jan 2, 2027).
 
 ---
 
@@ -111,14 +111,13 @@ This document is the living source of truth for everything deployed on `https://
   - [x] Unified Umami funnel milestone events (`retraction-audit-complete`, `figure-engaged`, `checklist-reached-5`) + clean split Funnels in Umami Cloud.
   - [x] Git `origin/main` and `origin/benchproof-org` synced; Cloudflare Worker `benchproof-org` deployed with cache purge and live desktop + mobile QA verified.
 
+- [x] **Affiliate Redirects & Stack Expansion (Jan 2, 2027):** Wired approved partner links for **Scientific Figure** (`/scientificfigure`, `/go/scientificfigure`) and **Scraiber** (`/scraiber`, `/go/scraiber`) alongside **Paperpal** (`/paperpal`, code `PAP20`) in `site/public/_redirects` and `src/pages/stack.astro`.
+- [x] **Bing Webmaster Tools:** `sitemap-index.xml` submitted for `benchproof.org`.
+
 ### Next Up (Planned Backlog, Out of Scope for P0)
-- [ ] **Manual Owner Actions (5 min):**
-  - Paste the 4 emails from `strategy/kit-welcome-sequence.md` into Kit Form `10338399` Visual Automation.
-  - Sign in to Bing Webmaster Tools (`https://www.bing.com/webmasters/`), run 1-click GSC import for `benchproof.org`, and submit `https://benchproof.org/sitemap-index.xml`.
-  - Activate the 2 paused Zernio Comment-to-DM automations (`SCAN` and `STACK`) if not already active.
 - [ ] **Phase 2 P1 (New High-Demand Free Browser Tools):**
   - `/stat-check/`: Local browser-side APA statistical consistency & p-value recalculator (Browser Statcheck).
   - `/journal-check/`: Instant target journal indexing & hijacked/delisted journal checker (OpenAlex + DOAJ).
 - [ ] **Phase 2 P2 (Monetization & Lab Kit Launch):**
   - Build and package the paid `/kit/` product bundle (5 n8n Pro JSON pipelines, 20 field-calibrated anti-hallucination prompts, editable DOCX/Notion/LaTeX SOPs) + Lemon Squeezy checkout (`$24` global / `$12` student PPP).
-  - Update affiliate redirect URLs in `site/public/_redirects` for `/scite`, `/elicit`, and `/n8n` once partner applications are approved.
+  - Update remaining affiliate redirect URLs in `site/public/_redirects` for `/scite`, `/elicit`, and `/n8n` once partner applications are approved.
